@@ -307,6 +307,7 @@ if [ -n "$refresh_pr_url" ]; then
   pr_url="$refresh_pr_url"
   previous_body="$(gh pr view "$pr_url" --json body --jq '.body')" \
     || die "could not read the existing pull request body."
+  current_body="$previous_body"
   if [[ "$previous_body" == *$'\n<!-- arkira:generated-end -->'* ]]; then
     previous_body="${previous_body#*$'\n<!-- arkira:generated-end -->'}"
     while [[ "$previous_body" == $'\n'* ]]; do
@@ -326,7 +327,13 @@ if [ -n "$refresh_pr_url" ]; then
       edit_labels+=("$label_argument")
     fi
   done
-  gh pr edit "$pr_url" --body-file "$body_file" "${edit_labels[@]}" >/dev/null
+  # A body edit emits `edited`, which re-queues the required delivery check;
+  # adding labels alone does not.
+  if [ "$current_body" = "$(cat "$body_file")" ]; then
+    gh pr edit "$pr_url" "${edit_labels[@]}" >/dev/null
+  else
+    gh pr edit "$pr_url" --body-file "$body_file" "${edit_labels[@]}" >/dev/null
+  fi
 else
   pr_url="$(gh pr create --base "$base_branch" --head "$current_branch" \
     --title "$latest_commit_message" --body-file "$body_file" "${pr_labels[@]}")"
@@ -366,7 +373,7 @@ grep -Fqx -- "- Candidate SHA: \`$local_branch_sha\`" <<< "$final_pr_body" \
   || die 'pull request certification metadata is incomplete after publication; auto-merge was not armed.'
 if [ "$auto_merge" -eq 1 ]; then
   gh pr merge --auto --squash --match-head-commit "$local_branch_sha" "$pr_url" \
-    || die 'pull request was created but GitHub auto-merge could not be armed; resolve the reported GitHub blocker and leave the PR open.'
+    || die 'pull request was created but GitHub auto-merge could not be armed; resolve the reported GitHub blocker and leave the PR open. If a required check was re-queued by the body update, rerun the refresh after it passes.'
   if [ "$supersedes_count" -gt 0 ]; then
     close_superseded_sources "$pr_url"
   fi

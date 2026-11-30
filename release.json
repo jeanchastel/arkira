@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "16cf621bea06fdbec93c7171dc43872494b3e75f",
-  "version": "0.136.116",
+  "source_sha": "ef0b70b7fd6267ec0cf00b657951fa05400b906d",
+  "version": "0.136.117",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "b2149783ad98399867e9a0177979fba90b9f2f9a68bf45ebd3adc4d515ad9230"
+      "sha256": "a2f12403caea486f484cce46b7dbaddd4870652e7929b70c77cd5e42d4be7ee7"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "22a6c8b4d2c055a3fefa8e95c86e67546b566d5f12215b269a8bd5a07f8ba0de"
+      "sha256": "ee2e25506b2534f6426af11227cc6e579707650dc537e0a74842880ecbfd9f41"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "e2e025a0a1fcf01ab0c468f65f572ea8a27648d5f701a188e5cbf2291be15124"
+      "sha256": "b7b145cd40438543ea5bf8ab86075c89bada75ea71fbc27156b48c5fbcf1c3f9"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -272,7 +272,7 @@
     {
       "path": "ai-engineering/runtime/candidate-gate.sh",
       "mode": "755",
-      "sha256": "2b7150f898b02ee98a618363f0448b19c59d97f671b847cce4a06caba3c60120"
+      "sha256": "35c47f3da5fa2062ff5e91039d9b4551f8ac558824e35d7b6dd1ebe544c54721"
     },
     {
       "path": "ai-engineering/runtime/delivery-run.sh",
@@ -422,7 +422,7 @@
     {
       "path": "ai-engineering/scripts/create-pr.sh",
       "mode": "755",
-      "sha256": "bec1093e8d9ec61475cce31affe23a8e37fd87bb6c3a62801641811e8ed59bec"
+      "sha256": "fff27e06b5c1df59a4af81b3ff51e28c2438bee8dbca3bde9052451c692c1162"
     },
     {
       "path": "ai-engineering/scripts/export-product-environment.sh",
@@ -1680,5 +1680,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "9de86672a6b74038b7a833dc56255d8ddf2fb688d937bb212aa6078f0b20362c"
+  "content_digest": "92d7084c67c7ab3d99475e6832aea4ab7663590dc5b92a526bdcb3d0d22f8edf"
 }

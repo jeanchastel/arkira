@@ -1083,7 +1083,11 @@ arkira_candidate_gate_run_candidate_command() {
   capture="$(mktemp -d "${TMPDIR:-/tmp}/arkira-candidate-gate.XXXXXX")" || return 1
   stdout="$capture/stdout"
   stderr="$capture/stderr"
-  if (cd -- "$repo" && ARKIRA_TRUSTED_BASE_SHA="$base" VERSION_BASE_REF="$base" arkira_run_with_timeout "$stdout" "$stderr" "$timeout_seconds" /dev/null bash -c "$command"); then
+  # The local adapter override is for review dispatch only; it breaks the tamper cases a focused check runs.
+  if (
+    unset ARKIRA_ALLOW_LOCAL_ADAPTER_OVERRIDE
+    cd -- "$repo" && ARKIRA_TRUSTED_BASE_SHA="$base" VERSION_BASE_REF="$base" arkira_run_with_timeout "$stdout" "$stderr" "$timeout_seconds" /dev/null bash -c "$command"
+  ); then
     status=0
   else
     status=$?
