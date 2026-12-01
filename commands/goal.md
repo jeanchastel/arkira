@@ -49,6 +49,11 @@ bin/arkira task <repo> watch <job-id>
 If the session is interrupted, run `bin/arkira task <repo> recover`, then watch
 the recovered job. Do not duplicate a healthy run.
 
+Related candidates that touch the same files are stacked, either on one branch or
+each PR based on the previous one, never published as parallel PRs. When a sibling
+merges first, a clean rebase changes the merged blobs, certify loses Executor
+receipt coverage, and recovery costs an Executor re-apply plus a full CI rerun.
+
 When a dispatch changes the inputs of committed generated output (for example a
 Supabase migration and `apps/web/lib/supabase/database.types.ts`), the Executor
 sandbox cannot run the generator. The host regenerates the output with

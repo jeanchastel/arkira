@@ -170,7 +170,7 @@ arkira_candidate_gate_publication_base() {
     return 1
   }
   git -C "$repo" merge-base --is-ancestor "$base_sha" HEAD >/dev/null 2>&1 || {
-    arkira_candidate_gate_error 'trusted base is not an ancestor of HEAD'
+    arkira_candidate_gate_error "trusted base is not an ancestor of HEAD; the branch is behind origin/$base_branch, often because a sibling PR merged. Rebase onto origin/$base_branch, certify again, then rerun create-pr.sh."
     return 1
   }
   printf '%s %s %s\n' "$base_branch" "$base_sha" "$pr_head"
