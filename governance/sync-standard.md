@@ -93,7 +93,7 @@ changes during a suite.
 
 Only one unfiltered canonical gate may own a repository at a time. Every suite
 runs in a separate process group so a gate termination or suite timeout stops
-the complete descendant tree. The per-suite timeout defaults to 900 seconds and
+the complete descendant tree. The per-suite timeout defaults to 1500 seconds and
 may be changed with a positive integer `ARKIRA_SUITE_TIMEOUT_SECONDS` value.
 Filtered development runs do not take the repository-wide full-gate lock.
 

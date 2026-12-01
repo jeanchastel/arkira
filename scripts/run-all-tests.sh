@@ -153,7 +153,8 @@ if [ ! -f "$manifest_path" ]; then
   exit 1
 fi
 
-suite_timeout_seconds="${ARKIRA_SUITE_TIMEOUT_SECONDS:-900}"
+# CI lanes share one runner, so a suite can take far longer than it does alone.
+suite_timeout_seconds="${ARKIRA_SUITE_TIMEOUT_SECONDS:-1500}"
 case "$suite_timeout_seconds" in
   ''|*[!0-9]*|0) printf 'FAIL: ARKIRA_SUITE_TIMEOUT_SECONDS must be a positive integer\n' >&2; exit 2 ;;
 esac

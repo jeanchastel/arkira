@@ -1170,7 +1170,7 @@ arkira_candidate_gate_validation_placeholder() {
   local repo=$1 base=$2 tree=$3 tier=$4 full_ci=${5:-false} report_only=${6:-false} surface_check=${7:-not-applicable} identity lineage='' command='' gate_shape='' gate_mode='' gate_label=full profile=local scope=local-complete script
   local directory record_id target status=passed expected_file actual_file deferred_json validation_timeout producer_digest dependency_command dependency_status install_dependencies=false smoke_required=true document
   # 3 x 1646 = 4938; max(4938, 1800), rounded up to 300, = 5100.
-  local suite_timeout=${ARKIRA_SUITE_TIMEOUT_SECONDS:-900} full_gate_timeout=${ARKIRA_CANDIDATE_GATE_FULL_GATE_TIMEOUT_SECONDS:-5100}
+  local suite_timeout=${ARKIRA_SUITE_TIMEOUT_SECONDS:-1500} full_gate_timeout=${ARKIRA_CANDIDATE_GATE_FULL_GATE_TIMEOUT_SECONDS:-5100}
   local baseline_timeout=${ARKIRA_CANDIDATE_GATE_BASELINE_TIMEOUT_SECONDS:-180} quick_timeout=${ARKIRA_CANDIDATE_GATE_QUICK_TIMEOUT_SECONDS:-30}
   ARKIRA_CANDIDATE_GATE_VALIDATION_REUSED=false
   identity="$(arkira_receipt_repo_identity "$repo")" || return 1

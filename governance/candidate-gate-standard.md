@@ -417,7 +417,7 @@ become follow-ups for a later candidate, not edits and a Verifier re-run on this
 
 | Measurement | Default | Basis |
 |---|---:|---|
-| Local suite timeout | 900 seconds | Deliberately generous because local contention is unmodeled. |
+| Local suite timeout | 1500 seconds | Deliberately generous because local contention is unmodeled. |
 | Focused check timeout | 180 seconds | Hard local budget. Only explicit `--full-ci` certification can select a larger timeout. |
 | Full gate timeout | 5100 seconds | `max(3 x 1646, 1800)`, rounded up to the next 300, from a measured local serial run of 1646 seconds over 112 suites. |
 | Quick gate timeout | 30 seconds | Defined quick-gate limit. |

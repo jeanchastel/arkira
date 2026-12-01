@@ -87,7 +87,11 @@ command and a review URL on `localhost` or `127.0.0.1`. Run:
 bin/arkira preview <repo> start --contract <file>
 ```
 
-The runtime prints the URL after readiness. Pause for the operator to inspect
+The runtime prints the URL after readiness. When the review URL's port is
+taken, the runtime moves the preview to a free port and prints the actual URL.
+The development command must bind to the supplied `PORT` on 127.0.0.1; a
+command that hard-codes a port in its argv will not move.
+Pause for the operator to inspect
 the exact local candidate, then run `accept` or `reject`. Either action stops
 the complete server process group. A candidate change invalidates acceptance.
 Do not add Playwright unless the contract or operator explicitly requires it.

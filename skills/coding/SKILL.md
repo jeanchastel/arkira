@@ -22,6 +22,11 @@ sizes with installed repo E2E tooling. Do not hand-roll common UI behavior or in
 existing portable solution already provides. Custom code should address a stated product-specific
 gap with minimal new surface. Avoid wrappers, abstractions, or dependencies without a concrete need.
 
+Several sessions share one machine. Before starting any dev server, Playwright `webServer`, or other
+local listener, check its port with `lsof -nP -iTCP:<port> -sTCP:LISTEN`. If the port is taken,
+choose a free one and pass it (for example `PORT`). Never reuse or stop a server another session
+started.
+
 During development, use focused checks that can expose the changed behavior. Review the combined
 candidate independently once. Broader integration validation belongs at the integration boundary;
 consume its authoritative result later while revision, relevant configuration, dependencies, and

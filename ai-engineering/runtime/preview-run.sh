@@ -88,9 +88,27 @@ arkira_preview_stop_process() {
   wait "$pid" 2>/dev/null || true
 }
 
+# lsof hides processes a sandboxed session did not start, so a connect probe
+# backs it up.
+arkira_preview_port_busy() {
+  lsof -nP -iTCP:"$1" -sTCP:LISTEN -t >/dev/null 2>&1 && return 0
+  (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null && return 0
+  (exec 3<>"/dev/tcp/::1/$1") 2>/dev/null
+}
+
+# Lowest port in 3000-3999 that arkira_preview_port_busy reports free.
+arkira_preview_pick_port() {
+  local candidate
+  for (( candidate = 3000; candidate <= 3999; candidate++ )); do
+    arkira_preview_port_busy "$candidate" || { printf '%s\n' "$candidate"; return 0; }
+  done
+  return 1
+}
+
 arkira_preview_start() {
   local repo=${1:-} contract=${2:-} root active directory identity digest url log now document pid pgid process_identity
   local ready_seconds deadline identity_request identity_response
+  local authority rest port candidate
   local -a command_argv=()
   root="$(git -C "$repo" rev-parse --show-toplevel 2>/dev/null)" || {
     arkira_preview_error 'target is not a Git repository'; return 1;
@@ -106,6 +124,20 @@ arkira_preview_start() {
   identity="$(arkira_receipt_repo_identity "$root")" || return 1
   digest="$(arkira_task_contract_bind "$root" "$contract")" || return 1
   url="$(jq -r '.ui.review_url' "$contract")"
+  # Local review is HTTP on loopback; pin IPv4 so curl never reaches a ::1 listener.
+  [[ "$url" =~ ^http://([^/?#]+)(.*)$ ]] || {
+    arkira_preview_error "review URL is not http: $url"; return 1;
+  }
+  authority=${BASH_REMATCH[1]} rest=${BASH_REMATCH[2]} port=80
+  [[ "$authority" =~ :([0-9]+)$ ]] && port=${BASH_REMATCH[1]}
+  if arkira_preview_port_busy "$port"; then
+    candidate="$(arkira_preview_pick_port)" || {
+      arkira_preview_error "review port $port is taken and no port in 3000-3999 is free"; return 1;
+    }
+    printf 'preview: port %s is taken; using http://127.0.0.1:%s%s\n' "$port" "$candidate" "$rest" >&2
+    port=$candidate
+  fi
+  url="http://127.0.0.1:$port$rest"
   while IFS= read -r -d '' argument; do command_argv+=("$argument"); done \
     < <(jq -j '.ui.dev_command[] | ., "\u0000"' "$contract")
   (( ${#command_argv[@]} > 0 )) || return 1
@@ -121,6 +153,7 @@ arkira_preview_start() {
   arkira_write_json_atomic "$identity_response" "" || return 1
   (
     cd -- "$root" || exit 1
+    export PORT="$port"
     if type -P setsid >/dev/null 2>&1; then
       exec setsid bash "$ARKIRA_PREVIEW_DIR/preview-run.sh" __supervise-process \
         "$identity_request" "$identity_response" "$process_identity" "${command_argv[@]}"
@@ -155,7 +188,7 @@ arkira_preview_start() {
   deadline=$(( $(date +%s) + ready_seconds ))
   while (( $(date +%s) <= deadline )); do
     if ! kill -0 "$pid" 2>/dev/null; then break; fi
-    if curl --fail --silent --show-error --max-time 2 "$url" >/dev/null 2>&1; then
+    if curl --noproxy 127.0.0.1 --fail --silent --show-error --max-time 2 "$url" >/dev/null 2>&1; then
       now="$(date +%s)"
       document="$(jq -c --argjson now "$now" '.state="running" | .updated_epoch=$now' <<< "$document")" || return 1
       arkira_write_json_atomic "$active" "$document" || {
