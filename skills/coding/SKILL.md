@@ -27,6 +27,9 @@ local listener, check its port with `lsof -nP -iTCP:<port> -sTCP:LISTEN`. If the
 choose a free one and pass it (for example `PORT`). Never reuse or stop a server another session
 started.
 
+Copy you write (UI text, messages, docs, release notes) follows the operator's writing system when
+it is present; the Executor prompt names its path and the linter to run on changed prose files.
+
 During development, use focused checks that can expose the changed behavior. Review the combined
 candidate independently once. Broader integration validation belongs at the integration boundary;
 consume its authoritative result later while revision, relevant configuration, dependencies, and

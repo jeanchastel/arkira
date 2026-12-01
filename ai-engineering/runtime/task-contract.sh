@@ -90,7 +90,12 @@ arkira_task_contract_validate() {
 arkira_task_contract_render() {
   local contract=${1:-}
   arkira_task_contract_validate "$contract" || return
-  jq -r '
+  local writing=${ARKIRA_WRITING_SYSTEM:-$HOME/Workspace/shared/writing-system/WRITING-SYSTEM.md}
+  local writing_line=
+  if [[ -f "$writing" ]]; then
+    writing_line="writing-system: any copy you write (UI text, messages, docs) follows $writing; pick its mode, and run python3 $(dirname -- "$writing")/slop_lint.py --mode <mode> <file> on changed prose files"
+  fi
+  jq -r --arg writing "$writing_line" '
     "\(.objective)\n\n" +
     "## Accept\n" + (.acceptance | map("- " + .) | join("\n")) + "\n\n" +
     "## Non-goals\n" + (.non_goals | map("- " + .) | join("\n")) + "\n\n" +
@@ -127,7 +132,7 @@ arkira_task_contract_render() {
         elif . == "impeccable" then
           "impeccable: material UI needs interaction, accessibility, keyboard, loading, empty, error, and responsive states"
         else . end
-      ) | join("\n"))
+      ) + (if $writing == "" then [] else [$writing] end) | join("\n"))
   ' "$contract"
 }
 
