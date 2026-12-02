@@ -111,6 +111,7 @@ install_with_retry() {
 
 # Prints the first executable in an installed browser directory that ldd says lacks a library.
 # The browser's own directories go on LD_LIBRARY_PATH, as its launcher sets them.
+# Known limit: PLAYWRIGHT_BROWSERS_PATH=0 (package-local browsers) finds nothing here and skips; no fleet repo uses it.
 missing_library() {
   local root="${PLAYWRIGHT_BROWSERS_PATH:-${XDG_CACHE_HOME:-$HOME/.cache}/ms-playwright}"
   local browser dir libs file out
@@ -146,7 +147,6 @@ install_with_retry
 if [[ "$deps_baked" -eq 1 ]] && missing="$(missing_library)"; then
   printf 'ldd reports a missing library for %s; installing again with --with-deps.\n' "$missing"
   add_with_deps
-  install_with_retry
-  [[ "$status" -eq 0 ]] || exit "$status"
+  "${playwright[@]}" "${install_args[@]}" || exit $?
 fi
 printf 'Installed Playwright browsers: %s\n' "${browsers[*]}"
