@@ -122,7 +122,7 @@ arkira_task_contract_render() {
     (["ponytail"] + (.skills | map(select(. != "ponytail"))) |
       map(
         if . == "ponytail" then
-          "ponytail: smallest change that works; reuse what exists; no speculative abstraction"
+          "ponytail: smallest change that is effective and safe; reuse what exists; no speculative abstraction, option, or edge-case guard without a realistic trigger. When a task answers a review finding, make the smallest change that removes the real risk; prefer deleting code or documenting a known limit over adding a guard."
         elif . == "caveman" then
           "caveman: terse output; no narration; read only what the task needs"
         elif . == "base-ui" then

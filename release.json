@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "54512f2784da6a6d96c7cbdf44feb92b40d7dc32",
-  "version": "0.136.127",
+  "source_sha": "ec8ce18ce2de6896f5ac9d58e29a15a7ddf502b2",
+  "version": "0.136.128",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "2be3c08b36e13b8a70f7028644ff5581cfcf5ef82b56bdba4e66848e61faff3b"
+      "sha256": "9ddba54705df96b52fb06574c56af81d6ede8605238bd9ff077e8063f33f3879"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "d2c411e695a19d9644a5f4047c067a85a9ea51a0272a6b1d3d681a2607c80500"
+      "sha256": "54511ea9e12242152e06f987e8dfe664be151ef33cada870410154e7681a9f48"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "c8be45f34e3b29814a4c7418c71fd0f9ed46139604c43cc37a054d0ef41e62d7"
+      "sha256": "d4c051f78b8d7d4f80d21dba997a1d94dcf9e4a22b18ad4a6ab97febbd18e8ee"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -272,7 +272,7 @@
     {
       "path": "ai-engineering/runtime/candidate-gate.sh",
       "mode": "755",
-      "sha256": "23ab9345bd015aaeb535034a8af143e9f21ddfc4f562dc8be43cdf90fcc5cf93"
+      "sha256": "a9178960c0f152df1105046fa75c8010f8b8d597dbbed35efa0fd427bbd763a8"
     },
     {
       "path": "ai-engineering/runtime/delivery-run.sh",
@@ -382,7 +382,7 @@
     {
       "path": "ai-engineering/runtime/task-contract.sh",
       "mode": "755",
-      "sha256": "c37dfc27de995da32e20207b2370c090a206ba0eff06f3222ad794d9096fbdc0"
+      "sha256": "d37d219b19c573b5adfdbc3c7c5b1e5f457ca3d28678ed694ca38c9748893e90"
     },
     {
       "path": "ai-engineering/runtime/task-run.sh",
@@ -1680,5 +1680,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "4cafeee57fd84339d2d1624d3cb181d1dcd3bf21c8bbb64f0eb4a045e3085225"
+  "content_digest": "741954b1d093967dc52cde71bb8a30db325277b32dcbe497a102d2752b472279"
 }
