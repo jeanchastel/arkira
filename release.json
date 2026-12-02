@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "7df7b47191dc035cb37d912af48ac972f4f85c9d",
-  "version": "0.136.125",
+  "source_sha": "42966ae28f8eb8ff37df46fd0dce4c7654b87b65",
+  "version": "0.136.126",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "d89e94843a567bcce7a7bd39d43b2285c1d38862e81c7b7546ce197b53bb32e3"
+      "sha256": "ef9b1ec3f8f512544e403d10d140f966f9e91fe01c47e30615212f14ac7e3eee"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "0bfc7f3fe5f2052e3267f82c4e47796b888579eab44c389f316477161fb23276"
+      "sha256": "8eedabed58c876020b7ff6a5a8159f8dd2605d22eafa1297dbe4008b600b6951"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "da66f9d3986a73673cabccab6324ae91aac8e48a6de955b65529f67117d73842"
+      "sha256": "c01c6941237fda92abb864b23c2f6d15ce7369308ac2c5d3231e56c4b5edf7a2"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -432,7 +432,7 @@
     {
       "path": "ai-engineering/scripts/install-playwright-browsers.sh",
       "mode": "755",
-      "sha256": "40fe971fb87615a180a4966e80328b9e7b68f76af9a5e34f23b00f6ff3b64b52"
+      "sha256": "79124c6448bd6f3af11e74357714a8d5764ba72f360879fb8764d863e94b0813"
     },
     {
       "path": "ai-engineering/scripts/install-product-dependencies.sh",
@@ -1680,5 +1680,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "12100c0f0e6e03a8e64506ad6aec8cace92ba9c71fcec3d22a4269fad4ba55a1"
+  "content_digest": "9ecf51b4200c8808199bda7c6562572b6d44a1a03d34c2c3356afeab9601f8f0"
 }

@@ -82,27 +82,71 @@ if [[ "${ARKIRA_PLAYWRIGHT_HEADED:-}" != 1 ]]; then
   done
 fi
 
-if [[ "$(uname -s)" == Linux ]]; then
+# --with-deps runs apt-get update. Linux uses it unless the image already carries the packages
+# (ARKIRA_PLAYWRIGHT_DEPS=1, set by the arkira-mac runner image).
+add_with_deps() {
   install_args+=(--with-deps)
   if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
     sudo rm -f -- \
       /etc/apt/sources.list.d/google-chrome.list \
       /etc/apt/sources.list.d/google-chrome.list.save
   fi
+}
+
+install_with_retry() {
+  local attempt
+  status=1
+  for attempt in 1 2 3; do
+    printf 'Playwright browser install attempt %s of 3.\n' "$attempt"
+    if "${playwright[@]}" "${install_args[@]}"; then
+      status=0
+    else
+      status=$?
+    fi
+    printf 'Attempt %s of 3 exited with status %s.\n' "$attempt" "$status"
+    [[ "$status" -eq 0 ]] && break
+    [[ "$attempt" -eq 3 ]] || sleep 1
+  done
+}
+
+# Prints the first executable in an installed browser directory that ldd says lacks a library.
+# The browser's own directories go on LD_LIBRARY_PATH, as its launcher sets them.
+missing_library() {
+  local root="${PLAYWRIGHT_BROWSERS_PATH:-${XDG_CACHE_HOME:-$HOME/.cache}/ms-playwright}"
+  local browser dir libs file out
+  for browser in "${browsers[@]}"; do
+    for dir in "$root/$browser"*; do
+      [[ -d "$dir" ]] || continue
+      libs="$(find "$dir" -type d | paste -sd: -)"
+      while IFS= read -r file; do
+        out="$(LD_LIBRARY_PATH="$libs" ldd "$file" 2>/dev/null || true)"
+        if [[ "$out" == *"not found"* ]]; then
+          printf '%s\n' "$file"
+          return 0
+        fi
+      done < <(find "$dir" -type f -perm -100)
+    done
+  done
+  return 1
+}
+
+deps_baked=0
+if [[ "$(uname -s)" == Linux ]]; then
+  if [[ "${ARKIRA_PLAYWRIGHT_DEPS:-}" == 1 ]]; then
+    deps_baked=1
+    printf 'The image carries the system packages (ARKIRA_PLAYWRIGHT_DEPS=1), so no --with-deps.\n'
+  else
+    add_with_deps
+  fi
 fi
 
-status=1
-for attempt in 1 2 3; do
-  printf 'Playwright browser install attempt %s of 3.\n' "$attempt"
-  if "${playwright[@]}" "${install_args[@]}"; then
-    status=0
-  else
-    status=$?
-  fi
-  printf 'Attempt %s of 3 exited with status %s.\n' "$attempt" "$status"
-  [[ "$status" -eq 0 ]] && break
-  [[ "$attempt" -eq 3 ]] || sleep 1
-done
-
+install_with_retry
 [[ "$status" -eq 0 ]] || exit "$status"
+
+if [[ "$deps_baked" -eq 1 ]] && missing="$(missing_library)"; then
+  printf 'ldd reports a missing library for %s; installing again with --with-deps.\n' "$missing"
+  add_with_deps
+  install_with_retry
+  [[ "$status" -eq 0 ]] || exit "$status"
+fi
 printf 'Installed Playwright browsers: %s\n' "${browsers[*]}"
