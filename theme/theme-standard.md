@@ -55,6 +55,22 @@ Status: canonical. Synced to product repos via `/arkira-sync`.
   via the `.pad-safe` utility so content clears notches and home indicators.
 - Tablet is a first-class layout, not a stretched phone.
 
+## Typography Floor
+
+Floors apply to shared web. Design-standard rule 2 picks the larger value: Windows
+sets the regular-weight floor at 12, and Material and Fluent set body at 14.
+
+- Body text defaults to 14px (`0.875rem`) on desktop web, and 16px is fine.
+- The smallest text is 12px at regular weight. 11px is allowed only for short
+  semibold or uppercase labels, such as a badge or a column header. Nothing goes
+  below 11px.
+- No Ultralight, Thin, or Light weight below 14px.
+- Text inputs on mobile web are at least 16px, so iOS Safari does not zoom on focus.
+- Sizes are set in `rem`, so browser text zoom and WCAG 1.4.4 resize work. Never
+  disable zoom.
+- Native apps follow their platform's text styles (design-standard rule 1). Apple
+  minimums are 11 on iOS and 10 on macOS.
+
 ## Motion Token Layer
 
 - Components and view-transition CSS consume the semantic `--motion-*` pairs.
@@ -88,6 +104,8 @@ Do not:
 - light and dark both render from the same semantic tokens
 - at least one brand override verified by selector switch, no component change
 - primary interactive targets meet `--target-min`
+- no text below 12px, except 11px for short semibold or uppercase labels; body text 14px or larger
+- mobile text inputs at 16px or larger
 - layout reflows at 320px with no horizontal scroll
 - safe-area insets respected on a notched device
 - motion values come from semantic motion tokens
