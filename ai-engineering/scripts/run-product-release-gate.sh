@@ -247,9 +247,9 @@ if [[ "$has_package" -eq 1 ]]; then
   else
     release_tasks=(lint typecheck test build)
   fi
+  present_tasks=()
   for task in "${release_tasks[@]}"; do
-    node - package.json "$task" <<'NODE' >/dev/null 2>&1 \
-      || skip_gate "package.json must define a non-empty $task script"
+    if node - package.json "$task" <<'NODE' >/dev/null 2>&1; then
 const fs = require("fs");
 try {
   const pkg = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -257,7 +257,15 @@ try {
   if (typeof script !== "string" || script.trim() === "") process.exit(1);
 } catch { process.exit(1); }
 NODE
+      present_tasks+=("$task")
+    elif [[ "$task" == typecheck ]]; then
+      # Plain JavaScript repos have nothing to typecheck.
+      printf 'product-typecheck: not applicable (no typecheck script)\n'
+    else
+      skip_gate "package.json must define a non-empty $task script"
+    fi
   done
+  release_tasks=("${present_tasks[@]}")
 
   printf 'Running mandatory product release checks with %s (%s)\n' \
     "$package_manager" "$selected_lock"
