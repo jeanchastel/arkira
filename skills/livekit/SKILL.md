@@ -60,28 +60,35 @@ same check with its own server helper.
 // app/api/livekit/token/route.ts
 import { AccessToken } from "livekit-server-sdk";
 import { createClient } from "@/lib/supabase/server";
-import { participantIdFor, canJoinRoom } from "@/lib/livekit/access"; // our own helpers
+import { participantIdFor, roomRoleFor } from "@/lib/livekit/access"; // our own helpers
 
 export async function POST(req: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
-  const { room_name } = await req.json();
-  if (!(await canJoinRoom(user.id, room_name))) return new Response("Forbidden", { status: 403 });
+  const body = await req.json();
+  // The server sets participant_identity, participant_name, metadata, and room_config.
+  if (Object.keys(body).some((key) => key !== "room_name")) {
+    return new Response("Only room_name may be set", { status: 400 });
+  }
+  const { room_name } = body;
+  const role = await roomRoleFor(user.id, room_name); // "speaker", "listener", or null
+  if (!role) return new Response("Forbidden", { status: 403 });
 
   const identity = await participantIdFor(user.id); // opaque UUID, never email or name
   const at = new AccessToken(process.env.LIVEKIT_API_KEY!, process.env.LIVEKIT_API_SECRET!, {
     identity,
     ttl: "10m",
   });
+  const speaker = role === "speaker";
   at.addGrant({
     roomJoin: true,
     room: room_name,
-    canPublish: true,
-    canPublishData: true,
+    canPublish: speaker,
+    canPublishData: speaker,
     canSubscribe: true,
-    canPublishSources: ["camera", "microphone"],
+    ...(speaker && { canPublishSources: ["camera", "microphone"] }),
   });
   return Response.json(
     { server_url: process.env.LIVEKIT_URL, participant_token: await at.toJwt() },

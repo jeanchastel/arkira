@@ -40,8 +40,12 @@ you rely on them. Items marked "unverified" were not confirmed in the docs. Item
   `export default clerkMiddleware()` from `@clerk/nextjs/server`. The matcher includes
   `/(api|trpc)(.*)` and `/__clerk/(.*)`.
 - Clerk says middleware "is not the best place to protect routes". Protect access "in the
-  code that reads or mutates the data". Arkira rule: every Route Handler and Server Action
-  calls `await auth()` and checks the user, org, and permission itself.
+  code that reads or mutates the data". Arkira rule: handlers that serve users (Route
+  Handlers, Server Actions, and Server Components that read user data) call `await auth()`
+  and check the user, org, and permission.
+- Webhook routes have no user session. They authenticate with `verifyWebhook(req)` and never
+  call `auth()` to gate the request. Keep the webhook route out of any middleware rule that
+  requires sign-in.
 - `auth()` is async and server only. Always `await` it. Fields include `isAuthenticated`,
   `userId`, `redirectToSignIn`, `protect`, and `getToken()`. The `orgId` and `orgRole`
   fields: unverified. <https://clerk.com/docs/nextjs/reference/app-router/auth.md>
@@ -103,6 +107,8 @@ export async function GET() {
 
 ## Webhooks
 
+- The webhook route skips `auth()` and sign-in rules. See the webhook rule under
+  Server-side auth.
 - Call `verifyWebhook(req)` before you read the body. It reads
   `CLERK_WEBHOOK_SIGNING_SECRET`. Return 400 on failure. The reference imports it from
   `@clerk/backend/webhooks`; rmh imports `@clerk/nextjs/webhooks`, and that works.

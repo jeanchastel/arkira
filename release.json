@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "f7753103b94f16e762b34b9de06d960ee9330c92",
-  "version": "0.136.133",
+  "source_sha": "9d8515c8110a49ad57be2060f10ff7bb21b30e8e",
+  "version": "0.136.134",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "6276dafe0a53c699ce6ed815d5297d32447dc34d8faec401247b1dbbe50f880c"
+      "sha256": "88cd4f04fa199487dfff0e81acb1fbe1f960088f40931f3cdf85f87241b2bdcd"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "1debbbbe9a8c08acd4639626488f8567b1d84cf01431a505d8c3cbe47e72ca23"
+      "sha256": "a0fa449c204e2ee439135b1199fc94a4131721abab117b6fb9c23425830df247"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "f24b9640177a9af912a6c06cc09b82d256555904140e20ad764917e35a40102e"
+      "sha256": "7c5b3d256b7d58ac46e37873ab6de4a699753c259ae43c2da35e7c2934a81b60"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -932,7 +932,7 @@
     {
       "path": "skills/clerk/SKILL.md",
       "mode": "644",
-      "sha256": "f924185de52a9a0e4e17976c750d4d51eb35ee51ea5b5411f7fade19abb6e18b"
+      "sha256": "d0f2a33700a7bfb0eb1417669843e10402e7b9fc696dfa6dde762225f1d73a5e"
     },
     {
       "path": "skills/click-audit/references/example.md",
@@ -1102,7 +1102,7 @@
     {
       "path": "skills/livekit/SKILL.md",
       "mode": "644",
-      "sha256": "0a87aac4a20989b43c2a90d9c7848735d9dd4518b84be197c33bbcfbc95c9a76"
+      "sha256": "0ca35427c5b77674344f9782378c62ebac8a9518533dc85942654b099d048658"
     },
     {
       "path": "skills/native-audit/SKILL.md",
@@ -1700,5 +1700,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "90ec5cfabd35e59cd918fa1b2c3537127c99feed2baae5dac7374c1755dc4d3f"
+  "content_digest": "b53006d70ea2a575a87690a6664157abc0e11609e081201608ccc24e197e42b9"
 }
