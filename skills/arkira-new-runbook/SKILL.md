@@ -102,7 +102,10 @@ Before invoking a generator, enforce `governance/file-management-standard.md`:
    installed `AGENTS.md`, per `governance/intent-layer-standard.md`. Preserve the
    installed `CLAUDE.md` and `CODEX.md` pointer overlays. Do not replace the
    canonical trio with a single-file convention.
-5. Tokens: run the `design-system` skill for the token set, then wire Style
+5. Tokens: initialise shadcn/ui and choose its Base UI option, following the
+   shadcn docs at <https://ui.shadcn.com/docs>. Then run the `design-system`
+   skill for the token set, using the Colour Roles in
+   `theme/theme-standard.md`, and wire Style
    Dictionary into the app build using
    `examples/theme-reference/style-dictionary.config.mjs` as the reference config
    and adding the `style-dictionary` dev dependency.

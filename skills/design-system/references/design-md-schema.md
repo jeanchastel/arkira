@@ -24,7 +24,9 @@ without asking.
 
 Owns: the base palette and the semantic token mapping built on top of it
 (background, foreground, primary, secondary, muted, accent, destructive, border,
-ring), for both light and dark. Raw hex lives here and nowhere else.
+ring), for both light and dark. Raw hex lives here and nowhere else. The mapping
+uses the roles in the Colour Roles section of `theme/theme-standard.md` and
+records each added token with a reason.
 
 Done when: every color a component uses is a semantic token, and each token has a
 light and dark value with its contrast pairing recorded.

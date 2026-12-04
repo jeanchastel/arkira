@@ -11,7 +11,7 @@ line it requires; React 19 is the hard floor for non-Next React app repos.
 
 ## Primitive layer
 
-Base UI is the standard primitive layer for new React and Next.js interface work. Use its primitives for that work.
+Base UI is the standard primitive layer for new React and Next.js interface work. Use its primitives for that work. New component source comes from shadcn/ui with its Base UI option, and generated components are product-owned code.
 
 Preserve an existing product-owned design system by default. Never rewrite a component library to adopt Base UI on your own initiative: not to reduce inconsistency, not to comply with this standard, and not as a side effect of unrelated work.
 

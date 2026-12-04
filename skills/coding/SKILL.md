@@ -13,8 +13,8 @@ publication; delegated units return changes and evidence, not separate releases.
 Inspect existing components, utilities, installed packages, standard libraries, and native platform
 features first. Briefly assess fit, maintenance, portability, accessibility, licensing, and integration
 cost. Choose once sufficient evidence supports a suitable option. For suitable frontend work,
-prefer Base UI with Tailwind or a comparable portable solution; respect an existing suitable stack
-and explicit requirements. Do not migrate a working repo merely to standardize a preference.
+prefer Tailwind with Base UI, and shadcn/ui (Base UI variant) for new component source, or a
+comparable portable solution; respect an existing suitable stack and explicit requirements. Do not migrate a working repo merely to standardize a preference.
 
 Reuse maintained accessible primitives for dialogs, menus, forms, focus management, and keyboard
 behavior. Verify the actual interaction, labels, focus restoration, error state, and relevant screen
