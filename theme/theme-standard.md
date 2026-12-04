@@ -139,8 +139,9 @@ mode and in dark mode. A pair often passes in one mode and fails in the other.
 
 ### Verification
 
-- Token refactor: take a computed-style baseline of every screen with
-  Playwright, then compare after the refactor. Zero differences proves the
+- Token refactor: take a computed-style baseline of every screen at rest, and
+  of each interactive element in its hover, focus, and active states, with
+  Playwright. Then compare after the refactor. Zero differences proves the
   refactor changed nothing visible.
 - Consolidation: review rendered before and after mockups before merging any
   colour that changes.

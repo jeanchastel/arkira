@@ -68,7 +68,7 @@ export async function POST(req: Request) {
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   const body = await req.json();
-  // The server sets participant_identity, participant_name, metadata, and room_config.
+  // The client may send only room_name; the server sets the identity.
   if (Object.keys(body).some((key) => key !== "room_name")) {
     return new Response("Only room_name may be set", { status: 400 });
   }
