@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "e55fa856cf41ecaafd9475ca1d250e146ad981ca",
-  "version": "0.136.131",
+  "source_sha": "6bcae7a6955597bbd800901c372b2241cc349ca0",
+  "version": "0.136.132",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "93e696a35b822ce456656381f4aa21610666769993d98ed7676f2ee673e2d266"
+      "sha256": "6ffd4d7e64e3a3d3f24254df52ab19776a54a87f8b764dde67af81809e6a18e9"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "8707dabb72d7c4c10d46a0b3ed7299d1fa9635dc47c85cad6df96efa62dbf0ab"
+      "sha256": "1145c6757a8f66fbd50980980eaafd9460ddfbe4f723549c4dc34dc457154f11"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "b0866326dc1e8067527db83cb88fb445c8cbe54f89e56635ecd14403155f546a"
+      "sha256": "6911063d9a88555c9106a6743f500119c0b207290f02c512521ebd0e9335f20c"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -1095,6 +1095,11 @@
       "sha256": "fd54dfe8ff9d2a01f3314727ea097b28e639fe0b0787d071cd6413f5dc5f9bf5"
     },
     {
+      "path": "skills/livekit/SKILL.md",
+      "mode": "644",
+      "sha256": "0a87aac4a20989b43c2a90d9c7848735d9dd4518b84be197c33bbcfbc95c9a76"
+    },
+    {
       "path": "skills/native-audit/SKILL.md",
       "mode": "644",
       "sha256": "6b1e4964585ef4925a4ced2c2d16ea4766de8f848c0291c503c3b9e8666ce40a"
@@ -1525,6 +1530,11 @@
       "sha256": "6bc88ee711a81e4fa6273b070b9102af7d079c2014953d73d9b622a8d11f655b"
     },
     {
+      "path": "skills/stream/SKILL.md",
+      "mode": "644",
+      "sha256": "75ccdc466b07b12a308544d8c22788c75c9f7f21378ed4398d423969ad700430"
+    },
+    {
       "path": "skills/supabase-cli/scripts/reset-auth-password.mjs",
       "mode": "755",
       "sha256": "3cf9062463e3eb29a3a64e57baacba9b064186c03e646f2b95d8a8b901cc01fe"
@@ -1685,5 +1695,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "5c3fefed746f4be53a9c210a6e4f28cff1a2b7e35ed27653b0d8a89b844879cc"
+  "content_digest": "8576a60076689f808a1d290bc684c9ed9045b6e52b3a69b9f39bc3f8fb52b932"
 }
