@@ -36,6 +36,7 @@ were removed upstream and remain here as last-known-good forks.
 | `design-system` | Audits visual consistency and detects AI-generated design patterns. |
 | `onboarding` | Generates a structured onboarding guide and starter CLAUDE.md. |
 | `seo` | Canonical SEO workflow; dependency of the `seo-specialist` agent. |
+| `ui-audit` | Adapted from MIT sources; see `skills/ui-audit/NOTICE.md`. |
 
 ## Vercel Skills
 

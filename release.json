@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "3d3cbece2f789a61a9673f13626d2a8a710a77a6",
-  "version": "0.136.136",
+  "source_sha": "5b115b25ffb8bbe4f1084dc4f93d7433e8184135",
+  "version": "0.136.137",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "9d631989331b722f3afb67e0aa459abd7627e6eebe4580e2ab6f4646d824998a"
+      "sha256": "98774ffe4d39f946458a3f74842b0eb16e6901c219ceafe9491138fef81836c7"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "268cb15b374052aae1bd87deb2ac137f054f150491ba02c2cc99f4b74cbbbbf6"
+      "sha256": "737bdd83982f284ca52eb64320afde5bcfd895126b6cf20df0fd5ec9cfc45c2a"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "881dfadd3ac9ffe689f13ade2acd338a0bffc9273982101e53bf5a61e486d295"
+      "sha256": "568fb4af1f341bb24bdcd0e1fe74cc23b770ead90c400946d1c330331a6668d4"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -522,7 +522,7 @@
     {
       "path": "ai-engineering/workflows/review-pass.md",
       "mode": "644",
-      "sha256": "09664a53382265dfd802980f64878c19962d38fdeb63d456f598f5c7b7fdee8d"
+      "sha256": "3819cbe0ff932b8ff8be71e1cc93bd22375c4ac4d074428ded03cae784599e2c"
     },
     {
       "path": "ai-engineering/workflows/tier-routing.md",
@@ -947,7 +947,7 @@
     {
       "path": "skills/coding/SKILL.md",
       "mode": "644",
-      "sha256": "2d5ffe97fb5c178497f0b49b31d199d813a5be57ace5927cbc094bc1e663c41a"
+      "sha256": "40130654d40213ee5ad797307027acfee1e0c28e185816dd9c4f3c6e3b955db9"
     },
     {
       "path": "skills/composition-patterns/rules/_sections.md",
@@ -1555,6 +1555,41 @@
       "sha256": "f89f386790111b4d240e8b13e6a0b5ac9e49baf9ab9165e7222ec7106ae33ae7"
     },
     {
+      "path": "skills/ui-audit/NOTICE.md",
+      "mode": "644",
+      "sha256": "6c68e4315083492515a211194d4d63fc9334b8f3c629d39d6c0457e24d4531d2"
+    },
+    {
+      "path": "skills/ui-audit/references/build.md",
+      "mode": "644",
+      "sha256": "8793de54b8ae6456b69f39caa50e85c05d59fe108543784b54db80c3706754c6"
+    },
+    {
+      "path": "skills/ui-audit/references/heuristics.md",
+      "mode": "644",
+      "sha256": "99f1b86f3b147687546c23444aac23851370bf0f0e36554561a403548a4a4138"
+    },
+    {
+      "path": "skills/ui-audit/references/patterns.md",
+      "mode": "644",
+      "sha256": "73d8fd5dc4983d760626cdb0cd64142249c979665b348a74368b2bf502a7f813"
+    },
+    {
+      "path": "skills/ui-audit/references/report-template.md",
+      "mode": "644",
+      "sha256": "24a0de1469a3af8abaf841e1164c09b212756fbd0efc9b028e77257b1a009b59"
+    },
+    {
+      "path": "skills/ui-audit/references/states.md",
+      "mode": "644",
+      "sha256": "1dc42fe52f12c650e08662fa0fd174e32213cbf57f15c0b5c04c9223f1a235f5"
+    },
+    {
+      "path": "skills/ui-audit/SKILL.md",
+      "mode": "644",
+      "sha256": "5086a0af5a6ab0540f8883ae57c338298fa842f62263249216548110838e26fb"
+    },
+    {
       "path": "skills/validate/evals/evals.json",
       "mode": "644",
       "sha256": "7cbf217560e8f436409f4261337079840316737374c77d2d34cfaa75780b2ab5"
@@ -1687,7 +1722,7 @@
     {
       "path": "VENDORED.md",
       "mode": "644",
-      "sha256": "53fec7bb6c818facf48bd719d6eaad14f3bf82076fee2692609cda2b32a25296"
+      "sha256": "6f3763d299994fc076eb5a631bc3d9e1e05fb983e96d7bdd03d6bd30315cfacb"
     },
     {
       "path": "vercel/cli-first-standard.md",
@@ -1700,5 +1735,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "7e3f854547014e84e962c1b63baf8218a930c981ec5e3b7afeaa9a0c35b81e21"
+  "content_digest": "9e2a3670348329193473349b666ee9d79dbf1037ddb1689828e03eae85293690"
 }

@@ -32,8 +32,10 @@ Every tier:
    responsive behavior, accessibility, loading, empty, and error states. Use the applicable
    trigger-matched UI capability; do not impose UI ceremony on non-UI changes.
    Check UI against `governance/design-standard.md` and the typography floor and
-   colour roles in `theme/theme-standard.md`. Report a deviation as advisory, never P0 or
-   P1 on that basis alone, and skip a deviation the product `DESIGN.md` records. For web UI, run
+   colour roles in `theme/theme-standard.md`, using the `ui-audit` skill's rule sources and
+   build checklist. Report a deviation as advisory, never P0 or
+   P1 on that basis alone, and skip a deviation the product `DESIGN.md` records. Audit severity in
+   a `ui-audit` report is separate from these P levels. For web UI, run
    the `web-design-guidelines` skill when it is installed; a missing skill is not a failure.
    When the product has Playwright UI tests, check that the axe pass from the design standard
    exists and uses the full tag set, including `wcag22aa` and `best-practice`.

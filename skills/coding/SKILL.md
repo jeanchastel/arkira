@@ -15,6 +15,7 @@ features first. Briefly assess fit, maintenance, portability, accessibility, lic
 cost. Choose once sufficient evidence supports a suitable option. For suitable frontend work,
 prefer Tailwind with Base UI, and shadcn/ui (Base UI variant) for new component source, or a
 comparable portable solution; respect an existing suitable stack and explicit requirements. Do not migrate a working repo merely to standardize a preference.
+Work that changes UI reads `skills/ui-audit/references/build.md` under the Arkira harness root.
 
 Reuse maintained accessible primitives for dialogs, menus, forms, focus management, and keyboard
 behavior. Verify the actual interaction, labels, focus restoration, error state, and relevant screen
