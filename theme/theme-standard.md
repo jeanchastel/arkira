@@ -63,8 +63,8 @@ only. The roles are the shadcn/ui tokens. A product adds its own token only for
 a role that shadcn does not have, and names it with the shadcn pattern (`x` and
 `x-foreground`).
 
-Aim for at most about 10 added tokens on top of the shadcn set. Stock shadcn
-tokens do not count, used or not. Record each added token in the product
+Aim for at most about 15 added tokens on top of the shadcn set. Stock shadcn
+tokens do not count, used or not, including the `chart-*` and `sidebar-*` sets. Record each added token in the product
 `DESIGN.md` with a reason.
 
 ### Minimum Role Set
