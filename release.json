@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "5b115b25ffb8bbe4f1084dc4f93d7433e8184135",
-  "version": "0.136.137",
+  "source_sha": "99669cb808fa487ce9c987b1445b179393199b00",
+  "version": "0.136.138",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "98774ffe4d39f946458a3f74842b0eb16e6901c219ceafe9491138fef81836c7"
+      "sha256": "64443bf3ebc2df1e0b92ef851fc798563b27fe06b9e59c5a25c02588a92078aa"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "737bdd83982f284ca52eb64320afde5bcfd895126b6cf20df0fd5ec9cfc45c2a"
+      "sha256": "6fe79e44f58806dca7f83c86e17df1ddace86e2f59db0e7de10eeae19e9ccc19"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "568fb4af1f341bb24bdcd0e1fe74cc23b770ead90c400946d1c330331a6668d4"
+      "sha256": "0d99d4bb11290902a706d2f4d9a893d77e72dd8e20c62253db35ed2468942ccc"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -1562,12 +1562,12 @@
     {
       "path": "skills/ui-audit/references/build.md",
       "mode": "644",
-      "sha256": "8793de54b8ae6456b69f39caa50e85c05d59fe108543784b54db80c3706754c6"
+      "sha256": "e15408a2e26b173bad3cb439b802fb2741012ec9ac79e8774379d7acaabccc6e"
     },
     {
       "path": "skills/ui-audit/references/heuristics.md",
       "mode": "644",
-      "sha256": "99f1b86f3b147687546c23444aac23851370bf0f0e36554561a403548a4a4138"
+      "sha256": "521f6465b2dc04767693becb844c92bb3e43d010d6010a9870929aa7136265eb"
     },
     {
       "path": "skills/ui-audit/references/patterns.md",
@@ -1582,12 +1582,12 @@
     {
       "path": "skills/ui-audit/references/states.md",
       "mode": "644",
-      "sha256": "1dc42fe52f12c650e08662fa0fd174e32213cbf57f15c0b5c04c9223f1a235f5"
+      "sha256": "59984b3f50e037e6fa1551b58c75f7f533cd2038310f240e3acc742e2114152b"
     },
     {
       "path": "skills/ui-audit/SKILL.md",
       "mode": "644",
-      "sha256": "5086a0af5a6ab0540f8883ae57c338298fa842f62263249216548110838e26fb"
+      "sha256": "ae539480867ec76e73e20ba0a28d226539b6b39e78f1969764f3cec08232af68"
     },
     {
       "path": "skills/validate/evals/evals.json",
@@ -1735,5 +1735,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "9e2a3670348329193473349b666ee9d79dbf1037ddb1689828e03eae85293690"
+  "content_digest": "ea4d8906979538f8276aea3e54c5d95ba54b066a3e2d100eb607b51d7d7c6567"
 }

@@ -40,7 +40,7 @@ The rules live in the standards. This table names where; it copies no values.
 | Native iOS and Android | `mobile/native-app-standard.md`, Requirements |
 | Product deviations | the product `DESIGN.md`, 8. Accessibility (schema in `skills/design-system/references/design-md-schema.md`) |
 
-A deviation the product `DESIGN.md` records is not a finding.
+A design-standard or theme-standard deviation the product `DESIGN.md` records is not a finding. The record never removes a failure class the native app standard sets.
 
 ## Process
 

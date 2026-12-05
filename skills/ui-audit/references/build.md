@@ -14,5 +14,5 @@ Use this when work changes UI. Paths are relative to the harness root (see
 - [ ] For web apps, build new components on the component stack (theme-standard, Component Stack).
 - [ ] Respect reduced motion (theme-standard, Motion Token Layer).
 - [ ] Native iOS and Android screens follow the native standard (mobile/native-app-standard.md).
-- [ ] Skip a rule only where the product `DESIGN.md` records the deviation.
+- [ ] Skip a design-standard or theme-standard rule only where the product `DESIGN.md` records the deviation; never skip a native app standard failure class.
 - [ ] Run the product's contrast test and axe pass when they exist (design-standard, Automated accessibility checks).

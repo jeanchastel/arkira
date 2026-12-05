@@ -50,4 +50,4 @@ Each empty state has three parts: what goes here, why it is useful, and the one 
 
 ## Overlays
 
-Dialogs, drawers, and menus: focus moves in on open, is trapped while open, and is restored on close. Escape closes. Clicking outside behaves the same way for every overlay of the same kind. On phone, a drawer or sheet replaces a small floating popover.
+Modal dialogs and drawers move focus in on open, trap it while open, and restore it on close. Menus and non-modal popovers move focus in on open. Escape closes them and restores focus to the trigger. Tab and Shift+Tab close them and let focus continue in that direction. Escape closes every overlay. Clicking outside behaves the same way for every overlay of the same kind. On phone, a drawer or sheet replaces a small floating popover.

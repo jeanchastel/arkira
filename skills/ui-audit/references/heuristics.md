@@ -50,4 +50,4 @@ Behavioral laws worth citing by name: **Hick** (count the choices at each decisi
 | PURPOSE-UNCLEAR | A first-time user cannot tell what the screen is for, its headline number misleads, or it sits under the wrong navigation section |
 | COPY-MECHANISM | Copy says one thing, the mechanism does another |
 
-When the same unnamed issue appears in two audits, add an ID here.
+When the same unnamed issue appears in two audits, propose a new check ID in the audit report. Do not edit this skill from a product repo.
