@@ -40,7 +40,7 @@ The rules live in the standards. This table names where; it copies no values.
 | Native iOS and Android | `mobile/native-app-standard.md`, Requirements |
 | Product deviations | the product `DESIGN.md`, 8. Accessibility (schema in `skills/design-system/references/design-md-schema.md`) |
 
-A design-standard or theme-standard deviation the product `DESIGN.md` records is not a finding. The record never removes a failure class the native app standard sets.
+A design-standard or theme-standard deviation the product `DESIGN.md` records with a reason is not a finding. The record never removes a failure class the native app standard sets.
 
 ## Process
 
@@ -50,12 +50,22 @@ A design-standard or theme-standard deviation the product `DESIGN.md` records is
 4. **Purpose check, per screen.** Before comparing patterns, ask of every screen: can a first-time user tell in five seconds what this screen is for and what to do next? Does its headline number mean what it appears to mean? Does it belong where the navigation puts it? A screen that fails gets a finding of its own (PURPOSE-UNCLEAR), even when it is internally consistent: unifying a confusing screen does not fix it.
 5. **Evidence capture.** Rendered evidence beats code. If a signed-in browser tool is available, capture each screen at a desktop width and a phone width, light and dark, and name the files `<screen>-<width>-<theme>.png`. Never script a login; ask the user for screenshots instead. Walk at least one core task per surface as a first-time user: count clicks, back-tracks, and dead ends, and note every step that needs insider knowledge.
 6. **Cross-screen sweep.** For each pattern category, look at every screen side by side and fill the matrix row. Run the heuristics and named checks in [references/heuristics.md](references/heuristics.md) and the state inventory in [references/states.md](references/states.md).
-7. **Standards sweep.** Check each screen against every row of the rule-source table that applies to its surface. A standards finding uses the same schema, severity, and confidence labels, and its Contract names the source section, for example "theme-standard, Colour Roles". The sweep adds a Standards row to the pattern matrix.
+7. **Standards sweep.** Check each screen against every row of the rule-source table that applies to its surface. A standards finding uses the same schema, severity, and confidence labels, and its Contract names the source section, for example "theme-standard, Colour Roles". The sweep adds a Standards row to the pattern matrix. Then run the standards checklist in every audit. It runs every item of each source section below that applies to the surface. Record each item as one line in the report's Standards conformance section, grouped by source section. Name the section; copy no item text or values.
+   - **theme-standard, Pre-Ship Checklist.** Each item.
+   - **theme-standard, Component Stack, Token Taxonomy, Brands and Dark Mode, and Token-Only Styling.** Each rule in each section.
+   - **theme-standard, Colour Roles.** Each item of State Values, Tint Rule, and Defect Rules, plus three checks:
+     - **Token budget.** Count the added colour tokens against the Colour Roles budget. Stock shadcn tokens do not count. Each added token needs a reason in `DESIGN.md`.
+     - **Token naming** (Two Layers, shadcn First and Minimum Role Set). shadcn names are canonical. Added tokens use the `x` and `x-foreground` pattern or a Minimum Role Set name. Aliasing shadcn names onto house names is a finding.
+     - **Contrast from token values** (Contrast Floors). Resolve the token values. Compute every text and label role on every surface it appears on, in light and dark mode. Reuse the product's contrast test or helper when one exists. This needs no browser. Label it `Observed (code)`.
+   - **theme-standard, Typography Floor, Responsive and Mobile Token Layer (touch-target token), and Motion Token Layer.** Each section.
+   - **design-standard, Baseline.** Each row for a surface in scope.
+   - **design-standard, Rules, Often missed, and Automated accessibility checks.** Each item.
+   - **native app standard, Requirements, Pre-Ship Checklist, and Failure Conditions.** Native surfaces only. Each item.
 8. **Prove each finding.** A candidate becomes a finding only with all three:
    - **Contract.** The exemplar, a documented design rule, a standards section, a platform convention, or a named heuristic it breaks.
    - **Runtime.** Proof that the code path reaches this surface: the file:line that renders it, or a screenshot.
    - **Correction.** One concrete change, naming the existing token, primitive, or exemplar to reuse.
-9. **Try to disprove each finding.** Re-open the cited source. Delete the finding if the difference is deliberate (check the specs, comments, and `DESIGN.md`), if another finding covers the same root cause, or if the fix would invent product intent. A deliberate difference becomes an open question instead.
+9. **Try to disprove each finding.** Re-open the cited source. Delete the finding if the difference is deliberate, if another finding covers the same root cause, or if the fix would invent product intent. A difference is deliberate only when `DESIGN.md` records it as a deviation with a reason. A listing or description is not a record. An over-budget token count or a naming break stays a finding unless recorded that way. A record never removes a failure class the native app standard sets. A deliberate difference becomes an open question instead.
 10. **Write the report.** Use the template in [references/report-template.md](references/report-template.md). Every required section, in order, ending with the fix plan.
 
 ## Finding schema

@@ -1,6 +1,6 @@
 # Report template
 
-Every section is required, in this order. A section with nothing to report says so in one line.
+Include every section, in this order. A section with nothing to report says so in one line.
 
 ```markdown
 # UI audit: <product> (<date>)
@@ -15,31 +15,35 @@ One paragraph: what was audited, which exemplar screens set the target, the desi
 Rows = pattern categories (references/patterns.md), plus a Standards row for the standards sweep. Columns = screens.
 Cells: `=` matches, `~` minor drift, `✗` departs, `n/a`. Every `~` and `✗` cell cites a finding ID.
 
-## 4. State grid
+## 4. Standards conformance
+One line for every applicable item of the SKILL.md step 7 checklist, grouped under its source section.
+Each line says `pass`, `fail` plus the finding ID, or `not run` plus a reason. "No browser" is not a valid reason for the contrast item.
+
+## 5. State grid
 Rows = views. Columns = loading, empty (day one), empty (result), error, overflow, permission.
 Cells: present, missing, or inconsistent, with finding IDs.
 
-## 5. Findings, ranked by user impact
+## 6. Findings, ranked by user impact
 Summary table: | ID | Sev | Conf | Screens | Finding | Contract | Effort | Owner |
 Conf keeps the full label (`rendered`, `code`, `code; rendering inferred`); never shorten a compound label to `code`.
 Then one block per finding using the finding schema in SKILL.md.
 
-## 6. Proposed unified patterns
+## 7. Proposed unified patterns
 One subsection per category with departures: anatomy, tokens and primitives, states, keyboard, and the exemplar it comes from.
 
-## 7. Push upstream
+## 8. Push upstream
 Findings whose fix belongs in the upstream design system (tokens, fonts, button recipe, primitives). Include items the user already listed.
 
-## 8. Behavior bugs seen
+## 9. Behavior bugs seen
 Functional defects noticed along the way. These are not UX findings; each gets file:line and one line.
 
-## 9. What works (keep)
+## 10. What works (keep)
 2-5 things to preserve, each naming the heuristic it satisfies.
 
-## 10. Open questions
+## 11. Open questions
 Deliberate-looking differences and product decisions the audit cannot settle.
 
-## 11. Fix plan
+## 12. Fix plan
 Group findings into fix candidates. Each candidate is one pattern or one screen family, about one Executor dispatch (for example "row anatomy everywhere", then "empty states everywhere"). Order by severity times reach. The operator approves each candidate before it runs through `/goal`.
 One block per candidate:
 - Objective: one sentence.
@@ -51,4 +55,4 @@ One block per candidate:
 - Suggested focused check: the command that proves it.
 ```
 
-Mark screenshot references as `[cap: <screen>-<width>-<theme>.png]` so they can be linked or embedded.
+Mark screenshot references as `[cap: <screen>-<width>-<theme>.png]` so a reader can link or embed them.

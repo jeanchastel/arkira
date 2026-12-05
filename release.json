@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "99669cb808fa487ce9c987b1445b179393199b00",
-  "version": "0.136.138",
+  "source_sha": "18ef5f3b6a98f9024236ed8f534ac1d374bf3a77",
+  "version": "0.136.139",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "64443bf3ebc2df1e0b92ef851fc798563b27fe06b9e59c5a25c02588a92078aa"
+      "sha256": "a0c7d3d9c041f1761c81c88cb5a8de862099720c38afda6b7c7984d0424fe158"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "6fe79e44f58806dca7f83c86e17df1ddace86e2f59db0e7de10eeae19e9ccc19"
+      "sha256": "56716fa2cd63d5d4a7f763e9d6c33a46b284625d0c5286e73be48f73261b263f"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "0d99d4bb11290902a706d2f4d9a893d77e72dd8e20c62253db35ed2468942ccc"
+      "sha256": "4522f42ed06582eb38563ce8c7d8a31e2917c74f4748b6e450f0f933f3b0f904"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -1562,7 +1562,7 @@
     {
       "path": "skills/ui-audit/references/build.md",
       "mode": "644",
-      "sha256": "e15408a2e26b173bad3cb439b802fb2741012ec9ac79e8774379d7acaabccc6e"
+      "sha256": "c5675a54b703bf4cbfee766b133ffdaf4568ff39ea4ba12c68fd3d74034d2388"
     },
     {
       "path": "skills/ui-audit/references/heuristics.md",
@@ -1577,7 +1577,7 @@
     {
       "path": "skills/ui-audit/references/report-template.md",
       "mode": "644",
-      "sha256": "24a0de1469a3af8abaf841e1164c09b212756fbd0efc9b028e77257b1a009b59"
+      "sha256": "2ec21e2a4beff7076893d6a4a281cd0fa813762f9c9c45750ec73006be689244"
     },
     {
       "path": "skills/ui-audit/references/states.md",
@@ -1587,7 +1587,7 @@
     {
       "path": "skills/ui-audit/SKILL.md",
       "mode": "644",
-      "sha256": "ae539480867ec76e73e20ba0a28d226539b6b39e78f1969764f3cec08232af68"
+      "sha256": "9d81a66c97132f260d36801b6807166b495f0bb7572121f1c846144e4ac2e8c4"
     },
     {
       "path": "skills/validate/evals/evals.json",
@@ -1735,5 +1735,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "ea4d8906979538f8276aea3e54c5d95ba54b066a3e2d100eb607b51d7d7c6567"
+  "content_digest": "ffb8185618739fc72b5cae55cb4b5bc178dba93aaa5440f191b0fdec164015ec"
 }
