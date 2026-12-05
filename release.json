@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "05a653c2d6e9601bd536234c725b3d6b7f5297b1",
-  "version": "0.136.141",
+  "source_sha": "24c46ab52341e121004d59bf9c5ebcfd73052f51",
+  "version": "0.136.142",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "d6eee6f60dae5af698fe26c2efce64696ee97f27edb30a53f5b0616127dca12f"
+      "sha256": "adf0f1fe37d54bdf22c5fee7a090fad4850b175f27fdc02c768e417746527916"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "dae9397643c4085c8499d9a53d4e8565820b4ed259f2a394147ff416e995aab5"
+      "sha256": "181b202986202328745ba9b9a549c93d640bf61ddbe6bc70d2a3ccba8c892f86"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "88e1d079fc2bf4637dea94485292ce31c6f80cf2d7fd98bd87c9f25b5c6f8d57"
+      "sha256": "1dbf25fd8ae721970e53a2c9c59bdb46682aba09728fa15ce25188807e435e30"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -702,7 +702,7 @@
     {
       "path": "governance/ux-research/navigation.md",
       "mode": "644",
-      "sha256": "3fc3215000ab59b20a1f5f53e6df99f42bcc9d8a51a56972cf4626a65859e17e"
+      "sha256": "df59b04ac0ec36ec949b1c3a1e7c786d0ce2c2074a406d03e85effccd54dd1b1"
     },
     {
       "path": "governance/ux-research/psychology-trust.md",
@@ -717,12 +717,12 @@
     {
       "path": "governance/ux-research/workflow-complexity.md",
       "mode": "644",
-      "sha256": "c5810a85695a5d366231190617faa4ba4708e130f799ae2d66fa92467a9efda1"
+      "sha256": "d7ac199077ed3a85589f9361a7c52ee4a77da33b1fd29cf08308a855b2bc04e1"
     },
     {
       "path": "governance/ux-standard.md",
       "mode": "644",
-      "sha256": "2b996591cd547072c76918447a2fc39eb80657e461a99d6e4c6e5aed4c9fdcfb"
+      "sha256": "40feca76e73d6608103b328095cc847bc92a208b8f35f6c59c20807af885857a"
     },
     {
       "path": "hooks/cbm-refresh.sh",
@@ -977,7 +977,7 @@
     {
       "path": "skills/coding/SKILL.md",
       "mode": "644",
-      "sha256": "40130654d40213ee5ad797307027acfee1e0c28e185816dd9c4f3c6e3b955db9"
+      "sha256": "d85ad2900e3826a3c9fce7b9c5c8582f76b463bfe49df0fe3a8db214be53f094"
     },
     {
       "path": "skills/composition-patterns/rules/_sections.md",
@@ -1050,6 +1050,11 @@
       "sha256": "efc465e7eaa986506a56b6a1dd5ba3fc171d22d9051a9f3d16eb4d76e812afcd"
     },
     {
+      "path": "skills/design-system/references/choosing.md",
+      "mode": "644",
+      "sha256": "703621557f7293bac30ea4d1035ea397b881d167a620e09c5d8a5c8363cc1dbb"
+    },
+    {
       "path": "skills/design-system/references/design-md-schema.md",
       "mode": "644",
       "sha256": "18c4e970c94ab994f707efafa146e9b8b7e522cbb96dbaa23701925002e9e104"
@@ -1057,7 +1062,7 @@
     {
       "path": "skills/design-system/SKILL.md",
       "mode": "644",
-      "sha256": "54a18b0602dae603828e437e358769caf7594513f4b512dfb7f4514a8b09ef5d"
+      "sha256": "e7def8fe5da479a359bc949e4edba790de06f37a9e8996d282a419f179f50289"
     },
     {
       "path": "skills/diagnostics-sweep/SKILL.md",
@@ -1597,7 +1602,7 @@
     {
       "path": "skills/ui-audit/references/heuristics.md",
       "mode": "644",
-      "sha256": "521f6465b2dc04767693becb844c92bb3e43d010d6010a9870929aa7136265eb"
+      "sha256": "23a3b50368f648186403f684fd7b43e419c06e788bd9ebaf0ed575959359ed1c"
     },
     {
       "path": "skills/ui-audit/references/patterns.md",
@@ -1617,7 +1622,47 @@
     {
       "path": "skills/ui-audit/SKILL.md",
       "mode": "644",
-      "sha256": "9d81a66c97132f260d36801b6807166b495f0bb7572121f1c846144e4ac2e8c4"
+      "sha256": "92533c30d7433adc76197abf5e0f62ffae91b5b7553506c9c47f3a1b37fb17fd"
+    },
+    {
+      "path": "skills/ux-audit/references/build.md",
+      "mode": "644",
+      "sha256": "79e4633f55e24fbddce61ab97f51229101133cc662f8b67bc3657763426a49fb"
+    },
+    {
+      "path": "skills/ux-audit/references/flow.md",
+      "mode": "644",
+      "sha256": "75ecbfbb4511eee680fa65eaf7a13beddea5db9ecd682e0ae07e6f3e8f13e584"
+    },
+    {
+      "path": "skills/ux-audit/references/look.md",
+      "mode": "644",
+      "sha256": "19f92ec14caa7cc28382c4d8fc924ceba263b5c9323ad5889f6e48b12fa90c7a"
+    },
+    {
+      "path": "skills/ux-audit/references/method.md",
+      "mode": "644",
+      "sha256": "0769f8ef776387928da495fa9ac327c5d5898585a4fc88024bf0ecc33b04f915"
+    },
+    {
+      "path": "skills/ux-audit/references/navigation.md",
+      "mode": "644",
+      "sha256": "71ea3ecf49f286f4f46da21f2e627a67b1fe4b79becd961f4c623b9d706a3895"
+    },
+    {
+      "path": "skills/ux-audit/references/report-template.md",
+      "mode": "644",
+      "sha256": "e2f0642e889b87e42bfe67955958f77adad5d2212ce8cfc5b3c5a1205dda8f6a"
+    },
+    {
+      "path": "skills/ux-audit/references/trust.md",
+      "mode": "644",
+      "sha256": "492bf73eb2b4bb7e13e0690e309b12732a4ddd891443091ce48beac320443bfe"
+    },
+    {
+      "path": "skills/ux-audit/SKILL.md",
+      "mode": "644",
+      "sha256": "a2f68e0ad1000cba776d4b97a959b35e9c9b11599395ae7a47c856a46f4be4f9"
     },
     {
       "path": "skills/validate/evals/evals.json",
@@ -1765,5 +1810,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "59d825be90d8ddbbcb0e742d1fe31acdf7627e7bdb3c9c14c6c6b12a7b364155"
+  "content_digest": "f767070ba2ad3483d3e4c17bf2a24f257b48616b2241c17635fe42a597c39d75"
 }

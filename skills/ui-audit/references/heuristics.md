@@ -24,7 +24,7 @@ Severity 3 and 4 need a named contract and visible evidence (rendered or file:li
 9. **Help users recover from errors.** Plain language: what happened, why, how to fix.
 10. **Help and documentation.** Contextual, task-focused, findable.
 
-Behavioral laws worth citing by name: **Hick** (count the choices at each decision point; flag more than ~7 ungrouped), **Fitts** (primary targets large and near; tiny targets at edges), **Jakob** (a departure from convention must earn its cost), **Miller** (anything held across steps stays visible), **Doherty** (acknowledge input within ~100ms).
+Behavioral findings worth citing by name: **Grouping and scanning** (users scan menus for a matching label; long menus need labelled groups and good order, not a count limit), **Fitts** (primary targets large and near; tiny targets at edges), **Jakob** (a departure from convention must earn its cost), **Working memory** (about four new items at most; anything held across steps stays visible), **Response limits** (0.1 s feels instant, past 1 s show a busy state, past 10 s show progress and cancel). Hick's law and Miller's 7±2 are not menu rules; see the "Do not use as a rule" list in `governance/ux-standard.md`, Scope and profiles.
 
 ## Named checks (stable IDs; the same issue always gets the same tag)
 

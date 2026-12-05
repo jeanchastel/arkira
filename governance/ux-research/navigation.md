@@ -297,7 +297,7 @@ of 2 versus 3.
 | NAV-15 | The sidebar marks the current location. If its parent group collapses, the sidebar marks the parent. | NN/g menu, Fluent |
 | NAV-16 | Breadcrumbs appear at depth 2 or more. They reflect the hierarchy, not history. The current page is last and unlinked. | NN/g breadcrumbs, Primer |
 | NAV-17 | Local navigation (tabs) shows siblings, looks less prominent than global nav, never wraps, and never mixes URL tabs with panel tabs. | NN/g local, Primer, Shopify |
-| NAV-18 | Every nav item and tab changes the URL, so it can be deep-linked and the back button works. | Primer |
+| NAV-18 | Every nav item, and every tab that goes to a destination, changes the URL, so it can be deep-linked and the back button works. A tab set that only switches panels in place may keep the URL. One set never mixes both (NAV-17). | Primer |
 | NAV-19 | Group headers that collapse are not links. Submenus show a chevron and open on click. | Fluent, NN/g menu |
 | NAV-20 | Navigation is visible on desktop. No hamburger at widths of 768px or more. | NN/g hamburger, NN/g vertical, Apple |
 | NAV-21 | Icons always have text labels. Only daily-use apps may collapse to icons, with tooltips, and expanded is the default. | NN/g vertical, Fluent, NN/g utility |

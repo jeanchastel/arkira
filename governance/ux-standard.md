@@ -52,7 +52,7 @@ The seven ISO 9241-110 principles from `standards-and-methods.md`, grade Standar
 - Group size is a review trigger, not a cap. Past 5 primary items, use labelled groups. Past 7, group them or add "More". `W; navigation.md NAV-05; Design-system rule`
 - Keep sidebars to 2 levels: broad top, narrow middle, broad leaves. Deeper content uses tabs or list-detail views with breadcrumbs. `W N; navigation.md NAV-06, NAV-07, NAV-16; Standard and Research`
 - The sidebar holds object and task areas. Search, create, and the workspace switcher sit at the top. Profile, personal settings, and sign-out sit in the footer or account menu, primary links first. Pinned and recent items get their own section. `W; navigation.md NAV-11, NAV-14, NAV-23, NAV-24; Design-system rule and Research`
-- Mark the current location. Every nav item and tab changes the URL. Desktop navigation stays visible, and icons carry text labels. Collapsible group headers are not links. Local tabs never wrap or mix URL tabs with panel tabs. `W B; navigation.md NAV-15, NAV-17, NAV-18, NAV-19, NAV-20, NAV-21; Research and Design-system rule`
+- Mark the current location. Every nav item, and every tab that goes to a destination, changes the URL. A tab set that only switches panels may keep the URL. Desktop navigation stays visible, and icons carry text labels. Collapsible group headers are not links. Local tabs never wrap, and one tab set never mixes URL tabs with panel tabs. `W B; navigation.md NAV-15, NAV-17, NAV-18, NAV-19, NAV-20, NAV-21; Research and Design-system rule`
 - Split settings into personal, workspace, and per-feature. Keep workflow controls out. A settings screen holds about 15 items and shows current values. `W N; navigation.md NAV-12, NAV-13; Design-system rule`
 - A command palette and shortcuts serve frequent actions. They never form the only path. `W; navigation.md NAV-22, workflow-complexity.md CPLX-06; Research`
 - A mobile tab bar holds 3 to 5 single-word tabs, for navigation only. No tab hides or disables, and each keeps its own stack. Large screens use a sidebar or rail. `N; navigation.md NAV-25, NAV-26, NAV-27; Standard`
@@ -67,7 +67,7 @@ The seven ISO 9241-110 principles from `standards-and-methods.md`, grade Standar
 - Pick wizard or single page by user and frequency. Wizards suit novice, infrequent, branching, or fixed-order tasks. Repeat tasks get one page. Steps that users switch between share a screen. `W N; workflow-complexity.md FLOW-04, FLOW-05; Practitioner`
 - Destructive and bulk actions offer undo by default. Confirm only when undo cannot work. The button names the item and the outcome. `W N; workflow-complexity.md FLOW-06; Practitioner`
 - Constrain input and forgive formats. Show requirements before submit. An error keeps what the user typed. `W N B; workflow-complexity.md FLOW-07; Practitioner`
-- Navigation, refresh, and backgrounding lose no work. Use autosave or an unsaved-changes guard. Never mix both in one form. `W N; workflow-complexity.md FLOW-08; Design-system rule`
+- Navigation, refresh, and backgrounding lose no work. Use autosave or an unsaved-changes guard. An autosaved form may also guard while edits stay unsaved, with autosave pending or failed. Never mix autosaved and explicitly saved controls in one form. `W N; workflow-complexity.md FLOW-08; Design-system rule`
 - Interrupted work resumes with its state. Drafts, a continue entry point, and pending items stay visible. `W N; workflow-complexity.md FLOW-09, psychology-trust.md PSY-10; Research`
 - Respond within 0.1 s. Past 1 s, show a busy state, with text from 2 s. Past 10 s, show percent done or "n of N" with cancel. Multistep progress stays honest, and finished work counts. `W N B; psychology-trust.md PSY-02, PSY-09, workflow-complexity.md FLOW-10, FLOW-11; Practitioner and Research`
 - No dead ends. Success, empty, error, and denied states each offer a next action and a way back. `W N B; workflow-complexity.md FLOW-13, FLOW-14; Practitioner`
@@ -100,7 +100,7 @@ Only replicated findings, plus signifiers and clear status.
 
 ## Trust
 
-- The real organisation, a contact route, and policies sit one step from every page. `W N B; psychology-trust.md TRUST-01; Research`
+- The real organisation, a contact route, and policies are reachable from every page. `W N B; psychology-trust.md TRUST-01; Research`
 - Full price, fees, and renewal terms appear before the payment form. `W N B; psychology-trust.md TRUST-02; Standard`
 - Payment, sign-in, and landing pages have no typos, broken links, or layout bugs. `W N B; psychology-trust.md TRUST-03; Research`
 - An error appears at its cause. It names the problem and gives a remedy, in a neutral tone. `W N B; psychology-trust.md TRUST-04; Practitioner`

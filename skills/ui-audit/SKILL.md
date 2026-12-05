@@ -20,6 +20,8 @@ Audit an existing product across screens, not one screen at a time. The unit of 
 
 Not for: generating a new visual identity (use a design or frontend skill), WCAG compliance sign-off (use an accessibility skill; this audit covers keyboard and focus as usability), or functional bug hunting (use a debugging or click-audit skill; behavior bugs found along the way go in a separate list).
 
+Not for workflow, navigation, or look-and-feel review: use `ux-audit`, which judges the experience against `governance/ux-standard.md`.
+
 For a static site (`profile: static-web`), use only the scan and proposal steps of the matching static skill (`a11y-audit-aa`, `html-audit`, `responsive`, `css-tokens`, `perf-budget`) instead of repeating its checks here. A step that writes files, such as the `css-tokens` refactor that creates `styles/tokens.css` and rewrites stylesheets, runs only through an approved fix candidate.
 
 ## Rule sources

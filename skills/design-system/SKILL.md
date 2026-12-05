@@ -41,6 +41,8 @@ Analyzes your codebase and generates a cohesive design system:
 6. Create an interactive HTML preview page (self-contained, no deps)
 ```
 
+For a new product or a deliberate rebrand, step 3 runs the method in `references/choosing.md`.
+
 Output: `DESIGN.md` + `design-tokens.json` + `design-preview.html`
 
 `DESIGN.md` follows the nine-section schema in `references/design-md-schema.md`

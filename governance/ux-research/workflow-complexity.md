@@ -305,7 +305,7 @@ They remain unverified; treat them as practitioner claims at best.
 | FLOW-05 | Steps that users alternate between stay on one screen. Independent steps may go in stages. | NN/g staged disclosure |
 | FLOW-06 | Destructive or bulk actions offer undo (toast or trash). Confirmation only for irreversible, high-cost actions, with item-specific copy and outcome-labelled buttons. | Raskin, NN/g confirmation |
 | FLOW-07 | Input fields constrain and forgive. The form states requirements before submit. It keeps input on error, and errors say how to fix. | NN/g slips, NN/g forms |
-| FLOW-08 | No work is lost on navigation, refresh, or app background. Autosave or a guard on unsaved changes, never both in one form. | Primer, Grafana, Iqbal |
+| FLOW-08 | No work is lost on navigation, refresh, or app background. Autosave or a guard on unsaved changes. An autosaved form may also guard while edits stay unsaved (autosave pending or failed). Never mix autosaved and explicitly saved controls in one form. | Primer, Grafana, Iqbal |
 | FLOW-09 | Interrupted tasks resume with state intact: drafts, a "continue where you left off" entry point, and visible pending items. | Iqbal and Horvitz, NN/g complex apps #4 |
 | FLOW-10 | Feedback within 1 s. Spinner with text for 2 to 10 s. Percent-done or "n of N" and cancel for 10 s or more. Long multistep jobs show steps done and remaining. | NN/g progress, complex-app heuristics |
 | FLOW-11 | Multistep progress is visible, and work already done counts as progress. | Kivetz et al., GOV.UK blog |
