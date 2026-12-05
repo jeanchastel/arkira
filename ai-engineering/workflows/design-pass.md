@@ -32,6 +32,7 @@ Tier selection follows [tier-routing.md](./tier-routing.md).
    approval-gated surfaces. For user-facing work, define the intended journey and the relevant
    responsive, accessibility, interaction, loading, empty, and error states, and name the
    applicable rows of [governance/design-standard.md](../../governance/design-standard.md).
+   Name the applicable sections of [governance/ux-standard.md](../../governance/ux-standard.md).
    When presenting a mockup, use a self-contained HTML file opened in the operator's browser
    (`open <file>` on macOS), never ASCII or markdown in chat; keep it in scratch space outside the
    repository unless the operator asks to commit it.

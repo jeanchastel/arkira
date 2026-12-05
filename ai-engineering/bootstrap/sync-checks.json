@@ -372,6 +372,12 @@
     "scope": "install"
   },
   {
+    "source": "governance/ux-standard.md",
+    "target": "governance/ux-standard.md",
+    "profile": "*",
+    "scope": "install"
+  },
+  {
     "source": "governance/agent-swarm-standard.md",
     "target": "governance/agent-swarm-standard.md",
     "profile": "*",

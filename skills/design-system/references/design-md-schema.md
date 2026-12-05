@@ -17,8 +17,13 @@ Owns: what the product is, three to five personality adjectives, voice, and an
 explicit "what it is NOT" list. Anchors every later decision so the system has a
 point of view instead of generic defaults.
 
+Also owns the product's users, its top tasks in frequency order (usually under
+10, often under 5), and its context of use (daily or occasional, desktop or
+phone, and setting). `governance/ux-standard.md` (Context first) reads them, and
+a UX audit writes back confirmed answers here so later audits reuse them.
+
 Done when: a reader can predict whether a given visual choice fits the brand
-without asking.
+without asking, and can name the users, the top tasks, and the context of use.
 
 ## 2. Color System
 
