@@ -8,17 +8,17 @@ permissions:
 jobs:
   warm:
     name: warm
+    # arkira-mac jobs use the repo's VM store, so there is nothing to warm there.
+    if: ${{ !(vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) }}
     runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
     steps:
       - name: Configure runner caches
         id: caches
         env:
-          PLAYWRIGHT_BROWSERS_PATH_OVERRIDE: ${{ vars.PLAYWRIGHT_BROWSERS_PATH }}
           BASH_ENV: ""
         run: |
           set -euo pipefail
-          playwright_path="${PLAYWRIGHT_BROWSERS_PATH_OVERRIDE:-$RUNNER_TOOL_CACHE/arkira-playwright}"
-          [[ "$playwright_path" != *$'\n'* && "$playwright_path" != *$'\r'* ]]
+          playwright_path="$RUNNER_TOOL_CACHE/arkira-playwright"
           {
             echo "npm_config_cache=$RUNNER_TOOL_CACHE/arkira-dependencies/npm"
             echo "pnpm_config_store_dir=$RUNNER_TOOL_CACHE/arkira-dependencies/pnpm"
@@ -67,9 +67,7 @@ jobs:
             exit 0
           fi
           [ "$mode" = split ]
-          supabase_version="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).supabase_cli_version)' "$result")"
           echo "active=true" >> "$GITHUB_OUTPUT"
-          echo "supabase_version=$supabase_version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         if: steps.contract.outputs.active == 'true'
         with:
@@ -104,12 +102,3 @@ jobs:
         if: steps.contract.outputs.active == 'true'
         working-directory: product
         run: bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-playwright-browsers.sh" chromium
-      - name: Populate the pinned Supabase CLI cache from trusted main
-        if: steps.contract.outputs.active == 'true'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ${{ runner.tool_cache }}/arkira-supabase/${{ steps.contract.outputs.supabase_version }}
-          key: arkira-supabase-${{ runner.os }}-${{ runner.arch }}-${{ steps.contract.outputs.supabase_version }}
-      - name: Install the pinned Supabase CLI when absent
-        if: steps.contract.outputs.active == 'true'
-        run: bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-supabase-cli.sh" --prefix "${{ runner.tool_cache }}/arkira-supabase/${{ steps.contract.outputs.supabase_version }}"

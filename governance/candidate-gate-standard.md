@@ -60,8 +60,8 @@ review never takes the documentation-only lane.
 ### Split product CI adoption
 
 Split CI is enabled only when the trusted base contains the exact supported `.arkira/ci.json` and
-the candidate leaves that file byte-identical. Missing or candidate-modified contracts fall back to
-the legacy full inventory. A malformed trusted contract fails closed. The version-1 contract is:
+the candidate leaves that file byte-identical, or only removes the retired `supabase_cli_version`.
+Missing or otherwise modified contracts fall back to the legacy full inventory. A malformed trusted contract fails closed. The version-1 contract is:
 
 ```json
 {
@@ -94,7 +94,6 @@ version-2 contract is:
 ```json
 {
   "schema_version": 2,
-  "supabase_cli_version": "2.105.0",
   "build_artifact": {
     "provider": "nextjs",
     "package_script": "build",
@@ -122,6 +121,12 @@ version-2 contract is:
 }
 ```
 
+The Supabase CLI version comes from the candidate's `package.json`, which names `supabase` as an
+exact devDependency; the jobs run that CLI from the repo's installed packages. A repo with a
+`supabase/` folder and no exact pin fails the plan step. A pin that differs from the trusted base
+runs the database checks, even when the same pull request removes the retired
+`supabase_cli_version`. A contract may still carry that field, which is ignored.
+
 Each environment list accepts at most four names. Secrets and variables reach central CI through
 four generic slots mapped from repository secrets `ARKIRA_PRODUCT_SECRET_1` through
 `ARKIRA_PRODUCT_SECRET_4` and repository variables `ARKIRA_PRODUCT_VARIABLE_1` through
@@ -136,13 +141,16 @@ declared shard restores and verifies the same build without polling. It starts a
 Supabase stack and runs one Playwright shard with one worker by default, or with the version-2
 contract's optional `browser.workers` (1 to 4), which a repo sets only when its browser tests are
 isolated from each other.
-The pinned Supabase CLI, package-manager
-downloads, and Playwright browser files use immutable cache keys. A path-filtered `push` workflow on
+Package-manager downloads and Playwright browser files use immutable cache keys. A path-filtered `push` workflow on
 trusted main populates those caches when the contract or dependency lock changes. The low-trust
 pull-request workflow restores trusted-main entries and may write only PR-scoped entries. Playwright and Supabase exit
 status remain authoritative, including after cleanup. The installed trusted-main cache-support workflow
 exits successfully without dependency work when the trusted split contract is absent; malformed trusted
 contracts still fail closed.
+
+Runner amendment: on the `arkira-mac` runner, cache isolation is per repo store, not per PR cache
+entry. Each job mounts only its own repo's store, `/opt/arkira-runner/store/<repo_id>`, which
+holds the package and Playwright caches, and uses no GitHub cache.
 
 The required contexts are `validate` and `arkira-delivery-authorization`. The product caller
 workflow reports the literal `validate` context from a thin job that requires the central reusable

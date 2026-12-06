@@ -265,10 +265,17 @@ else
   repair_command=$install_command
   native_record=''
   if command -v codex >/dev/null 2>&1; then
-    codex_inventory="$(codex plugin list --json 2>/dev/null || true)"
+    # A stalled Codex must not hang every command: perl's alarm stops the probe after 10 s
+    # (macOS has no GNU timeout), and the partial or empty JSON a timeout leaves counts as no
+    # install. Output goes to a file, so a child Codex leaves running cannot hold a pipe open.
+    codex_probe="$(mktemp)" || die 'could not create a temporary file for the Codex probe'
+    (perl -e 'alarm 10; exec @ARGV or exit 127' codex plugin list --json > "$codex_probe") 2>/dev/null || true
+    codex_inventory="$(cat "$codex_probe")"
+    rm -f "$codex_probe"
     native_count="$(jq -r --arg key "$plugin_key" \
       '[.installed[]? | select(.pluginId == $key and .installed == true and .enabled == true)] | length' \
       <<<"$codex_inventory" 2>/dev/null || printf 0)"
+    [[ -n "$native_count" ]] || native_count=0  # empty output, as after a timeout
     if [[ "$native_count" == 1 ]]; then
       native_record="$(jq -c --arg key "$plugin_key" \
         '.installed[] | select(.pluginId == $key and .installed == true and .enabled == true)' \

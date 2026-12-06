@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const shaPattern = /^[a-f0-9]{40}$/;
 const scriptPattern = /^[A-Za-z0-9:_-]+$/;
 const safePathPattern = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._/-]+(?:\/\*\*)?$/;
-const supabaseVersionPattern = /^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$/;
+const exactVersionPattern = /^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$/;
 const environmentNamePattern = /^[A-Z][A-Z0-9_]{0,63}$/;
 const environmentNameDeniedPrefixes = [
   'GITHUB_', 'RUNNER_', 'ACTIONS_', 'INPUT_', 'ARKIRA_', 'NPM_CONFIG_', 'DYLD_', 'LD_',
@@ -71,13 +72,13 @@ function validateContract(value) {
     fail('CI contract schema_version must be 1 or 2');
   }
   const version = value.schema_version;
+  // package.json pins the Supabase CLI. A version 2 contract may still name the retired
+  // supabase_cli_version, so a repo can drop it in the same pull request that repins; it is ignored.
+  const v2Keys = ['schema_version', 'build_artifact', 'database', 'browser', 'environment'];
   exactKeys(value, version === 1
     ? ['schema_version', 'build_artifact', 'database', 'browser']
-    : ['schema_version', 'supabase_cli_version', 'build_artifact', 'database', 'browser', 'environment'],
+    : Object.hasOwn(value, 'supabase_cli_version') ? [...v2Keys, 'supabase_cli_version'] : v2Keys,
   'CI contract');
-  if (version === 2 && !supabaseVersionPattern.test(value.supabase_cli_version)) {
-    fail('supabase_cli_version is invalid');
-  }
 
   const build = value.build_artifact;
   exactKeys(build, ['provider', 'package_script', 'directory', 'exclude', 'max_uncompressed_mb'], 'build artifact');
@@ -124,14 +125,14 @@ function validateContract(value) {
   return value;
 }
 
-function legacyResult(reason) {
+function legacyResult(reason, supabaseVersion) {
   return {
     schema_version: 1,
     mode: 'legacy',
     reason,
     database_required: false,
     database_matches: [],
-    supabase_cli_version: '2.109.1',
+    supabase_cli_version: supabaseVersion,
     build_directory: '.next',
     shards: 4,
     browser_required: true,
@@ -149,6 +150,45 @@ function readTreeBlob(repo, treeish, name) {
   return { mode: match[1], bytes: git(repo, ['cat-file', 'blob', match[2]]) };
 }
 
+// The raw `supabase` entry of package.json's devDependencies (or dependencies) at treeish, or ''.
+function supabasePin(repo, treeish) {
+  let manifest = null;
+  try {
+    manifest = JSON.parse(readTreeBlob(repo, treeish, 'package.json')?.bytes ?? 'null');
+  } catch {
+    // An unreadable manifest pins nothing; the candidate check below names the fix.
+  }
+  const pin = manifest?.devDependencies?.supabase ?? manifest?.dependencies?.supabase;
+  return typeof pin === 'string' ? pin : '';
+}
+
+// The Supabase CLI version the candidate runs: its exact package.json pin, which a frozen
+// install makes the lockfile's version too. No harness default: a supabase/ folder with no
+// pin fails here, and a repo with neither gets ''.
+function candidateSupabaseVersion(repo, tree) {
+  const pin = supabasePin(repo, tree);
+  if (pin === '') {
+    if (git(repo, ['ls-tree', tree, '--', 'supabase']).startsWith('040000 ')) {
+      fail('supabase/ needs a pinned Supabase CLI: add "supabase": "<x.y.z>" to devDependencies in package.json');
+    }
+    return '';
+  }
+  if (!exactVersionPattern.test(pin)) fail(`package.json must pin supabase to an exact x.y.z version, not ${pin}`);
+  return pin;
+}
+
+// A candidate that only removes the retired supabase_cli_version keeps the trusted contract,
+// so a repin in the same pull request still reaches the pin comparison below.
+function dropsOnlyRetiredField(trusted, candidateBytes) {
+  if (!Object.hasOwn(trusted, 'supabase_cli_version')) return false;
+  const { supabase_cli_version: _retired, ...rest } = trusted;
+  try {
+    return isDeepStrictEqual(JSON.parse(candidateBytes), rest);
+  } catch {
+    return false;
+  }
+}
+
 function matchesRiskPath(file, pattern) {
   if (pattern.endsWith('/**')) return file.startsWith(pattern.slice(0, -2));
   return file === pattern;
@@ -159,10 +199,11 @@ export function resolveProductCiContract({ repo, base, tree }) {
   if (!shaPattern.test(base) || !shaPattern.test(tree)) fail('base and tree must be exact Git object IDs');
   if (git(repo, ['cat-file', '-t', base]).trim() !== 'commit') fail('base must resolve to a commit');
   if (git(repo, ['cat-file', '-t', tree]).trim() !== 'tree') fail('tree must resolve to a tree');
+  const supabaseVersion = candidateSupabaseVersion(repo, tree);
 
   const trusted = readTreeBlob(repo, base, '.arkira/ci.json');
   if (trusted === null) {
-    return legacyResult('trusted-contract-missing');
+    return legacyResult('trusted-contract-missing', supabaseVersion);
   }
   if (trusted.mode !== '100644') {
     fail('trusted .arkira/ci.json must be a non-executable regular file');
@@ -174,8 +215,9 @@ export function resolveProductCiContract({ repo, base, tree }) {
     fail(`invalid trusted .arkira/ci.json: ${error.message}`);
   }
   const candidate = readTreeBlob(repo, tree, '.arkira/ci.json');
-  if (candidate?.mode !== trusted.mode || candidate.bytes !== trusted.bytes) {
-    return legacyResult('candidate-contract-changed');
+  if (candidate?.mode !== trusted.mode ||
+      (candidate.bytes !== trusted.bytes && !dropsOnlyRetiredField(contract, candidate.bytes))) {
+    return legacyResult('candidate-contract-changed', supabaseVersion);
   }
   const changed = git(repo, ['diff', '--no-renames', '--name-only', '-z', base, tree], { encoding: 'buffer' })
     .toString('utf8').split('\0').filter(Boolean);
@@ -190,13 +232,17 @@ export function resolveProductCiContract({ repo, base, tree }) {
       browserMatches.push(file);
     }
   }
+  // A CLI bump always runs the database tests.
+  if (supabasePin(repo, base) !== supabaseVersion && !databaseMatches.includes('package.json')) {
+    databaseMatches.push('package.json');
+  }
   return {
     schema_version: contract.schema_version,
     mode: 'split',
     reason: 'trusted-contract-active',
     database_required: databaseMatches.length > 0,
     database_matches: databaseMatches,
-    supabase_cli_version: contract.supabase_cli_version ?? '2.109.1',
+    supabase_cli_version: supabaseVersion,
     build_directory: contract.build_artifact.directory,
     shards: contract.browser.shards,
     browser_required: contract.schema_version === 1 || browserMatches.length > 0,

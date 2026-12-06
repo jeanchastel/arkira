@@ -69,9 +69,15 @@ read_contract_field() {
   || skip_gate "split product integration requires an unchanged trusted .arkira/ci.json"
 supabase_version="$(read_contract_field supabase_cli_version)" \
   || skip_gate "Supabase CLI version is unavailable"
-command -v supabase >/dev/null 2>&1 || skip_gate "Supabase CLI $supabase_version is required"
+[[ -n "$supabase_version" ]] || skip_gate "package.json does not pin the Supabase CLI"
+# The CLI comes only from the repo's installed packages, so it is the version the lockfile pins.
+# A supabase elsewhere on PATH never stands in.
+supabase_bin="$repo_root/node_modules/.bin/supabase"
+[[ -x "$supabase_bin" ]] \
+  || skip_gate "Supabase CLI $supabase_version is not installed; install the repo's dependencies first"
+supabase() { "$supabase_bin" "$@"; }
 [[ "$(supabase --version 2>/dev/null)" == "$supabase_version" ]] \
-  || skip_gate "Supabase CLI must be exactly version $supabase_version"
+  || skip_gate "the installed Supabase CLI must be exactly version $supabase_version"
 if [[ "$kind" == database ]]; then
   package_script="$(read_contract_field contract.database.package_script)" \
     || skip_gate "database package script is unavailable"

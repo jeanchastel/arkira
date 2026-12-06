@@ -33,7 +33,11 @@ updates:
         patterns:
           - "*"
         update-types: ["minor", "patch"]
-    # Major bumps need manual review; remove or narrow this entry when ready to take a specific major.
-    ignore:
+    # Every dependency gets minor and patch updates. Majors need manual review, except for the
+    # two CLIs CI runs from package.json, which stay on their newest major. GitHub allows one npm
+    # entry per directory, so allow carries both rules.
+    allow:
       - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "supabase"
+      - dependency-name: "@playwright/test"
