@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "5b41c954614d60bf675c939d62f4871292709a0a",
-  "version": "0.136.146",
+  "source_sha": "0c5b5e8fdabcd341fd785d8c9dc162ab5e573cdd",
+  "version": "0.136.147",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "9e426877205d7d8d7d58c18f1a075d9a32c0669700931497ad928eecbf64042b"
+      "sha256": "fd4a44bf662d62107bc23fa128517ee887ee0aa94dd256d791af9d26bfb39668"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "c9babd1271426054e3f26d76e2c16a11a3f00df056f7ea0c5cb8484cb9104309"
+      "sha256": "40bda13d061c928d3004b064c4f5bdb920f912e3768fc90ce448a4c4ec7e1ace"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "16e74fd9d26ba5bb33d5e61bcd25e3989babe9cf74016eed57ba6c9b34d3a525"
+      "sha256": "0df1a67cde36fcae7ff0bed00c787671412c3326a5c5e14cfb267aefffb7e8ff"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -142,7 +142,7 @@
     {
       "path": "ai-engineering/distribution/migration-transaction.sh",
       "mode": "755",
-      "sha256": "1c66bd453c86452fc5bcfb6e89b7c19073bf14dcea4b63f4b61e654aa220d681"
+      "sha256": "3fac1f852dfd9dd367e09384c7ed7c5d93170b38fd909fcbfb4629082885dec9"
     },
     {
       "path": "ai-engineering/distribution/migration.mjs",
@@ -272,7 +272,7 @@
     {
       "path": "ai-engineering/runtime/candidate-gate.sh",
       "mode": "755",
-      "sha256": "a9178960c0f152df1105046fa75c8010f8b8d597dbbed35efa0fd427bbd763a8"
+      "sha256": "2fa1439a4aa448bba02a46e8b200337f662ad25e882701f45b4cad588ddc8d99"
     },
     {
       "path": "ai-engineering/runtime/delivery-run.sh",
@@ -297,7 +297,7 @@
     {
       "path": "ai-engineering/runtime/harness-store.sh",
       "mode": "755",
-      "sha256": "f2fb7cc6d0205f0761c6d082d0dbc6f49e27e0ec217c18bc563b40474bb1149e"
+      "sha256": "eeb68e20803f7285b5ae738bada89fad54c577e3c50c0f861b5f68bd043f68cb"
     },
     {
       "path": "ai-engineering/runtime/job-control.sh",
@@ -1810,5 +1810,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "394503671a952cdb2154d2c7a324bf04cfdfe14cf58a4063e50bc1a4db6b6182"
+  "content_digest": "02716b86d18225a87bfac10e218c6215c3d4d9ecc6f620219a1e2d87b28bcb6c"
 }

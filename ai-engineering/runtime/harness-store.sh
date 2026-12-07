@@ -163,9 +163,12 @@ arkira_harness_capture() {
   chmod 600 "$stage/.arkira-harness-manifest.tsv" "$stage/.arkira-harness-meta.json" || {
     rm -rf -- "$stage"; return 1;
   }
-  if ! mv -- "$stage" "$target" 2>/dev/null; then
+  # A bare rename refuses an existing snapshot; mv would move the stage inside it.
+  if ! perl -e 'rename $ARGV[0], $ARGV[1] or exit 1' "$stage" "$target" 2>/dev/null; then
     rm -rf -- "$stage"
     [[ -d "$target" ]] && arkira_harness_verify "$target" || return 1
+    printf '%s\n' "$digest"
+    return 0
   fi
   arkira_harness_verify "$target" || return 1
   printf '%s\n' "$digest"

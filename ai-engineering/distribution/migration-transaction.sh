@@ -116,10 +116,11 @@ done < <(node -e 'for(const c of require(process.argv[1]).changes) console.log(c
 for ((i=0; i<${#rels[@]}; i++)); do
   rel=${rels[$i]}
   if [[ -f "$stage/$i.after" ]]; then
-    [[ "$(arkira_stat_identity "$repo/$rel")" == "${identities[$i]}" ]] && matches "$rel" "$stage/$i.after"
+    [[ "$(arkira_stat_identity "$repo/$rel")" == "${identities[$i]}" ]] || exit 1
+    matches "$rel" "$stage/$i.after" || exit 1
   else
     arkira_safe_target "$repo" "$rel" >/dev/null
-    [[ ! -e "$repo/$rel" && ! -L "$repo/$rel" ]]
+    [[ ! -e "$repo/$rel" && ! -L "$repo/$rel" ]] || exit 1
   fi
   [[ -z "${claims[$i]}" ]] || matches "${claims[$i]}" "$stage/$i.before"
 done

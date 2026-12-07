@@ -418,8 +418,8 @@ arkira_candidate_gate_transformer_receipts_valid() {
   if [[ -n "$base" ]]; then
     arkira_candidate_gate_transform_paths "$repo" "$base" 'trusted-base' || return 1
   fi
-  for receipt in "$(arkira_receipt_store_dir "$repo")"/receipt-*.json; do
-    [[ -e "$receipt" ]] || continue
+  # One grep pre-selects transformer receipts so the per-receipt checks skip every other role.
+  while IFS= read -r receipt; do
     arkira_receipt_validate "$receipt" || continue
     [[ "$(jq -r '.author_role' "$receipt")" == transformer ]] || continue
     jq -e --slurpfile candidate_entries "$candidate_entries_file" '
@@ -439,7 +439,8 @@ arkira_candidate_gate_transformer_receipts_valid() {
         return 1
       }
     done < <(jq -r '.entries[].path' "$receipt")
-  done
+  done < <(find "$(arkira_receipt_store_dir "$repo")" -maxdepth 1 -type f -name 'receipt-*.json' \
+    -exec grep -lE '"author_role"[[:space:]]*:[[:space:]]*"transformer"' {} + 2>/dev/null)
 }
 
 arkira_candidate_gate_build_exclusions() {
