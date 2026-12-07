@@ -39,7 +39,7 @@ and operator state stay private and are not published here.
 
 ## Requirements
 
-Git, Bash, jq, Node.js 24, and the agent client you work in.
+Git, Bash, jq, Node.js, and the agent client you work in. The central CI jobs run Node 26.
 
 ## Install
 
@@ -82,13 +82,20 @@ Apply requires online verification of the public release before it writes anythi
 accepts only a fresh repository or one already on the central harness; an unowned control file
 or drift blocks the whole migration.
 
-Migration installs two workflows in the product:
+Migration writes these files in the product:
 
+- `.arkira/config.json`, set to the `stable` channel of this repository.
+- `AGENTS.md`, with a short pointer to `arkira context`. A fresh repository also gets pointer-only
+  `CLAUDE.md` and `CODEX.md`; their earlier content moves into `AGENTS.md`.
 - `.github/workflows/arkira-ci.yml`, the thin caller that runs validation on pull requests.
 - `.github/workflows/arkira-release-candidate.yml`, a path filtered cache warm on trusted main.
+- `.github/workflows/arkira-auto-merge-guard.yml`, the delivery authorization check.
 
-Review and merge the resulting pull request through the existing acceptance gate. Migration
-does not deploy the product.
+Migration never commits, pushes, or merges. Commit the result on a branch, then review and merge
+the pull request through the existing acceptance gate. Migration does not deploy the product.
+
+To move an onboarded repository to the current release later, run `arkira repin <repo>`. It
+applies the migration in a fresh clone, certifies it, and opens a pull request.
 
 Verify the required check names on the first migration pull request. The caller publishes a
 check named `validate`. The auto merge guard publishes `arkira-delivery-authorization`. Do
@@ -106,16 +113,41 @@ Rollback refuses to run if the target changed after apply. It does not rewrite G
 and does not move public tags. The receipt contains original product file contents, so never
 commit or upload it. Keep it until you accept the migration.
 
+## How a change flows
+
+1. `arkira goal <repo> prepare` binds one outcome to a Task contract, a plan, the branch, and the
+   verified harness snapshot.
+2. An Executor agent writes the change and runs one focused check.
+3. A Verifier agent from a different provider reviews the exact candidate diff.
+4. `arkira gate <repo> certify` classifies the staged tree, runs the checks its tier needs, and
+   records authorization for that exact tree.
+5. The publication helper opens the pull request. CI runs `validate` from the same release.
+6. A human accepts and merges. The rules are in `commands/goal.md` and
+   `governance/candidate-gate-standard.md`.
+
 ## Commands
 
-- `arkira task <repo> dispatch|status|recover|watch` runs and tracks a single unit of work.
-- `arkira task <repo> checks [<pr>] [--watch]` reports pull request check state.
-- `arkira goal|swarm|preview <repo> <command>` runs the larger delivery operators.
-- `arkira gate <repo> <command>` runs the candidate gate against the repository.
-- `arkira status [--root <path>]` prints, read-only, what needs the operator across local repositories.
-- `arkira secret-scan working-tree|history` scans for committed secrets.
-- `arkira bug-report create <repo> --manual --title <text> --body-file <path>` files a harness bug.
-- `arkira harness capture|resolve|gc` manages the local release store.
+A command with missing arguments prints its usage.
+
+| Command | Purpose |
+| --- | --- |
+| `arkira context <repo>` | Load the shared instructions and print a session ID |
+| `arkira migrate <repo> [--apply]` | Preview, then apply, onboarding |
+| `arkira rollback-migration <repo> <receipt>` | Undo a migration from its private receipt |
+| `arkira repin <repo>` | Open a pull request that moves the repository to the current release |
+| `arkira task <repo> dispatch\|status\|recover\|watch` | Run and track one unit of work |
+| `arkira task <repo> checks [<pr>] [--watch]` | Report pull request check state, read-only |
+| `arkira goal\|swarm\|preview <repo> <command>` | Run the larger delivery operators |
+| `arkira transform <repo> -- <command>` | Run a networked or generator command and record its output |
+| `arkira gate <repo> <command>` | Run the candidate gate, for example `certify` |
+| `arkira run <script> <repo>` | Run a release script against the repository |
+| `arkira status [--root <path>]` | Print, read-only, what needs the operator across local repositories |
+| `arkira secret-scan working-tree\|history` | Scan for committed secrets |
+| `arkira bug-report create\|update\|list` | File and triage local harness bug reports |
+| `arkira harness capture\|resolve\|gc` | Manage the local release store |
+
+`arkira --session <id> <command>` binds a command to the session that `context` returned.
+The runtime details are in `ai-engineering/runtime/README.md`.
 
 ## Validation in CI
 
@@ -203,4 +235,4 @@ rollout reports are not distributed.
 
 ## Licensing
 
-Arkira Orchestrator is MIT licensed. See LICENSE, THIRD_PARTY_NOTICES.md, and VENDORED.md.
+Arkira Orchestrator is MIT licensed. See `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `VENDORED.md`.
