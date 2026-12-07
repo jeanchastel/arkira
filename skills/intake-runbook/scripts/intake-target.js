@@ -174,11 +174,10 @@ function safeStateName(name) {
     && path.basename(name) === name && name !== "." && name !== "..";
 }
 
-function publishStateWorker(options, suppliedBody) {
+function publishStateWorker(options, body) {
   validateWorkerDirectory(options);
   const name = options.name;
   if (!safeStateName(name)) throw new Error("invalid state filename");
-  const body = suppliedBody === undefined ? fs.readFileSync(0, "utf8") : suppliedBody;
   if (typeof body !== "string") throw new Error("invalid state body");
   let fd = null;
   let createdIdentity = null;
@@ -527,10 +526,7 @@ function finishState(state, kind) {
 async function main() {
   const action = process.argv[2];
   const {options, command} = parseOptions(process.argv.slice(3));
-  if (action === "__publish-state") {
-    const identity = publishStateWorker(options);
-    process.stdout.write(`${identity.dev}\x1f${identity.ino}`);
-  } else if (action === "__remove-state") removeStateWorker(options);
+  if (action === "__remove-state") removeStateWorker(options);
   else if (action === "__state-worker") await stateWorkerMain(options);
   else if (action === "create") await create(options);
   else if (action === "assert") {

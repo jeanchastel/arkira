@@ -106,20 +106,13 @@ const s = v.scripts && v.scripts[process.argv[2]];
 process.exit(typeof s === "string" && s.trim() !== "" ? 0 : 1);' package.json "$package_script" 2>/dev/null
 } || skip_gate "package metadata must pin its manager and define $package_script"
 
-lock_count=0
-lock_manager=
-for entry in 'pnpm-lock.yaml:pnpm' 'yarn.lock:yarn' 'package-lock.json:npm' 'npm-shrinkwrap.json:npm'; do
-  lock=${entry%%:*}
-  manager=${entry#*:}
-  if [[ -e "$lock" || -L "$lock" ]]; then
-    [[ -f "$lock" && ! -L "$lock" ]] || skip_gate "$lock must be a regular file"
-    git ls-files --error-unmatch -- "$lock" >/dev/null 2>&1 \
-      || skip_gate "$lock must be committed"
-    lock_count=$((lock_count + 1))
-    lock_manager=$manager
-  fi
-done
-[[ "$lock_count" -eq 1 && "$lock_manager" == "$package_manager" ]] \
+lock_status=0
+lock_selection="$(arkira_select_lockfile)" || lock_status=$?
+case "$lock_status" in
+  2) skip_gate "${lock_selection#*$'\t'} must be a regular file" ;;
+  3) skip_gate "${lock_selection#*$'\t'} must be committed" ;;
+esac
+[[ "$lock_status" -eq 0 && "${lock_selection%%$'\t'*}" == "$package_manager" ]] \
   || skip_gate "package manager and exactly one committed lockfile must agree"
 
 if [[ "$package_manager" == npm ]]; then

@@ -464,28 +464,22 @@ if [[ -n "$target_repo" ]]; then
     esac
   fi
 
-  use_bound_snapshot=true
-  if [[ "$use_bound_snapshot" == true ]]; then
-    if [[ -n "$rollback_digest" ]]; then
-      resolved_harness_root="$(bash "$store_script" resolve "$target_repo_abs" \
-        "$base_harness_root" "$rollback_digest" "$rollback_sha")" \
-        || die 'the pinned repository harness snapshot could not be resolved and verified'
-    else
-      resolved_harness_root="$(bash "$store_script" resolve "$target_repo_abs" "$base_harness_root")" \
-        || die 'the repository harness snapshot could not be resolved and verified'
-    fi
-    harness_root="$(realpath "$resolved_harness_root" 2>/dev/null)" \
-      || die 'the repository harness snapshot path could not be resolved'
-    content_digest=${harness_root##*/}
-    snapshot_meta="$harness_root/.arkira-harness-meta.json"
-    harness_sha="$(jq -r '.source_sha' "$snapshot_meta")" || die 'snapshot source SHA is invalid'
-    version="$(jq -r '.version' "$snapshot_meta")" || die 'snapshot version is invalid'
-    channel="$(jq -r '.channel' "$snapshot_meta")" || die 'snapshot channel is invalid'
-    verified="$(jq -r '.verified' "$snapshot_meta")" || die 'snapshot verification state is invalid'
+  if [[ -n "$rollback_digest" ]]; then
+    resolved_harness_root="$(bash "$store_script" resolve "$target_repo_abs" \
+      "$base_harness_root" "$rollback_digest" "$rollback_sha")" \
+      || die 'the pinned repository harness snapshot could not be resolved and verified'
   else
-    [[ -n "$content_digest" ]] || content_digest="$(bash "$store_script" capture "$base_harness_root" "$channel" "$verified")" \
-      || die 'active harness content could not be captured and verified'
+    resolved_harness_root="$(bash "$store_script" resolve "$target_repo_abs" "$base_harness_root")" \
+      || die 'the repository harness snapshot could not be resolved and verified'
   fi
+  harness_root="$(realpath "$resolved_harness_root" 2>/dev/null)" \
+    || die 'the repository harness snapshot path could not be resolved'
+  content_digest=${harness_root##*/}
+  snapshot_meta="$harness_root/.arkira-harness-meta.json"
+  harness_sha="$(jq -r '.source_sha' "$snapshot_meta")" || die 'snapshot source SHA is invalid'
+  version="$(jq -r '.version' "$snapshot_meta")" || die 'snapshot version is invalid'
+  channel="$(jq -r '.channel' "$snapshot_meta")" || die 'snapshot channel is invalid'
+  verified="$(jq -r '.verified' "$snapshot_meta")" || die 'snapshot verification state is invalid'
 fi
 
 if [[ -z "$target_repo" && -z "$content_digest" && "$harness_operation" != resolve ]]; then

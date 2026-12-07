@@ -80,27 +80,13 @@ trusted_repository_class() {
 }
 
 select_package_manager() {
-  local lock_entry lock_path lock_manager lock_count=0 selected_lock="" selected_manager=""
-  local lockfiles=(
-    "pnpm-lock.yaml:pnpm"
-    "yarn.lock:yarn"
-    "package-lock.json:npm"
-    "npm-shrinkwrap.json:npm"
-  )
-  for lock_entry in "${lockfiles[@]}"; do
-    lock_path=${lock_entry%%:*}
-    lock_manager=${lock_entry#*:}
-    if [[ -e "$lock_path" || -L "$lock_path" ]]; then
-      is_committed_regular_file "$lock_path" \
-        || skip_gate "$lock_path must be a committed regular file"
-      selected_lock=$lock_path
-      selected_manager=$lock_manager
-      lock_count=$((lock_count + 1))
-    fi
-  done
-  [[ "$lock_count" -eq 1 ]] \
-    || skip_gate "package repos require exactly one committed supported lockfile"
-  printf '%s\t%s\n' "$selected_manager" "$selected_lock"
+  local selection status=0
+  selection="$(arkira_select_lockfile)" || status=$?
+  case "$status" in
+    0) printf '%s\n' "$selection" ;;
+    4) skip_gate "package repos require exactly one committed supported lockfile" ;;
+    *) skip_gate "${selection#*$'\t'} must be a committed regular file" ;;
+  esac
 }
 
 validate_vercel_package_manager() {

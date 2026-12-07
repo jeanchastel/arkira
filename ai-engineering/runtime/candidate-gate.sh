@@ -260,7 +260,6 @@ arkira_candidate_gate_harness_sha() {
 arkira_candidate_gate_collect_verified_sync_paths() {
   local repo=$1 candidate_entries_file=$2 snapshot_root path blob mode source candidate index matched
   local snapshot_mode expected_mode trusted_base=${3:-} proven_paths_file=${4:-} installed_sha=''
-  local all_proven=true
   [[ -z "$proven_paths_file" ]] || : > "$proven_paths_file" || return 1
   [[ "${ARKIRA_HARNESS_CHANNEL:-}" == installed && "${ARKIRA_HARNESS_VERIFIED:-}" == true ]] || return 1
   [[ -n "${ARKIRA_HARNESS_ROOT:-}" && -d "$ARKIRA_HARNESS_ROOT" && ! -L "$ARKIRA_HARNESS_ROOT" ]] || return 1
@@ -282,7 +281,6 @@ arkira_candidate_gate_collect_verified_sync_paths() {
   arkira_candidate_gate_sync_inventory || return 1
   while IFS= read -r -d '' path && IFS= read -r -d '' blob && IFS= read -r -d '' mode; do
     if [[ "$mode" != 100644 && "$mode" != 100755 ]]; then
-      all_proven=false
       continue
     fi
     case "$path" in
@@ -292,12 +290,10 @@ arkira_candidate_gate_collect_verified_sync_paths() {
         ;;
       .arkira/config.json)
         if [[ -z "$trusted_base" || ! "$blob" =~ ^[a-f0-9]{40}([a-f0-9]{24})?$ ]]; then
-          all_proven=false
           continue
         fi
         if [[ -z "$installed_sha" ]] && ! installed_sha="$(arkira_candidate_gate_harness_sha "$snapshot_root")"; then
           installed_sha=''
-          all_proven=false
           continue
         fi
         if ! jq -se --arg installed_sha "$installed_sha" '
@@ -319,7 +315,6 @@ arkira_candidate_gate_collect_verified_sync_paths() {
             end)
         ' <(git -C "$repo" show "${trusted_base}:.arkira/config.json") \
           <(git -C "$repo" cat-file blob "$blob") >/dev/null 2>&1; then
-          all_proven=false
           continue
         fi
         [[ -z "$proven_paths_file" ]] || printf '%s\0' "$path" >> "$proven_paths_file" || return 1
@@ -336,24 +331,19 @@ arkira_candidate_gate_collect_verified_sync_paths() {
       fi
     done
     if ! "$matched"; then
-      all_proven=false
       continue
     fi
     if [[ ! "$blob" =~ ^[a-f0-9]{40}([a-f0-9]{24})?$ ]]; then
-      all_proven=false
       continue
     fi
     candidate="$snapshot_root/$source"
     if [[ ! -f "$candidate" || -L "$candidate" ]]; then
-      all_proven=false
       continue
     fi
     if ! snapshot_mode="$(arkira_safe_file_mode "$snapshot_root" "$source")"; then
-      all_proven=false
       continue
     fi
     if [[ ! "$snapshot_mode" =~ ^[0-7]{3,4}$ ]]; then
-      all_proven=false
       continue
     fi
     if (( (8#$snapshot_mode & 0111) != 0 )); then
@@ -362,16 +352,13 @@ arkira_candidate_gate_collect_verified_sync_paths() {
       expected_mode=100644
     fi
     if [[ "$mode" != "$expected_mode" ]]; then
-      all_proven=false
       continue
     fi
     if ! git -C "$repo" cat-file blob "$blob" | cmp -s - "$candidate"; then
-      all_proven=false
       continue
     fi
     [[ -z "$proven_paths_file" ]] || printf '%s\0' "$path" >> "$proven_paths_file" || return 1
   done < <(jq -j '.[] | .path, "\u0000", .blob, "\u0000", .mode, "\u0000"' "$candidate_entries_file")
-  : "$all_proven"
   return 0
 }
 

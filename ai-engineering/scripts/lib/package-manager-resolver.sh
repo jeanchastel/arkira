@@ -51,3 +51,29 @@ arkira_resolve_manager_runner() {
 
   return 1
 }
+
+# arkira_select_lockfile
+# Prints "manager<TAB>lockfile" for the one committed regular lockfile in the
+# current directory. On failure prints the offending entry and returns 2 when
+# it is not a regular file or 3 when it is not committed; returns 4 when there
+# is not exactly one lockfile.
+arkira_select_lockfile() {
+  local entry lock manager selected='' count=0
+  for entry in pnpm-lock.yaml:pnpm yarn.lock:yarn package-lock.json:npm npm-shrinkwrap.json:npm; do
+    lock=${entry%%:*}
+    manager=${entry#*:}
+    [ -e "$lock" ] || [ -L "$lock" ] || continue
+    if [ ! -f "$lock" ] || [ -L "$lock" ]; then
+      printf '%s\t%s\n' "$manager" "$lock"
+      return 2
+    fi
+    if ! git ls-files --error-unmatch -- "$lock" >/dev/null 2>&1; then
+      printf '%s\t%s\n' "$manager" "$lock"
+      return 3
+    fi
+    selected=$(printf '%s\t%s' "$manager" "$lock")
+    count=$((count + 1))
+  done
+  [ "$count" -eq 1 ] || return 4
+  printf '%s\n' "$selected"
+}
