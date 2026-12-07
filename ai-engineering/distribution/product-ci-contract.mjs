@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 const shaPattern = /^[a-f0-9]{40}$/;
 const scriptPattern = /^[A-Za-z0-9:_-]+$/;
 const safePathPattern = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._/-]+(?:\/\*\*)?$/;
+const playwrightBrowsers = ['chromium', 'firefox', 'webkit'];
 const exactVersionPattern = /^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$/;
 const environmentNamePattern = /^[A-Z][A-Z0-9_]{0,63}$/;
 const environmentNameDeniedPrefixes = [
@@ -39,17 +40,22 @@ function packageScript(value, label) {
   if (typeof value !== 'string' || !scriptPattern.test(value)) fail(`${label} is invalid`);
 }
 
-function validateRiskPaths(value, label) {
-  if (!Array.isArray(value) || value.length === 0) {
-    fail(`${label} risk_paths must be a non-empty array`);
+// A non-empty list of at most `maximum` unique repo-relative paths, each optionally ending in /**.
+function validateSafePaths(value, field, label, maximum = Infinity) {
+  if (!Array.isArray(value) || value.length === 0 || value.length > maximum) {
+    fail(`${field} must be a non-empty array` + (maximum === Infinity ? '' : ` of at most ${maximum}`));
   }
   const seen = new Set();
-  for (const riskPath of value) {
-    if (typeof riskPath !== 'string' || !safePathPattern.test(riskPath) ||
-        riskPath.includes('//') || riskPath.startsWith('./')) fail(`unsafe ${label} risk path: ${riskPath}`);
-    if (seen.has(riskPath)) fail(`duplicate ${label} risk path: ${riskPath}`);
-    seen.add(riskPath);
+  for (const safePath of value) {
+    if (typeof safePath !== 'string' || !safePathPattern.test(safePath) ||
+        safePath.includes('//') || safePath.startsWith('./')) fail(`unsafe ${label}: ${safePath}`);
+    if (seen.has(safePath)) fail(`duplicate ${label}: ${safePath}`);
+    seen.add(safePath);
   }
+}
+
+function validateRiskPaths(value, label) {
+  validateSafePaths(value, `${label} risk_paths`, `${label} risk path`);
 }
 
 function validateEnvironmentNames(value, label, maximum, declared) {
@@ -101,20 +107,29 @@ function validateContract(value) {
   const browserKeys = version === 1
     ? ['provider', 'package_script', 'browsers', 'shards', 'requires_database']
     : ['provider', 'package_script', 'browsers', 'shards', 'requires_database', 'risk_paths'];
-  const hasWorkers = version === 2 && browser && typeof browser === 'object' &&
-    Object.hasOwn(browser, 'workers');
-  exactKeys(browser, hasWorkers ? [...browserKeys, 'workers'] : browserKeys, 'browser contract');
-  if (hasWorkers && (!Number.isInteger(browser.workers) || browser.workers < 1 || browser.workers > 4)) {
+  const optional = version === 2 && browser && typeof browser === 'object'
+    ? ['workers', 'artifacts'].filter(key => Object.hasOwn(browser, key)) : [];
+  exactKeys(browser, [...browserKeys, ...optional], 'browser contract');
+  if (optional.includes('workers') &&
+      (!Number.isInteger(browser.workers) || browser.workers < 1 || browser.workers > 4)) {
     fail('browser contract is unsupported');
   }
   if (browser.provider !== 'playwright' ||
-      JSON.stringify(browser.browsers) !== JSON.stringify(['chromium']) ||
+      (version === 1 && JSON.stringify(browser.browsers) !== JSON.stringify(['chromium'])) ||
       (version === 1 ? browser.shards !== 4 : !Number.isInteger(browser.shards) ||
         browser.shards < 1 || browser.shards > 4) || browser.requires_database !== true) {
     fail('browser contract is unsupported');
   }
   packageScript(browser.package_script, 'browser package_script');
   if (version === 2) {
+    if (!Array.isArray(browser.browsers) || browser.browsers.length === 0 ||
+        browser.browsers.some((name, index) => !playwrightBrowsers.includes(name) ||
+          browser.browsers.indexOf(name) !== index)) {
+      fail(`browser.browsers must be a non-empty, duplicate-free list of ${playwrightBrowsers.join(', ')}`);
+    }
+    if (optional.includes('artifacts')) {
+      validateSafePaths(browser.artifacts, 'browser.artifacts', 'browser artifact path', 4);
+    }
     validateRiskPaths(browser.risk_paths, 'browser');
     const environment = value.environment;
     exactKeys(environment, ['secrets', 'variables'], 'environment');
@@ -265,6 +280,8 @@ export function githubOutputs(result) {
     browser_required: result.browser_required,
     declared_secrets: JSON.stringify(result.environment.secrets),
     declared_variables: JSON.stringify(result.environment.variables),
+    browsers: split ? result.contract.browser.browsers.join(' ') : '',
+    artifacts: split ? (result.contract.browser.artifacts ?? []).join(' ') : '',
     build_script: split ? result.contract.build_artifact.package_script : '',
     max_mb: split ? result.contract.build_artifact.max_uncompressed_mb : '',
   }).map(([key, value]) => key + '=' + value + '\n').join('');

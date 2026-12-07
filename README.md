@@ -136,24 +136,42 @@ In split mode:
 - The fast job installs immutable dependencies and builds the candidate once.
 - A Dependabot pull request also runs the fast checks there, because no local certification covers it.
 - That job uploads the build as an artifact keyed to the exact candidate commit.
-- The database job runs only when changed files match a declared `database.risk_paths` entry.
+- The database job runs when changed files match a declared `database.risk_paths` entry, or
+  when the candidate changes the `supabase` pin in `package.json`.
 - The browser matrix downloads that exact build and runs the declared number of isolated Playwright shards.
 
+A repo with a `supabase/` folder pins the Supabase CLI as an exact `x.y.z` `supabase`
+devDependency in `package.json`. There is no harness default: the plan job fails without the
+pin and names the fix. The jobs run the CLI from the repo's installed packages.
+
 `.arkira/ci.json` accepts `schema_version` 1 or 2. Version 1 stays valid and unchanged, so an
-existing contract needs no migration. Version 2 can declare `supabase_cli_version`,
-`build_artifact.directory`, and `browser.shards`. The build directory must be relative, contain
-no `..` segment, and have `.next` as its basename. The shard count must be an integer from 1 to 4.
+existing contract needs no migration. Version 2 can declare `build_artifact.directory` and
+`browser.shards`. The build directory must be relative, contain no `..` segment, and have
+`.next` as its basename. The shard count must be an integer from 1 to 4. A version 2 contract may
+still name the retired `supabase_cli_version`; the plan ignores its value. A pull request that only
+deletes that field keeps split mode, so the repin in the same pull request still runs the
+database job.
 
 Version 2 also declares `browser.risk_paths`. The browser matrix skips when no changed file
 matches, just as the database job skips when no file matches `database.risk_paths`. Version 1
 keeps the existing behavior and runs the browser matrix for every behavioral split candidate.
+
+Version 2 `browser.browsers` lists the Playwright browsers to install: any of `chromium`,
+`firefox`, and `webkit`, each at most once. Version 1 requires exactly `["chromium"]`. The
+optional `browser.artifacts` lists up to 4 repo-relative paths, each optionally ending in `/**`.
+Each shard uploads them, pass or fail, as `arkira-browser-<shard>-<candidate commit>`, kept for 7
+days. A missing file uploads nothing and does not fail the job, so a product that needs the
+evidence fails its own script. List test output only, never a secret or the full Playwright report.
 
 The version-2 `environment` block declares 0 to 4 names in `environment.secrets` and 0 to 4
 names in `environment.variables`. Names are pattern checked and denylisted because the jobs write
 them into the central job environment. Secrets arrive through four generic slots mapped from the
 repository secrets `ARKIRA_PRODUCT_SECRET_1` through `ARKIRA_PRODUCT_SECRET_4`. Variables arrive
 through four generic slots mapped from the repository variables `ARKIRA_PRODUCT_VARIABLE_1`
-through `ARKIRA_PRODUCT_VARIABLE_4`. The contract order assigns both kinds.
+through `ARKIRA_PRODUCT_VARIABLE_4`. The contract order assigns both kinds. The fast, database,
+and browser jobs export the declared names. The fast job exports them before the build. Next.js
+inlines only `NEXT_PUBLIC_` names into client code. A page that reads a secret while it
+prerenders still bakes the value into the uploaded build, so read secrets at request time.
 
 The caller `product-ci.yml` stays byte identical across the fleet. No repository needs a
 hand-edited caller, and `.github/workflows/arkira-ci.yml` stays pristine in the sync registry.

@@ -61,6 +61,8 @@ jobs:
       browser_required: ${{ steps.shape.outputs.browser_required }}
       declared_secrets: ${{ steps.shape.outputs.declared_secrets }}
       declared_variables: ${{ steps.shape.outputs.declared_variables }}
+      browsers: ${{ steps.shape.outputs.browsers }}
+      artifacts: ${{ steps.shape.outputs.artifacts }}
     steps:
       - name: Check out the executing harness release
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -192,6 +194,21 @@ jobs:
           path: product
           fetch-depth: 0
           persist-credentials: false
+      - name: Export declared product environment
+        # The build reads it too; Next.js inlines only NEXT_PUBLIC_ names into client code.
+        if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split'
+        env:
+          ARKIRA_DECLARED_SECRETS: ${{ needs.plan.outputs.declared_secrets }}
+          ARKIRA_DECLARED_VARIABLES: ${{ needs.plan.outputs.declared_variables }}
+          PRODUCT_SECRET_1: ${{ secrets.product_secret_1 }}
+          PRODUCT_SECRET_2: ${{ secrets.product_secret_2 }}
+          PRODUCT_SECRET_3: ${{ secrets.product_secret_3 }}
+          PRODUCT_SECRET_4: ${{ secrets.product_secret_4 }}
+          PRODUCT_VARIABLE_1: ${{ inputs.product_variable_1 }}
+          PRODUCT_VARIABLE_2: ${{ inputs.product_variable_2 }}
+          PRODUCT_VARIABLE_3: ${{ inputs.product_variable_3 }}
+          PRODUCT_VARIABLE_4: ${{ inputs.product_variable_4 }}
+        run: bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/export-product-environment.sh"
       - name: Load declared public validation fixture
         if: inputs.validation_fixture_environment != ''
         env:
@@ -403,6 +420,8 @@ jobs:
       ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.base }}
       # arkira-mac mounts this repo's own VM store at /store; hosted runs keep the GitHub cache.
       ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && '/store' || '' }}
+      # The contract's browser.browsers, space-separated.
+      ARKIRA_BROWSERS: ${{ needs.plan.outputs.browsers }}
     steps:
       - name: Configure runner caches
         id: caches
@@ -476,16 +495,18 @@ jobs:
           bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh" --activate-package-manager
           bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
-      - name: Restore Playwright Chromium
+      - name: Restore Playwright browsers
         if: env.ARKIRA_STORE == ''
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ${{ steps.caches.outputs.playwright_path }}
-          key: arkira-playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('product/package.json', 'product/package-lock.json', 'product/npm-shrinkwrap.json', 'product/pnpm-lock.yaml', 'product/yarn.lock') }}
-      - name: Install Playwright Chromium and required Linux packages
+          key: arkira-playwright-${{ runner.os }}-${{ runner.arch }}-${{ env.ARKIRA_BROWSERS }}-${{ hashFiles('product/package.json', 'product/package-lock.json', 'product/npm-shrinkwrap.json', 'product/pnpm-lock.yaml', 'product/yarn.lock') }}
+      - name: Install Playwright browsers and required Linux packages
         if: env.ARKIRA_STORE == ''
         working-directory: product
-        run: bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-playwright-browsers.sh" chromium
+        run: |
+          read -ra browsers <<<"$ARKIRA_BROWSERS"
+          bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-playwright-browsers.sh" "${browsers[@]}"
       - name: Install Playwright Chromium into the repo store
         if: env.ARKIRA_STORE != ''
         working-directory: product
@@ -498,6 +519,8 @@ jobs:
           # downloads only into a new folder, and it checks and repairs this container's system
           # libraries either way. Only a finished install writes .arkira-complete, so a failed or
           # killed first install leaves a folder that the next job deletes and installs again.
+          # The folder keeps every browser any contract of this repo installed into it.
+          read -ra browsers <<<"${ARKIRA_BROWSERS:-chromium}"
           version="$(node -p 'require("./node_modules/@playwright/test/package.json").version')"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           dir="$ARKIRA_STORE/playwright/$version"
@@ -505,7 +528,7 @@ jobs:
           exec 9>"$dir.lock"
           flock 9
           [ -e "$dir/.arkira-complete" ] || rm -rf -- "$dir"
-          if ! PLAYWRIGHT_BROWSERS_PATH="$dir" bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-playwright-browsers.sh" chromium; then
+          if ! PLAYWRIGHT_BROWSERS_PATH="$dir" bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-playwright-browsers.sh" "${browsers[@]}"; then
             [ -e "$dir/.arkira-complete" ] || rm -rf -- "$dir"
             exit 1
           fi
@@ -545,6 +568,29 @@ jobs:
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/run-product-integration.sh" browser --shard "${{ matrix.shard }}" --total "${{ needs.plan.outputs.shards }}"
+      - name: List the declared test artifacts
+        id: artifacts
+        if: always() && needs.plan.outputs.artifacts != ''
+        env:
+          ARKIRA_ARTIFACTS: ${{ needs.plan.outputs.artifacts }}
+          BASH_ENV: ""
+        run: |
+          set -euo pipefail
+          # The contract allows only safe repo-relative paths, so no line can equal the delimiter.
+          read -ra paths <<<"$ARKIRA_ARTIFACTS"
+          {
+            echo "paths<<ARKIRA_ARTIFACT_PATHS"
+            printf 'product/%s\n' "${paths[@]}"
+            echo "ARKIRA_ARTIFACT_PATHS"
+          } >> "$GITHUB_OUTPUT"
+      - name: Upload the declared test artifacts
+        if: always() && steps.artifacts.outputs.paths != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: arkira-browser-${{ matrix.shard }}-${{ needs.plan.outputs.candidate_sha }}
+          path: ${{ steps.artifacts.outputs.paths }}
+          if-no-files-found: ignore
+          retention-days: 7
 
   validate:
     name: validate
