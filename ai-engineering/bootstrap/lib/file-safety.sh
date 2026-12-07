@@ -146,17 +146,17 @@ arkira_safe_mkdir() {
 }
 
 _arkira_mkdir_new_bound() {
-  local base=$1
+  local base=$1 mode=$2
   [ ! -e "$base" ] && [ ! -L "$base" ] || return 1
-  mkdir -m 700 -- "$base"
+  mkdir -m "$mode" -- "$base"
 }
 
-# Create exactly one private directory and fail if its final name already
-# exists. This is suitable for cooperative transaction locks: a caller never
-# adopts or removes a directory it did not create.
+# Create exactly one directory (mode 700 unless a third argument names one) and
+# fail if its final name already exists. This is suitable for cooperative
+# transaction locks: a caller never adopts or removes a directory it did not create.
 arkira_safe_mkdir_new() {
-  local root=${1:-} rel=${2:-}
-  arkira_with_bound_parent "$root" "$rel" _arkira_mkdir_new_bound
+  local root=${1:-} rel=${2:-} mode=${3:-700}
+  arkira_with_bound_parent "$root" "$rel" _arkira_mkdir_new_bound "$mode"
 }
 
 _arkira_claim_regular_bound() {

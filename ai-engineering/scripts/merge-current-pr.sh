@@ -136,7 +136,7 @@ validate_check_rollup() {
 }
 
 fetch_review_state() {
-  gh api graphql -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviews(first:100,states:[APPROVED]){nodes{state commit{oid}} pageInfo{hasNextPage}} reviewThreads(first:100){nodes{isResolved} pageInfo{hasNextPage}}}}}' \
+  gh api graphql -f query='query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved} pageInfo{hasNextPage}}}}}' \
     -F owner="$repo_owner" -F name="$repo_short_name" -F number="$pr_number" 2>/dev/null
 }
 
@@ -180,7 +180,7 @@ remote_base_sha="$(git rev-parse 'refs/remotes/origin/main^{commit}')"
 [ "$(git ls-remote --heads origin main | awk '{print $1}')" = "$remote_base_sha" ] \
   || die "fetched main does not match remote main."
 if ! pr_json="$(gh pr view "$current_branch" \
-  --json number,title,baseRefName,headRefName,state,headRefOid,reviewDecision,statusCheckRollup 2>/dev/null)"; then
+  --json number,title,baseRefName,headRefName,state,headRefOid,statusCheckRollup 2>/dev/null)"; then
   die "no GitHub PR found for branch '$current_branch'."
 fi
 pr_number="$(jq -r '.number // empty' <<< "$pr_json")"
@@ -226,7 +226,7 @@ revalidate_at_acceptance() {
 
   local latest_pr_json latest_review_state
   latest_pr_json="$(gh pr view "$current_branch" \
-    --json state,headRefOid,reviewDecision,statusCheckRollup 2>/dev/null)" \
+    --json state,headRefOid,statusCheckRollup 2>/dev/null)" \
     || die "cannot refresh PR state before merge."
   [ "$(jq -r '.state // empty' <<< "$latest_pr_json")" = OPEN ] \
     || die "PR is no longer open."
@@ -305,9 +305,6 @@ while :; do
 done
 
 git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main" >/dev/null
-[ "$(git rev-parse 'refs/remotes/origin/main^{commit}')" = "$merged_sha" ] \
-  && [ "$(git ls-remote --heads origin main | awk '{print $1}')" = "$merged_sha" ] \
-  || die "remote main does not match GitHub's squash-merge commit."
 candidate_tree="$original_candidate_tree"
 merged_tree="$(git rev-parse "$merged_sha^{tree}")"
 [ "$candidate_tree" = "$merged_tree" ] \

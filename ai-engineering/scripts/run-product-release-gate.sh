@@ -164,6 +164,10 @@ load_ci_build_env() {
       || skip_gate "$path:$line_no is not a KEY=VALUE line"
     key="${BASH_REMATCH[1]}"
     value="${BASH_REMATCH[2]}"
+    case "$key" in
+      ARKIRA_* | VERSION_BASE_REF | PATH | BASH_ENV | ENV | CI | PNPM_* | NODE_OPTIONS)
+        skip_gate "$path:$line_no sets $key, which the harness owns" ;;
+    esac
     export "$key=$value"
   done < "$path"
 }

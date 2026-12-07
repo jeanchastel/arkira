@@ -176,7 +176,13 @@ ensure_dir() {
   else
     plan_dir "$d"
     if [[ "$MODE" == "apply" ]]; then
-      arkira_safe_mkdir_new "$REPO_ROOT" "$d" || return 1
+      # 755 for site folders the deploy uploads; 700 for local tooling and
+      # deploy credentials.
+      if [[ "${2:-}" == "site" ]]; then
+        arkira_safe_mkdir_new "$REPO_ROOT" "$d" 755 || return 1
+      else
+        arkira_safe_mkdir_new "$REPO_ROOT" "$d" || return 1
+      fi
       CREATED_DIRS+=("$d")
       CREATED_DIR_IDENTITIES+=("$(arkira_stat_identity "$REPO_ROOT/$d")")
     fi
@@ -457,12 +463,12 @@ See \`deploy/deploy.sh\` (FTP) or the Netlify dashboard, per host.
 EOF
 
 # --- scaffold ------------------------------------------------------------
-  ensure_dir "styles"
-  ensure_dir "scripts"
-  ensure_dir "assets"
-  ensure_dir "assets/fonts"
-  ensure_dir "assets/images"
-  ensure_dir "assets/icons"
+  ensure_dir "styles" site
+  ensure_dir "scripts" site
+  ensure_dir "assets" site
+  ensure_dir "assets/fonts" site
+  ensure_dir "assets/images" site
+  ensure_dir "assets/icons" site
 
   for d in assets/fonts assets/images assets/icons; do
     write_if_new "$d/.gitkeep" </dev/null
@@ -595,8 +601,10 @@ echo "Deploying $PROJECT_DIR -> $FTP_HOST:$FTP_REMOTE_DIR"
 lftp -u "$FTP_USER","$FTP_PASS" "$FTP_HOST" <<LFTP
 set ftp:ssl-allow yes
 set ssl:verify-certificate $FTP_SSL_VERIFY
-mirror -R --delete --verbose \
+mirror -R --delete --verbose --no-perms \
   --exclude-glob '.git*' \
+  --exclude-glob '.claude*' \
+  --exclude-glob '.claude/*' \
   --exclude-glob 'deploy/*' \
   --exclude-glob 'CLAUDE.md' \
   --exclude-glob 'CODEX.md' \
@@ -631,7 +639,7 @@ EOF
   # form handler
   case "$FORM_HANDLER" in
     php)
-      ensure_dir "forms"
+      ensure_dir "forms" site
       write_if_new "forms/contact.php" <<EOF
 <?php
 // Contact form handler for cPanel/PHP hosts.

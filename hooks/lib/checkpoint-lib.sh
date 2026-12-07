@@ -24,7 +24,7 @@ ckpt_resolve_mem_dir() {
   local cwd="$1"
   local root="${CHECKPOINT_PROJECTS_ROOT:-$HOME/.claude/projects}"
   local sanitized
-  sanitized="$(printf '%s' "$cwd" | sed 's#/#-#g')"
+  sanitized="$(printf '%s' "$cwd" | sed 's#[^A-Za-z0-9]#-#g')"
   printf '%s' "$root/$sanitized/memory"
 }
 
