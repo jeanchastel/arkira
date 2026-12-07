@@ -142,7 +142,7 @@ arkira_swarm_default_worker() {
   [[ "$mode" == read ]] && capability=repo_reading
   output="$(cd -- "$worktree" && ARKIRA_REPO_ROOT="$worktree" \
     "$ARKIRA_HARNESS_ROOT/ai-engineering/runtime/role-run.sh" executor "$capability" \
-      --async --prompt-file "$prompt" --model "$model" --effort "$effort" \
+      --async --timeout 1800 --prompt-file "$prompt" --model "$model" --effort "$effort" \
       --contract-digest "$contract_digest")" || return 1
   job_id="$(jq -er '.job_id' <<< "$output" 2>/dev/null)" || return 1
   (cd -- "$worktree" && ARKIRA_REPO_ROOT="$worktree" \

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "ae4d696b0e73a221c7ee9a71aa3373cbbe882237",
-  "version": "0.136.145",
+  "source_sha": "5b41c954614d60bf675c939d62f4871292709a0a",
+  "version": "0.136.146",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "800cb7fe8fe3acf671d2168426f9d63a0230501e517b022dbb16499702006e24"
+      "sha256": "9e426877205d7d8d7d58c18f1a075d9a32c0669700931497ad928eecbf64042b"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "04c204cdf513f22cb73052762235a018fb9db4c0632bbe5e254a591ebaa3bde4"
+      "sha256": "c9babd1271426054e3f26d76e2c16a11a3f00df056f7ea0c5cb8484cb9104309"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "13b4368e010d70e2d1e4c230bb99e9aa9973a3ec62b0d3e29fae9b8ae618b498"
+      "sha256": "16e74fd9d26ba5bb33d5e61bcd25e3989babe9cf74016eed57ba6c9b34d3a525"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -302,7 +302,7 @@
     {
       "path": "ai-engineering/runtime/job-control.sh",
       "mode": "755",
-      "sha256": "46201d52d24ae0d0f8eecfea08603615a66fb9d2f98053f51b6b4a2615214734"
+      "sha256": "ce9aefa2031018cc9f81f94179f215832f939651c7c0d5f3810f5626627716de"
     },
     {
       "path": "ai-engineering/runtime/model-catalog.json",
@@ -317,7 +317,7 @@
     {
       "path": "ai-engineering/runtime/native-claude.mjs",
       "mode": "644",
-      "sha256": "594befdce4839aaf72f566ed43977f45e7132d90edba9896c24822c066193724"
+      "sha256": "dd94c3621a6d11ed01b8ea484bd9c0ea2869703d9b8e808396c741c13fe8c212"
     },
     {
       "path": "ai-engineering/runtime/native-codex.mjs",
@@ -352,12 +352,12 @@
     {
       "path": "ai-engineering/runtime/role-run.sh",
       "mode": "755",
-      "sha256": "b06144e7bba65f1d8ff774952123a139c3a3ea1a46a323d8cf6df1b3c2c07c8d"
+      "sha256": "caf95bda9db5923443a42ff3b18a123cf332f1ce7c72fa4a49d030023c7d5674"
     },
     {
       "path": "ai-engineering/runtime/role-runtime.sh",
       "mode": "755",
-      "sha256": "7d36b643dffa4914f2c426397c68d4d3d50af45f0d7cf801ff31c4568dbeeb64"
+      "sha256": "5a8cd1c8df4c6bd3b9c2f4d46b38ce23be1880518e9c744e94ab2f50ea0266d2"
     },
     {
       "path": "ai-engineering/runtime/schemas/risk-paths.json",
@@ -377,7 +377,7 @@
     {
       "path": "ai-engineering/runtime/swarm-run.sh",
       "mode": "755",
-      "sha256": "7a753b1cb2e59fb590f52eac2ee52f1753e7f7ae2a4f41308393a2de814c3a55"
+      "sha256": "0ca7f9ac0280453af94b832cb26abc851647e6bd27b996fef12b591db9fd800c"
     },
     {
       "path": "ai-engineering/runtime/task-contract.sh",
@@ -1810,5 +1810,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "e6c0dbf656a6ee059f25c3fa272cf85e300a5170e3fcbbb13d79c43d2603b5ad"
+  "content_digest": "394503671a952cdb2154d2c7a324bf04cfdfe14cf58a4063e50bc1a4db6b6182"
 }

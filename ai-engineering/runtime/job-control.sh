@@ -318,10 +318,6 @@ job_worker() {
       terminal=timed_out
       exit_code=14
     fi
-    job_remove_marker "$terminate_marker"
-    job_remove_marker "$timeout_marker"
-    job_remove_marker "$finalization_marker"
-    job_remove_marker "$start_marker"
     job_remove_receipt_pre
     job_atomic_record "$job_id" "$terminal" "${child:-0}" "$provider" "$started" \
       "$started_epoch" "$timeout" "$output" "$error" "$exit_code" "$supervisor" "$execution"
@@ -454,9 +450,6 @@ job_worker() {
       ' arkira-job-gate "$supervisor" "$start_marker" "$@" \
       < "$stdin_path" > "$output" 2> "$error" &
   else
-    job_remove_marker "$terminate_marker"
-    job_remove_marker "$timeout_marker"
-    job_remove_marker "$finalization_marker"
     job_remove_receipt_pre
     job_atomic_record "$job_id" failed 0 "$provider" "$started" "$started_epoch" \
       "$timeout" "$output" "$error" 13 "$supervisor" "$execution"
@@ -492,28 +485,27 @@ job_worker() {
   ) &
   timer=$!
   if wait "$child"; then status=0; else status=$?; fi
+  # The provider's own children (a dev server, say) outlive it in its group.
+  kill -TERM "-$child" 2>/dev/null || true
   kill "$timer" 2>/dev/null || true
   wait "$timer" 2>/dev/null || true
+  attempts=0
+  while kill -0 "-$child" 2>/dev/null && [[ "$attempts" -lt 20 ]]; do
+    sleep 0.1
+    attempts=$((attempts + 1))
+  done
+  kill -KILL "-$child" 2>/dev/null || true
   if [[ -f "$terminate_marker" && ! -L "$terminate_marker" ]]; then
-    job_remove_marker "$terminate_marker"
-    job_remove_marker "$timeout_marker"
-    job_remove_marker "$finalization_marker"
     job_remove_receipt_pre
     job_atomic_record "$job_id" terminated "$child" "$provider" "$started" "$started_epoch" \
       "$timeout" "$output" "$error" 143 "$supervisor" "$execution"
   elif [[ -f "$timeout_marker" && ! -L "$timeout_marker" ]]; then
     job_write_receipt timed_out 14
-    job_remove_marker "$terminate_marker"
-    job_remove_marker "$timeout_marker"
-    job_remove_marker "$finalization_marker"
     job_remove_receipt_pre
     job_atomic_record "$job_id" timed_out "$child" "$provider" "$started" "$started_epoch" \
       "$timeout" "$output" "$error" 14 "$supervisor" "$execution"
   elif [[ "$status" -eq 0 ]]; then
     job_write_receipt succeeded 0
-    job_remove_marker "$terminate_marker"
-    job_remove_marker "$timeout_marker"
-    job_remove_marker "$finalization_marker"
     job_remove_receipt_pre
     if [[ "$receipt_failed" -eq 1 || "$typescript_emit_failed" -eq 1 ]]; then
       job_atomic_record "$job_id" failed "$child" "$provider" "$started" "$started_epoch" \
@@ -524,9 +516,6 @@ job_worker() {
     fi
   else
     job_write_receipt failed "$status"
-    job_remove_marker "$terminate_marker"
-    job_remove_marker "$timeout_marker"
-    job_remove_marker "$finalization_marker"
     job_remove_receipt_pre
     job_atomic_record "$job_id" failed "$child" "$provider" "$started" "$started_epoch" \
       "$timeout" "$output" "$error" "$status" "$supervisor" "$execution"
@@ -572,29 +561,7 @@ job_prune() {
       rm -f -- "$file"
     fi
   done
-  for file in "$jobs"/.receipt-pre-*; do
-    [[ -e "$file" ]] || continue
-    [[ -f "$file" && ! -L "$file" ]] || continue
-    if stat -f '%m' "$file" >/dev/null 2>&1; then
-      epoch="$(stat -f '%m' "$file")"
-    else
-      epoch="$(stat -c '%Y' "$file")" || continue
-    fi
-    [[ "$epoch" =~ ^[0-9]+$ ]] || continue
-    if [[ $((now - epoch)) -gt 86400 ]]; then rm -f -- "$file"; fi
-  done
-  for file in "$jobs"/*.finalizing; do
-    [[ -e "$file" ]] || continue
-    [[ -f "$file" && ! -L "$file" ]] || continue
-    if stat -f '%m' "$file" >/dev/null 2>&1; then
-      epoch="$(stat -f '%m' "$file")"
-    else
-      epoch="$(stat -c '%Y' "$file")" || continue
-    fi
-    [[ "$epoch" =~ ^[0-9]+$ ]] || continue
-    if [[ $((now - epoch)) -gt 86400 ]]; then rm -f -- "$file"; fi
-  done
-  for file in "$jobs"/*.reported; do
+  for file in "$jobs"/.receipt-pre-* "$jobs"/*.finalizing "$jobs"/*.reported; do
     [[ -e "$file" ]] || continue
     [[ -f "$file" && ! -L "$file" ]] || continue
     if stat -f '%m' "$file" >/dev/null 2>&1; then
@@ -687,13 +654,15 @@ job_launch() {
       POSIX::setsid() or die "setsid failed: $!";
       exec @ARGV;
     ' -- /bin/bash "$JOB_CONTROL_SCRIPT" _worker "$job_id" "$provider" "$timeout" \
-      "$stdin_path" "$output" "$error" "${worker_execution_args[@]}" \
-      "${worker_workspace_args[@]}" "${worker_receipt_args[@]}" "$@" \
+      "$stdin_path" "$output" "$error" ${worker_execution_args[@]+"${worker_execution_args[@]}"} \
+      ${worker_workspace_args[@]+"${worker_workspace_args[@]}"} \
+      ${worker_receipt_args[@]+"${worker_receipt_args[@]}"} "$@" \
       </dev/null >>"$supervisor_log" 2>&1 &
   else
     command setsid /bin/bash "$JOB_CONTROL_SCRIPT" _worker "$job_id" "$provider" "$timeout" \
-      "$stdin_path" "$output" "$error" "${worker_execution_args[@]}" \
-      "${worker_workspace_args[@]}" "${worker_receipt_args[@]}" "$@" \
+      "$stdin_path" "$output" "$error" ${worker_execution_args[@]+"${worker_execution_args[@]}"} \
+      ${worker_workspace_args[@]+"${worker_workspace_args[@]}"} \
+      ${worker_receipt_args[@]+"${worker_receipt_args[@]}"} "$@" \
       </dev/null >>"$supervisor_log" 2>&1 &
   fi
   local worker=$! attempts=0
@@ -818,9 +787,6 @@ job_reconcile_running() {
       attempts=$((attempts + 1))
     done
   fi
-  job_remove_marker "$terminate_marker"
-  job_remove_marker "$timeout_marker"
-  job_remove_marker "$finalization_marker"
   job_atomic_record "$job_id" "$terminal" "$pgid" \
     "$provider" "$started" "$started_epoch" "$timeout" "$output" "$error" \
     "$exit_code" "$supervisor" "$execution"

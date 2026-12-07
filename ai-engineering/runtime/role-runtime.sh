@@ -619,6 +619,7 @@ PERL
 
 arkira_run_with_timeout() {
   local stdout_path=$1 stderr_path=$2 timeout_seconds=$3 stdin_path=$4 pid watcher status marker owner program
+  local attempts=0
   shift 4
   marker="$(mktemp "${TMPDIR:-/tmp}/arkira-timeout.XXXXXX")" || return 1
   rm -f -- "$marker"
@@ -644,8 +645,15 @@ arkira_run_with_timeout() {
   ) &
   watcher=$!
   if wait "$pid"; then status=0; else status=$?; fi
+  # The provider's own children (a dev server, say) outlive it in its group.
+  kill -TERM "-$pid" 2>/dev/null || true
   kill "$watcher" 2>/dev/null || true
   wait "$watcher" 2>/dev/null || true
+  while kill -0 "-$pid" 2>/dev/null && [[ "$attempts" -lt 20 ]]; do
+    sleep 0.1
+    attempts=$((attempts + 1))
+  done
+  kill -KILL "-$pid" 2>/dev/null || true
   ARKIRA_ACTIVE_PGID=""
   if [[ -e "$marker" ]]; then
     rm -f -- "$marker"

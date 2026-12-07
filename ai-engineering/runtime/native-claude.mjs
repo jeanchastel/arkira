@@ -22,6 +22,16 @@ export async function readClaudeGoal(filename, session, cwd, seen = {}) {
   )
     throw Error("Expected the bound native Claude transcript");
   let goal;
+  const here = fs.realpathSync(cwd);
+  // A line from a since-removed worktree has no real path and is not this one.
+  const sameFolder = (folder) => {
+    if (folder === cwd || folder === here) return true;
+    try {
+      return fs.realpathSync(folder) === here;
+    } catch {
+      return false;
+    }
+  };
   const lines = createInterface({
     input: fs.createReadStream(filename),
     crlfDelay: Infinity,
@@ -34,11 +44,7 @@ export async function readClaudeGoal(filename, session, cwd, seen = {}) {
       } catch {
         continue;
       } // An interrupted final line supplies no evidence.
-      if (
-        item.sessionId !== session ||
-        !item.cwd ||
-        fs.realpathSync(item.cwd) !== fs.realpathSync(cwd)
-      )
+      if (item.sessionId !== session || !item.cwd || !sameFolder(item.cwd))
         continue;
       if (item.type === "system" && item.subtype === "local_command") {
         const match = item.content?.match(
