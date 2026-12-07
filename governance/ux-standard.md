@@ -128,11 +128,15 @@ Fit to purpose. The theme standard owns contrast, the type floor, tokens, and co
 - Layout is prototypical for the category. Be distinctive in brand levers and conventional in layout and interaction. `W N B; look-type-colour.md LOOK-03; Research`
 - Visual complexity stays moderate, with one clear focal point per screen. `W N B; look-type-colour.md LOOK-04; Research`
 - Hierarchy uses size, weight, and contrast before colour. Spacing groups items before borders do. `W N B; look-type-colour.md LOOK-05; Research`
-- A brochure site and its app share seed colour and type family. Only the brochure site uses expressive scale or motion. `W B; look-type-colour.md LOOK-07; Design-system rule`
+- A brochure site and its app share seed colour and type family. The site may use the same system stack, or the app records the brand face as a deviation. Only the brochure site uses expressive scale or motion. `W B; look-type-colour.md LOOK-07; Design-system rule`
 - Usability evidence comes from tasks, never from praise for the look. `W N B; look-type-colour.md LOOK-08; Research`
-- Use two type families at most. The display face appears only at heading sizes. Body and labels use weight 400 or more. `W N B; look-type-colour.md TYPE-01, TYPE-03; Standard`
-- The UI face has legible features and covers every shipped script. Record its licence. `W N B; look-type-colour.md TYPE-02, TYPE-04, TYPE-05; Research`
-- Native text scales with the OS setting without truncating key content. Web fonts ship as subset WOFF2 with a matched fallback. `N W B; look-type-colour.md TYPE-06, TYPE-07; Standard and Design-system rule`
+- Applications use the system sans stack and download no font. Device fonts cost no download bytes and stop products drifting to several families. A downloaded font is allowed only when `DESIGN.md` records it as a deviation with a reason, for example a brand display face. Use two type families at most; a monospace face for code or data does not count. The display face appears only at heading sizes. Body and labels use weight 400 or more. `W N B; look-type-colour.md TYPE-01, TYPE-03; Standard`
+- The system stacks are:
+  - Sans, for interface, body, and reading text: `-apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif`.
+  - Mono, for code and tabular data: `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
+  - Serif, opt-in only, for display titles when the brand asks for a serif: `ui-serif, Georgia, 'Times New Roman', serif`. Only WebKit supports `ui-serif`, so Chrome and Edge show Georgia and titles differ by browser.
+- The UI face has legible features and covers every shipped script. A downloaded font records its licence. `W N B; look-type-colour.md TYPE-02, TYPE-04, TYPE-05; Research`
+- Native text scales with the OS setting without truncating key content. A downloaded web font ships as subset WOFF2 with a matched fallback. `N W B; look-type-colour.md TYPE-06, TYPE-07; Standard and Design-system rule`
 - The palette comes from a fixed OKLCH lightness ladder, one use per step. Neutrals carry little accent chroma. Dark mode mirrors the steps, then contrast gets a fresh check. P3 colours keep sRGB fallbacks. `W N B; look-type-colour.md COLOR-01, COLOR-02, COLOR-03, COLOR-06, COLOR-09; Design-system rule`
 - No colour means two things. Status pairs colour with an icon or label. `W N B; look-type-colour.md COLOR-04, COLOR-05; Standard`
 - A hue earns its place by distinctiveness, category convention, contrast, and colour-blind safety. `W N B; look-type-colour.md COLOR-07, COLOR-08; Research`

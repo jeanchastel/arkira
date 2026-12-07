@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "af42c4e1826e15c31dfe7a27f7cea6774a10998f",
-  "version": "0.136.149",
+  "source_sha": "8531af5291da62e5d01c7524e4ffadf9d340635e",
+  "version": "0.136.150",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "911b0d13184f851b1685a0ea883c897a526b4e9ec218e143269263b93ebe0d2b"
+      "sha256": "7286fb21b9945e5bca90650b7d0ea59d0ee770d1c436907c3a83c8fe90db0566"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "9341c210c215d6aa182d11b213123db9ca92b74ccbbcb85dfcac4d60f811f96a"
+      "sha256": "b03eaeae51ff281065acb6203649e8a057daa9cde94109d1e7a58dd0f12a6219"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "768ad8147656ca4c18c54a03711a9a5d0a8c00363823ca5c6fd76354a3d20e56"
+      "sha256": "dd0e47e91ae135b067eae8b6325c5d03acd8c141f2f064e840c7d8877faf6280"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -697,7 +697,7 @@
     {
       "path": "governance/ux-research/look-type-colour.md",
       "mode": "644",
-      "sha256": "bfd4140e5198139df0b3ce2217f190f588e3ef6d2e62251c7cfe00b97f6d9574"
+      "sha256": "a9d70072a1184d3d7d0c5d90017fa56c4392c91218da6041556a6d04f2135fc2"
     },
     {
       "path": "governance/ux-research/navigation.md",
@@ -722,7 +722,7 @@
     {
       "path": "governance/ux-standard.md",
       "mode": "644",
-      "sha256": "40feca76e73d6608103b328095cc847bc92a208b8f35f6c59c20807af885857a"
+      "sha256": "8f5f0cdbf9adcb412eab10dd9f8b887eb2b837551582d3275cdcf67e75e07421"
     },
     {
       "path": "hooks/cbm-refresh.sh",
@@ -1052,7 +1052,7 @@
     {
       "path": "skills/design-system/references/choosing.md",
       "mode": "644",
-      "sha256": "703621557f7293bac30ea4d1035ea397b881d167a620e09c5d8a5c8363cc1dbb"
+      "sha256": "f9428a0e648225e9b0d9cfc05c0292782f5f9d98e54fb51913ad4fe5c97af6a6"
     },
     {
       "path": "skills/design-system/references/design-md-schema.md",
@@ -1637,7 +1637,7 @@
     {
       "path": "skills/ux-audit/references/look.md",
       "mode": "644",
-      "sha256": "19f92ec14caa7cc28382c4d8fc924ceba263b5c9323ad5889f6e48b12fa90c7a"
+      "sha256": "12ff16e643ae8be0161ecd07fab040a5f3b9a35ce037d9fd4e954f508a423dcd"
     },
     {
       "path": "skills/ux-audit/references/method.md",
@@ -1810,5 +1810,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "9a26bdcf169d0c13ee4a94bee6f4fdff994ce8f16f594c7bb1feb5b370abed40"
+  "content_digest": "89a54e90ada895f5c323209f1801562e90582bfbe829b2caf5e7eabcc2aeaf04"
 }

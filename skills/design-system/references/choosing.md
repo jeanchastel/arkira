@@ -28,10 +28,12 @@ sections and copies no values.
    sans, large radius, and higher chroma. When two adjectives pull apart, the
    purpose decides. Check the result against the "not" list (ux-standard, Look
    and feel: one personality).
-3. **Choose type.** System UI or one open-licence sans for the app's body text,
-   plus at most one display face from the same family or superfamily. Check
-   legibility, script coverage, and licence (ux-standard, Look and feel) and
-   the minimum sizes (theme-standard, Typography Floor).
+3. **Choose type.** The default is the system sans stack for the app's text,
+   with the system mono stack for code or data. A serif display face is
+   opt-in; try the system serif stack first. Any downloaded face is a
+   deviation recorded in `DESIGN.md`. Check legibility, script coverage, and
+   licence (ux-standard, Look and feel) and the minimum sizes (theme-standard,
+   Typography Floor).
 4. **Choose a seed colour.** Gather the competitors' hues. Pick a seed that
    stands apart from the category leader unless the category's convention
    requires that hue, and record which. No hue rests on colour psychology.

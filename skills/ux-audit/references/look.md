@@ -19,19 +19,19 @@ cause with that check; cite its finding ID when that report exists.
 - LOOK-04: visual complexity is moderate, with one clear focal point per screen; blur a screenshot to judge it (Look and feel).
 - LOOK-05: hierarchy uses size, weight, and contrast before colour, and spacing groups before borders (Look and feel; `ui-audit` HIERARCHY-FLAT).
 - LOOK-06: density matches the task and the users (Complexity).
-- LOOK-07: a brochure site and its app share seed colour and type family; only the brochure site is expressive (Look and feel).
+- LOOK-07: a brochure site and its app share seed colour and type family, through the same system stack or a brand face recorded as a deviation; only the brochure site is expressive (Look and feel).
 - LOOK-08: any usability claim rests on tasks, not praise for the look (Look and feel).
 - LOOK-10: a brochure homepage says what the business does, in plain words, above the fold (Look and feel).
 - LOOK-11: a brochure site has no autoplay without pause, no delayed hero, and no popup the law does not require (Look and feel).
 
 ## Type (TYPE)
 
-- TYPE-01: the type-family limit holds, with the display face only at heading sizes (Look and feel).
+- TYPE-01: the app uses the system sans stack, and no downloaded font ships without a deviation recorded in `DESIGN.md`; the type-family limit holds, the mono face does not count, and the display face appears only at heading sizes (Look and feel).
 - TYPE-02: the UI face has legible features for the product's data and labels (Look and feel).
 - TYPE-03: body and label text uses no weight below the regular weight (Look and feel).
 - TYPE-04: the face covers every script the product ships (Look and feel).
-- TYPE-05: the font licence is recorded (Look and feel).
-- TYPE-06: web fonts ship as subset WOFF2 with a matched fallback (Look and feel).
+- TYPE-05: a downloaded font recorded as a deviation has its licence recorded (Look and feel).
+- TYPE-06: a downloaded font recorded as a deviation ships as subset WOFF2 with a matched fallback (Look and feel).
 - TYPE-07: native text scales with the OS setting without truncating key content (Look and feel).
 
 ## Colour (COLOR)

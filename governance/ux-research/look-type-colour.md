@@ -278,14 +278,14 @@ density mode, tone note, and a decision record mapping adjectives to levers.
 | LOOK-04 | Visual complexity is moderate. A blurred screenshot shows one clear focal point per screen. |
 | LOOK-05 | Hierarchy uses size, weight and contrast before colour. Gestalt grouping comes from spacing, not boxes. |
 | LOOK-06 | Density matches the task: compact for data, comfortable for forms and onboarding. |
-| LOOK-07 | Brochure site and app share seed colour and type family. Only the brochure site uses expressive scale or motion. |
+| LOOK-07 | Brochure site and app share seed colour and type family. The site uses the same system stack, or the app records the brand face as a deviation. Only the brochure site uses expressive scale or motion. |
 | LOOK-08 | Usability evidence is task-based, not "looks good" feedback. |
-| TYPE-01 | Two families at most. The display face appears only at heading sizes or larger. |
+| TYPE-01 | The app uses the system sans stack, with the system mono stack for code or data. No font is downloaded unless `DESIGN.md` records it as a deviation. Two families at most; the mono face does not count. The display face appears only at heading sizes or larger. |
 | TYPE-02 | UI face has tabular figures, distinct Il1 and O0, a generous x-height, open apertures, and Regular through Bold. |
 | TYPE-03 | No weights below 400 at body or label sizes. |
 | TYPE-04 | Covers every language and script the product ships. |
-| TYPE-05 | Licence recorded. OFL notice in the native app. No Reserved Font Name breach from subsetting. |
-| TYPE-06 | Web fonts: WOFF2, subset, `optional` for body and `swap` for display, `size-adjust` fallback, one or two preloads at most. |
+| TYPE-05 | Only for a downloaded font recorded as a deviation: licence recorded. OFL notice in the native app. No Reserved Font Name breach from subsetting. |
+| TYPE-06 | Only for a downloaded font recorded as a deviation: WOFF2, subset, `optional` for body and `swap` for display, `size-adjust` fallback, one or two preloads at most. |
 | TYPE-07 | Native text scales with Dynamic Type or OS font scale without truncating key content. |
 | COLOR-01 | Palette defined in OKLCH from a fixed lightness ladder. No runtime `lighten()`/`darken()`. |
 | COLOR-02 | Each step has one documented use, following the Radix or Geist pattern. |
