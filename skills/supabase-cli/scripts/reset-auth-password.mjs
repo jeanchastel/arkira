@@ -178,45 +178,13 @@ export function selectAdminKey(rawOutput) {
   return legacyRecords[0].api_key;
 }
 
-export function parseNextLink(linkHeader, origin) {
-  if (linkHeader === undefined || linkHeader === null || linkHeader === '') {
-    return null;
-  }
-  if (typeof linkHeader !== 'string') {
-    throw safeError(EXIT.USER_RESOLUTION, 'invalid user-list pagination evidence');
-  }
-  const nextMatch = linkHeader.match(/<([^>]+)>\s*;\s*rel="next"/);
-  if (!nextMatch) {
-    throw safeError(EXIT.USER_RESOLUTION, 'incomplete user-list pagination evidence');
-  }
-  const href = nextMatch[1];
-  if (!href.startsWith('/auth/v1/admin/users?')) {
-    throw safeError(EXIT.USER_RESOLUTION, 'unsafe user-list pagination target');
-  }
-  let parsed;
-  try {
-    parsed = new URL(href, origin);
-  } catch {
-    throw safeError(EXIT.USER_RESOLUTION, 'invalid user-list pagination target');
-  }
-  if (parsed.origin !== origin || parsed.pathname !== '/auth/v1/admin/users') {
-    throw safeError(EXIT.USER_RESOLUTION, 'unsafe user-list pagination target');
-  }
-  return `${parsed.pathname}${parsed.search}`;
-}
-
-export async function resolveEmailUser(email, origin, fetchPage) {
+export async function resolveEmailUser(email, fetchPage) {
   const normalized = validateEmail(email).trim().toLowerCase();
-  let path = `/auth/v1/admin/users?page=1&per_page=${PAGE_SIZE}`;
-  const visited = new Set();
   const matches = [];
 
+  // Page by count, not the Link header: a page shorter than PAGE_SIZE is the last.
   for (let page = 1; page <= PAGE_LIMIT; page += 1) {
-    if (visited.has(path)) {
-      throw safeError(EXIT.USER_RESOLUTION, 'repeated user-list pagination target');
-    }
-    visited.add(path);
-    const response = await fetchPage(path);
+    const response = await fetchPage(`/auth/v1/admin/users?page=${page}&per_page=${PAGE_SIZE}`);
     if (!response || !Array.isArray(response.users)) {
       throw safeError(EXIT.USER_RESOLUTION, 'malformed user-list response');
     }
@@ -234,22 +202,12 @@ export async function resolveEmailUser(email, origin, fetchPage) {
     if (matches.length > 1) {
       throw safeError(EXIT.USER_RESOLUTION, 'auth user identity is ambiguous');
     }
-
-    const nextPath = parseNextLink(response.link ?? '', origin);
-    if (nextPath) {
-      if (page === PAGE_LIMIT) {
-        throw safeError(EXIT.USER_RESOLUTION, 'user-list page limit exceeded');
+    if (response.users.length < PAGE_SIZE) {
+      if (matches.length !== 1) {
+        throw safeError(EXIT.USER_RESOLUTION, 'auth user was not resolved exactly once');
       }
-      path = nextPath;
-      continue;
+      return matches[0];
     }
-    if (response.users.length >= PAGE_SIZE) {
-      throw safeError(EXIT.USER_RESOLUTION, 'incomplete user-list pagination evidence');
-    }
-    if (matches.length !== 1) {
-      throw safeError(EXIT.USER_RESOLUTION, 'auth user was not resolved exactly once');
-    }
-    return matches[0];
   }
   throw safeError(EXIT.USER_RESOLUTION, 'user-list page limit exceeded');
 }
@@ -382,7 +340,7 @@ export async function executeReset(options, dependencies) {
   };
   let resolved;
   if (options.target.type === 'email') {
-    resolved = await resolveEmailUser(options.target.value, origin, async (path) => {
+    resolved = await resolveEmailUser(options.target.value, async (path) => {
       const response = await request({ method: 'GET', path, headers: authHeaders, body: null });
       if (response.status === 401 || response.status === 403) {
         throw safeError(EXIT.CLI_AUTH, 'Supabase admin credential was rejected');
@@ -394,7 +352,7 @@ export async function executeReset(options, dependencies) {
       if (!Array.isArray(parsed.users)) {
         throw safeError(EXIT.USER_RESOLUTION, 'malformed user-list response');
       }
-      return { users: parsed.users, link: headerValue(response.headers, 'link') };
+      return { users: parsed.users };
     });
   } else {
     const expectedId = validateUuid(options.target.value);
