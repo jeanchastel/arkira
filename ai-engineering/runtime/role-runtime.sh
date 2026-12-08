@@ -161,7 +161,7 @@ arkira_adapter_is_verified_snapshot() {
 }
 
 arkira_adapter_sha_is_trusted() {
-  local adapter=$1 provider=$2 relative expected actual registry repo
+  local adapter=$1 provider=$2 relative expected actual registry repo dev common
   [[ -f "$adapter" && ! -L "$adapter" ]] || return 1
   [[ -n "${ARKIRA_ADAPTERS_DIR:-}" ]] && return 0
   arkira_adapter_is_verified_snapshot "$adapter" "$provider" && return 0
@@ -170,14 +170,26 @@ arkira_adapter_sha_is_trusted() {
     && "$ARKIRA_AI_ENGINEERING_DIR" == "$repo/ai-engineering" ]]; then
     return 0
   fi
-  # A development snapshot captured from the target repository runs the
-  # repository's own adapter; trust it when the bytes still match the source.
-  if [[ -n "${ARKIRA_HOME_DEV:-}" && -d "$ARKIRA_HOME_DEV" && ! -L "$ARKIRA_HOME_DEV" ]] \
-    && [[ "$(cd -- "$ARKIRA_HOME_DEV" && pwd -P)" == "$repo" ]] \
-    && [[ -f "$repo/.claude-plugin/plugin.json" && ! -L "$repo/.claude-plugin/plugin.json" ]] \
-    && [[ -f "$repo/ai-engineering/adapters/$provider.json" && ! -L "$repo/ai-engineering/adapters/$provider.json" ]] \
-    && cmp -s -- "$adapter" "$repo/ai-engineering/adapters/$provider.json"; then
-    return 0
+  # A development snapshot captured from the target repository, or from the
+  # checkout a linked worktree target belongs to (a swarm unit), runs that
+  # checkout's own adapter; trust it when the bytes still match the checkout.
+  if [[ -n "${ARKIRA_HOME_DEV:-}" && -d "$ARKIRA_HOME_DEV" && ! -L "$ARKIRA_HOME_DEV" ]]; then
+    dev="$(cd -- "$ARKIRA_HOME_DEV" && pwd -P)" || dev=
+    common=
+    if [[ -n "$dev" && "$dev" != "$repo" ]]; then
+      common="$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || common=
+      if [[ "$common" == */.git && -d "${common%/.git}" ]]; then
+        common="$(cd -- "${common%/.git}" && pwd -P)" || common=
+      else
+        common=
+      fi
+    fi
+    if [[ -n "$dev" ]] && [[ "$dev" == "$repo" || "$dev" == "$common" ]] \
+      && [[ -f "$dev/.claude-plugin/plugin.json" && ! -L "$dev/.claude-plugin/plugin.json" ]] \
+      && [[ -f "$dev/ai-engineering/adapters/$provider.json" && ! -L "$dev/ai-engineering/adapters/$provider.json" ]] \
+      && cmp -s -- "$adapter" "$dev/ai-engineering/adapters/$provider.json"; then
+      return 0
+    fi
   fi
   [[ "${ARKIRA_ALLOW_LOCAL_ADAPTER_OVERRIDE:-0}" == 1 ]] && {
     printf 'Arkira warning: local adapter override enabled for %s\n' "$provider" >&2
