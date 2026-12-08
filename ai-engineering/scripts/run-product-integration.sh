@@ -212,15 +212,17 @@ fi
 
 if [[ "$kind" == browser ]]; then
   export ARKIRA_PREBUILT_APP=1
+  # A shard with many deterministic failures, such as screenshot mismatches
+  # with retries, stops after 10 instead of running to the end.
   if [[ "$package_manager" == npm ]]; then
     # npm requires a separator before arguments destined for the package
     # script. pnpm and yarn preserve that separator, so they receive options
     # directly after the script name.
-    "${manager_runner[@]}" run "$package_script" -- "--shard=$shard/$total" "--workers=$workers"
+    "${manager_runner[@]}" run "$package_script" -- "--shard=$shard/$total" "--workers=$workers" "--max-failures=10"
   else
     # pnpm preserves a literal `--` in the child command, which makes
     # Playwright treat the shard selector as positional and run all tests.
-    "${manager_runner[@]}" run "$package_script" "--shard=$shard/$total" "--workers=$workers"
+    "${manager_runner[@]}" run "$package_script" "--shard=$shard/$total" "--workers=$workers" "--max-failures=10"
   fi
 else
   "${manager_runner[@]}" run "$package_script"
