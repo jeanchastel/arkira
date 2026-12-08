@@ -143,7 +143,7 @@ For products still on Supabase Auth until they move to Clerk. The rules above on
 
 ## Reference Implementation
 
-A hardened reference lives at `examples/auth-reference/`: tenant model, deny-by-default RLS helpers, server-side context helpers, an audited service-role boundary, reauthentication for sensitive actions, and a cross-tenant RLS test matrix. It still implements the legacy Supabase Auth model until its port to Clerk lands. Copy its tenancy, service-role, and test patterns, and take the auth wiring from this standard.
+A hardened reference lives at `examples/auth-reference/`: tenant model, deny-by-default RLS, server-side context helpers, an audited service-role boundary, reauthentication for sensitive actions, and a cross-tenant RLS test matrix. It runs on Clerk: RLS reads the Clerk claims through `auth.jwt()`, column grants protect the organization and owner columns, and the test matrix covers org switching and owner-private rows. Copy its tenancy, RLS, service-role, and test patterns.
 
 ## Final Standard
 
