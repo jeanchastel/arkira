@@ -87,14 +87,11 @@ and avoid credentialed actions unless the user supplies a safe test account.
 
 ### Security And Auth
 
-- Are public routes, API routes, and admin routes clearly separated?
-- Are auth and authorization enforced server-side?
-- Are secrets kept out of client bundles, logs, example output, and checked-in
-  files?
-- Are rate limits, CSRF protections, CORS policy, and upload validation present
-  where the app needs them?
-- Does the AI or agent surface defend against prompt injection, tool abuse, and
-  untrusted content crossing into privileged actions?
+Judge this lens against `security/security-baseline.md` and
+`security/auth-standard.md`, both relative to the harness root that
+`arkira context` prints as `Harness root:`. Cite the standard's section and
+check ID in each finding. This skill copies none of their checks and runs no
+probes.
 
 ### Data Integrity
 

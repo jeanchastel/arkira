@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "3c56c5da03056dc7213e27ca37df477da4302c62",
-  "version": "0.136.156",
+  "source_sha": "08d32b74f374c34334704bd5f0dbc8f2930a8408",
+  "version": "0.136.157",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "d081312cbd9688af5dba42c9332cc2845fc35cdea1cd99e82fe36eff7c48b88d"
+      "sha256": "7a636134d938d1ef87a8553529a774f2c52db4bd2c83deef5b3227825a009946"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "d624cf4fed3730938beb0e3a04bf7a4c8024bec2c81fbeaa2b8711ba5c5c06b9"
+      "sha256": "8591e9a47ba4c59217d142035c8b26ff78a6d84549d989fa514c58341a147554"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "bb08c6d5bd04206d18e75ab791939c127305d6f6ec37466c3419ddd659a41676"
+      "sha256": "426119a7764beb13c6164fc96ed06a941c6a72104f9e172d1aacf106a6dadf9c"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -680,6 +680,36 @@
       "sha256": "d23fbdf05053e615b2e4470edcc7fc93babb49040531cf712943a631ad15e485"
     },
     {
+      "path": "governance/security-research/ai-features.md",
+      "mode": "644",
+      "sha256": "07b24da9650005932ae74e9a1cb9a0745c31354200788da86e144046351b9f84"
+    },
+    {
+      "path": "governance/security-research/auth-clerk-supabase.md",
+      "mode": "644",
+      "sha256": "2a2d3390718dbe4afd6719de6d3c8829f551f2ab0fed0d15cefc571ae77169f1"
+    },
+    {
+      "path": "governance/security-research/frameworks.md",
+      "mode": "644",
+      "sha256": "e6d11cf10a349fb727816dd6c34c1d9fa0e8098a5b267520ed3224aa2a10b67a"
+    },
+    {
+      "path": "governance/security-research/red-team-methods.md",
+      "mode": "644",
+      "sha256": "4e6171532a8b44541335bfd9d6f15601551f384fa754165ba29d6c539a1361d1"
+    },
+    {
+      "path": "governance/security-research/supply-chain-and-secrets.md",
+      "mode": "644",
+      "sha256": "2f34d953488f56ea52526c5151908ea28afa1fe2d9246af42551d89a864431fc"
+    },
+    {
+      "path": "governance/security-research/web-and-api.md",
+      "mode": "644",
+      "sha256": "d5faeaa6b5e3042029b6c962d9adfc67ad2a06486dffad2768b8af2df7c8ca49"
+    },
+    {
       "path": "governance/self-improving-standard.md",
       "mode": "644",
       "sha256": "9407f3767e045acd1ebccecdb4b6fde9de5b4606309808e984814067ac7a9f98"
@@ -942,7 +972,7 @@
     {
       "path": "security/auth-standard.md",
       "mode": "644",
-      "sha256": "2dd566a250ad2b36eb3d9835763b707bd7eafcf3f37ef7818d62aba3a89c9177"
+      "sha256": "88c6307f38f63a728beb4c6da63f786c39f04c432286194212f412bd021e730c"
     },
     {
       "path": "security/environment-variable-standard.md",
@@ -962,7 +992,7 @@
     {
       "path": "security/security-baseline.md",
       "mode": "644",
-      "sha256": "5fd03e890aea55caf7fcf972986e0c6d6e4770d8ca20e6718854e46c1c6a8d59"
+      "sha256": "2fbc85948b2cf9422365eb857ae7a0a35c9658e6372a92681c65280f0f7a8d3d"
     },
     {
       "path": "security/switches-reference.md",
@@ -1197,7 +1227,7 @@
     {
       "path": "skills/production-audit/SKILL.md",
       "mode": "644",
-      "sha256": "ab6509fb94e1bf92c331079f244b5c07de88d9f68c2e659bf6b089c5232efed4"
+      "sha256": "15c385899d0dea9966f66b0c9b250cd467f8eb462480d7443e212f407bfb668d"
     },
     {
       "path": "skills/react-best-practices/rules/_sections.md",
@@ -1885,5 +1915,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "616551d063c40e08ab17b95aca2be869bf3b007c4f8d61c23224a1599cc36a80"
+  "content_digest": "9969d22c07d1909a7b74d2853bb49efbd7dcef3ec2a98d61b2481ac3f8320d69"
 }
