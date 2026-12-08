@@ -32,6 +32,7 @@ Every tier:
    responsive behavior, accessibility, loading, empty, and error states. Use the applicable
    trigger-matched UI capability; do not impose UI ceremony on non-UI changes.
    Check flows and navigation against `governance/ux-standard.md`, as advisory.
+   Check social features against `governance/trust-safety-standard.md`, as advisory.
    Check UI against `governance/design-standard.md` and the typography floor and
    colour roles in `theme/theme-standard.md`, using the `ui-audit` skill's rule sources and
    build checklist. Report a deviation as advisory, never P0 or

@@ -378,6 +378,12 @@
     "scope": "install"
   },
   {
+    "source": "governance/trust-safety-standard.md",
+    "target": "governance/trust-safety-standard.md",
+    "profile": "*",
+    "scope": "install"
+  },
+  {
     "source": "governance/agent-swarm-standard.md",
     "target": "governance/agent-swarm-standard.md",
     "profile": "*",

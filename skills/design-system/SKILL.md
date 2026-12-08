@@ -23,7 +23,7 @@ writes: [DESIGN.md]
 ## Artifact contract
 
 Reads `DESIGN.md` in audit mode or the project codebase in generate mode. Writes
-`DESIGN.md` against the nine-section schema (`references/design-md-schema.md`).
+`DESIGN.md` against the schema in `references/design-md-schema.md`.
 Consumed by review-pass and the audit workflows. See `docs/document-contract.md`.
 
 ## How It Works
@@ -37,7 +37,7 @@ Analyzes your codebase and generates a cohesive design system:
 2. Extract: colors, typography, spacing, border-radius, shadows, breakpoints
 3. Research 3 competitor sites for inspiration (via browser MCP)
 4. Propose a design token set (JSON + CSS custom properties)
-5. Generate DESIGN.md against the 9-section schema, with rationale per decision
+5. Generate DESIGN.md with every applicable schema section, with rationale per decision
 6. Create an interactive HTML preview page (self-contained, no deps)
 ```
 
@@ -45,10 +45,11 @@ For a new product or a deliberate rebrand, step 3 runs the method in `references
 
 Output: `DESIGN.md` + `design-tokens.json` + `design-preview.html`
 
-`DESIGN.md` follows the nine-section schema in `references/design-md-schema.md`
+`DESIGN.md` follows the schema in `references/design-md-schema.md`
 (Brand & Personality, Color System, Typography, Spacing & Layout, Elevation &
 Surfaces, Motion & Interaction, Components, Accessibility, Implementation &
-Tokens). Emit every section in order; never leave a placeholder: if a decision
+Tokens, and Safety when one user's content or actions reach another user).
+Emit every applicable section in order; never leave a placeholder: if a decision
 is unmade, state the default chosen and why. The schema's closing contract holds:
 a brand or theme change is a token change in section 9, not a component edit.
 

@@ -5,7 +5,8 @@ source of truth for a project's visual system: every styling decision traces
 back to a section here, and brand or theme changes are made as token changes,
 not component edits.
 
-Mode 1 (Generate) emits all nine sections in order. Mode 2 (Audit) scores the
+Mode 1 (Generate) emits all nine sections in order, plus section 10 when one
+user's content or actions reach another user. Mode 2 (Audit) scores the
 codebase against them. A section is never left as a placeholder. If a decision
 has not been made, state the default chosen and why.
 
@@ -100,3 +101,17 @@ change is a token change here, never a component change.
 
 Done when: every section above resolves to a named token, and a reader can change
 the theme by editing tokens alone.
+
+## 10. Safety
+
+Only for a product where one user's content or actions reach another user.
+`governance/trust-safety-standard.md` reads this section, and a trust and safety
+audit writes back confirmed answers here.
+
+Owns: the surfaces (profiles, posts, comments, DMs, groups, media, live audio or
+video), the harms register (per surface: harm, likelihood, severity, control),
+the markets with user counts per market and the enterprise size, the ages
+admitted, and each deviation from the standard with its reason and review date.
+
+Done when: every surface has a harms register row, and a reader can tell which
+size-based legal duties apply and whether the product admits users under 18.
