@@ -19,6 +19,7 @@ Work that changes UI reads `skills/ui-audit/references/build.md` under the Arkir
 Work that changes flows or navigation also reads `skills/ux-audit/references/build.md` there.
 Work on social surfaces (profiles, posts, comments, DMs, groups, media) also reads
 `skills/trust-safety-audit/references/build.md` there.
+A full security review of one product (not one diff) uses `skills/security-audit/SKILL.md` there.
 
 Reuse maintained accessible primitives for dialogs, menus, forms, focus management, and keyboard
 behavior. Verify the actual interaction, labels, focus restoration, error state, and relevant screen

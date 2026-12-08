@@ -18,7 +18,7 @@ The skill has two modes that read the same rules:
 
 This skill asks whether one user can harm another through the product, and whether the product gives targets, moderators, and the law what they need. The unit of analysis is the **surface**: each place where one user's content or actions reach another user. The audit walks each surface as an attacker and as a target, and every finding traces to a check ID and a section of `governance/trust-safety-standard.md`. Audit one product per run.
 
-Not for: attacks on the product itself, such as broken authorization, injection, or token trust (use `security-audit` when installed, `/security-review` for a diff, and `security/security-baseline.md`), production readiness (use `production-audit`), safety copy and trust signals (use `ux-audit`, Trust checks), or UI build quality (use `ui-audit`). The audit runs no live probes; red team probes belong to `security-audit`.
+Not for: attacks on the product itself, such as broken authorization, injection, or token trust (use `security-audit`, or `/security-review` for a diff), production readiness (use `production-audit`), safety copy and trust signals (use `ux-audit`, Trust checks), or UI build quality (use `ui-audit`). The audit runs no live probes; red team probes belong to `security-audit`.
 
 Each audit owns its checks. When another audit's report holds a problem with the same root cause, cite its finding ID; do not file it twice.
 

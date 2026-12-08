@@ -87,11 +87,15 @@ and avoid credentialed actions unless the user supplies a safe test account.
 
 ### Security And Auth
 
-Judge this lens against `security/security-baseline.md` and
-`security/auth-standard.md`, both relative to the harness root that
-`arkira context` prints as `Harness root:`. Cite the standard's section and
-check ID in each finding. This skill copies none of their checks and runs no
-probes.
+The `security-audit` skill owns this lens. It judges the product against
+`security/security-baseline.md` and `security/auth-standard.md`, both relative
+to the harness root that `arkira context` prints as `Harness root:`. Cite the
+open findings of the newest `docs/audits/*-security-audit.md` report by their
+`SEC-` IDs, with its date and commit. Compare that commit with later auth,
+data, and API changes. When no report exists, or those changes postdate it,
+report the missing or stale coverage as a finding with the changed paths as
+Evidence, and recommend a `security-audit` run.
+This skill copies none of its checks and runs no probes.
 
 ### Data Integrity
 
@@ -169,7 +173,7 @@ export const meta = {
 }
 
 const LENSES = [
-  { key: 'security-auth', prompt: 'Audit the Security And Auth lens of this repo. Return concrete findings with file:line evidence.' },
+  { key: 'security-auth', prompt: 'Security And Auth lens: return the open findings of the newest docs/audits/*-security-audit.md report with their SEC IDs. Then run git log from the report commit to HEAD over auth, data, and API paths (middleware, auth, route handlers, server actions, migrations, RLS policies). If no report exists, or such commits follow it, return one finding that coverage is missing or stale, with those paths and commits as evidence, and that security-audit should run. Run no probes.' },
   { key: 'data-integrity', prompt: 'Audit the Data Integrity lens (migrations, idempotency, tenancy boundaries).' },
   { key: 'payments-webhooks', prompt: 'Audit the Payments And Webhooks lens (signature verify, idempotency, replay).' },
   { key: 'operations', prompt: 'Audit the Operations lens (clean-checkout start, env fail-fast, health, rollback).' },
@@ -317,6 +321,7 @@ Next action: Want me to patch webhook idempotency first?
 ## See Also
 
 - Skill: `security-review`
+- Skill: `security-audit`
 - Skill: `e2e-testing`
 
 ## Untrusted Content

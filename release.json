@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "08d32b74f374c34334704bd5f0dbc8f2930a8408",
-  "version": "0.136.157",
+  "source_sha": "d82db6faa684617f366c69818b6564d2ebdf1d10",
+  "version": "0.136.158",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "7a636134d938d1ef87a8553529a774f2c52db4bd2c83deef5b3227825a009946"
+      "sha256": "4eddae525f42b4df8e6fe45c32663f6923ab6abdab00d10c6afc6e7d0ed5b015"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "8591e9a47ba4c59217d142035c8b26ff78a6d84549d989fa514c58341a147554"
+      "sha256": "34dfe33707dc892807497ebb51deff9ededb913c83fd20f8189381d198ac3619"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "426119a7764beb13c6164fc96ed06a941c6a72104f9e172d1aacf106a6dadf9c"
+      "sha256": "bd78d4528fff13cd1d97d881f33db9634286a39ac17b376656bffa4af333bf18"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -1037,7 +1037,7 @@
     {
       "path": "skills/coding/SKILL.md",
       "mode": "644",
-      "sha256": "9f218b03f1c98dc383f418d182ede17cdc6997ee72baf7dd63a60cf5572447e7"
+      "sha256": "8e33b8125a3d8ed1567431c036d9dc4a130a7ebe13ccd1c30111f884b1bcaf54"
     },
     {
       "path": "skills/composition-patterns/rules/_sections.md",
@@ -1227,7 +1227,7 @@
     {
       "path": "skills/production-audit/SKILL.md",
       "mode": "644",
-      "sha256": "15c385899d0dea9966f66b0c9b250cd467f8eb462480d7443e212f407bfb668d"
+      "sha256": "8cc4369b2ca53a45094bd9f0c8dd71d3e2099e5aa8cf2dbe1fc312e606fb6462"
     },
     {
       "path": "skills/react-best-practices/rules/_sections.md",
@@ -1625,6 +1625,51 @@
       "sha256": "66dcc77904eef2a74814f0bb452279851ee895a6189920bb05c2001af6bf6e07"
     },
     {
+      "path": "skills/security-audit/references/ai.md",
+      "mode": "644",
+      "sha256": "bafa8d49fb4a3a9f7a3d5b19b6f1a5370724c3e015e740d4d2c254c298b5122a"
+    },
+    {
+      "path": "skills/security-audit/references/authn.md",
+      "mode": "644",
+      "sha256": "3df5dd75218cbc5d8e927b71d5d0bf0f25127e9f637db43322f08a57fdc18847"
+    },
+    {
+      "path": "skills/security-audit/references/authz-rls.md",
+      "mode": "644",
+      "sha256": "71fef5dcd74705559adb4f847f279bab056667ba83b206bb66018689f5031389"
+    },
+    {
+      "path": "skills/security-audit/references/input-api.md",
+      "mode": "644",
+      "sha256": "2621a900bc22dbd76c5e61b671a655fc795dd56b65905d0cfb0a7b9747dcf4a6"
+    },
+    {
+      "path": "skills/security-audit/references/method.md",
+      "mode": "644",
+      "sha256": "82a83f3933ee8892d3da4e67f2b4d9070944817a208136097451e412c0221e48"
+    },
+    {
+      "path": "skills/security-audit/references/probes.md",
+      "mode": "644",
+      "sha256": "3cf02a82973173a2b9e3b85df9e4bbfe73c6e78f4cc527c48b44e65f4c3c1fa0"
+    },
+    {
+      "path": "skills/security-audit/references/report-template.md",
+      "mode": "644",
+      "sha256": "febfb586d36c808b000bbed7f07ff5d880450f28670335e414a9be246f897b6a"
+    },
+    {
+      "path": "skills/security-audit/references/secrets-supply.md",
+      "mode": "644",
+      "sha256": "c01d5fd37e4009a7d33c631810a70d054a842f4c63ef13aaa0ef6f5889e4d5d6"
+    },
+    {
+      "path": "skills/security-audit/SKILL.md",
+      "mode": "644",
+      "sha256": "39f4b05084f45dddda8d002562bad871a25544ef2763d95b2bc769bb364e1029"
+    },
+    {
       "path": "skills/seo/SKILL.md",
       "mode": "644",
       "sha256": "6bc88ee711a81e4fa6273b070b9102af7d079c2014953d73d9b622a8d11f655b"
@@ -1692,7 +1737,7 @@
     {
       "path": "skills/trust-safety-audit/SKILL.md",
       "mode": "644",
-      "sha256": "020a0441a00ba3d74c74c2e217d5dddea2677a4ea6e32ebd42306fccf7610599"
+      "sha256": "a1f6fb72e8e7cf4ac27ea2bd0d1f5e6bf0b241e3850293597b0106396306a8fe"
     },
     {
       "path": "skills/ui-audit/NOTICE.md",
@@ -1915,5 +1960,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "9969d22c07d1909a7b74d2853bb49efbd7dcef3ec2a98d61b2481ac3f8320d69"
+  "content_digest": "5970297cceee699b384d05ed577200f822d435fce4eea4e5092eb36a0cf23ae9"
 }
