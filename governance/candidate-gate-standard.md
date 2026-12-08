@@ -134,9 +134,11 @@ four generic slots mapped from repository secrets `ARKIRA_PRODUCT_SECRET_1` thro
 
 The pull-request workflow restores package-download caches, installs the immutable lockfile once in
 each isolated job, and runs lint, typecheck, unit tests, and the build. It uploads one manifest-bound
-build artifact. Database checks start Supabase only when the trusted `risk_paths` match the exact
-base-to-candidate delta; rename detection is disabled so deleting or moving a database path remains
-in scope. The browser matrix skips when no version-2 `browser.risk_paths` entry matches. Each
+build artifact. In split mode, any one of three things turns the database or browser lane on: the
+CI scope planner selects it, the lane's trusted `risk_paths` match the exact base-to-candidate
+delta, or the plan is full. Rename detection is disabled for `risk_paths`, so deleting or moving a
+database path remains in scope. A lane skips only when none of the three applies. Legacy mode
+runs only the fast lane. Each
 declared shard restores and verifies the same build without polling. It starts an isolated local
 Supabase stack and runs one Playwright shard with one worker by default, or with the version-2
 contract's optional `browser.workers` (1 to 4), which a repo sets only when its browser tests are
@@ -452,7 +454,7 @@ staged-inert rollout, implicit directory enrollment, or bypass marker.
 | Canonical helper | `candidate-gate.sh`, `create-pr.sh`, `merge-current-pr.sh` | That a candidate published through these helpers carried a matching attestation for the exact tree, with truthful per-path receipt provenance | Nothing about a publication that did not use the helpers |
 | Local evidence store | `${ARKIRA_RUNTIME_HOME:-${ARKIRA_ROLE_HOME:-$HOME}/.arkira/runtime}` | Content and exact-tree binding of contracts, receipts, focused checks, lineages, validation records, and attestations the runtime itself wrote | Not tamper proof. Any process running as the operator can write there. Discipline control against accidental bypass, not a security boundary against a hostile local actor |
 | Verified-gate authorization | Exact tree, validation record, and required review evidence recorded by candidate gate | That the local candidate completed its tier-required proof before delivery | Not remotely verifiable and does not replace GitHub required checks |
-| CI tier check | The `candidate-gate` suite on GitHub | Independent structured recomputation from the actual diff. Includes both manifests, policy digest, routing digest, and matching rule IDs | Cannot see local receipts, attestations, intent-only floors, or review evidence. The `full-ci` label carries an intent-only Elevated increase |
+| CI tier check | The `candidate-gate` suite on GitHub | Independent structured recomputation from the actual diff. Includes both manifests, policy digest, routing digest, and matching rule IDs | Cannot see local receipts, attestations, intent-only floors, or review evidence. The CI scope planner, not the tier, decides what CI runs; the `full-ci` label is a manual override |
 | CI objective gates | The other required jobs in `.github/workflows/ci.yml` and the `validate` job in `ai-engineering/distribution/product-ci.yml` | That the objective suites pass on GitHub's runner for the exact head commit | Cannot verify which model authored or reviewed anything |
 | Classic branch protection | `PUT /repos/:owner/:repo/branches/main/protection` with `enforce_admins` | That direct pushes to `main` are rejected remotely for collaborators and for repository administrators, that a pull request is required, that named checks must pass, that conversations must be resolved, and that force push and deletion are blocked | Cannot verify agent provenance. Cannot require an approving review in a solo-author repository. Cannot stop an administrator who first turns `enforce_admins` off, which is an audited settings change rather than a silent push |
 

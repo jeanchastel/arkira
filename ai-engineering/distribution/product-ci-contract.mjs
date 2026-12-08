@@ -3,6 +3,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { readOverride } from '../scripts/plan-ci-scope.mjs';
 
 const shaPattern = /^[a-f0-9]{40}$/;
 const scriptPattern = /^[A-Za-z0-9:_-]+$/;
@@ -73,6 +74,28 @@ function validateEnvironmentNames(value, label, maximum, declared) {
   }
 }
 
+function validateScope(value) {
+  if (!Object.hasOwn(value, 'scope')) return;
+  const map = JSON.parse(fs.readFileSync(new URL('../scripts/ci-scope-map.json', import.meta.url), 'utf8'));
+  readOverride(value.scope, map.product.lanes);
+}
+
+// A new or changed contract runs legacy CI, but a malformed scope, or any scope outside
+// version 2, fails this pull request, not the next one, which would read it as the trusted contract.
+function legacyCandidate(repo, tree, reason, supabaseVersion) {
+  let value = null;
+  try {
+    value = JSON.parse(readTreeBlob(repo, tree, '.arkira/ci.json')?.bytes ?? 'null');
+  } catch {
+    // An unparsable contract keeps the legacy result.
+  }
+  if (value && typeof value === 'object') {
+    if (value.schema_version !== 2 && Object.hasOwn(value, 'scope')) fail('CI contract scope requires schema_version 2');
+    validateScope(value);
+  }
+  return legacyResult(reason, supabaseVersion);
+}
+
 function validateContract(value) {
   if (value?.schema_version !== 1 && value?.schema_version !== 2) {
     fail('CI contract schema_version must be 1 or 2');
@@ -80,11 +103,13 @@ function validateContract(value) {
   const version = value.schema_version;
   // package.json pins the Supabase CLI. A version 2 contract may still name the retired
   // supabase_cli_version, so a repo can drop it in the same pull request that repins; it is ignored.
-  const v2Keys = ['schema_version', 'build_artifact', 'database', 'browser', 'environment'];
-  exactKeys(value, version === 1
-    ? ['schema_version', 'build_artifact', 'database', 'browser']
-    : Object.hasOwn(value, 'supabase_cli_version') ? [...v2Keys, 'supabase_cli_version'] : v2Keys,
-  'CI contract');
+  const v2Keys = ['schema_version', 'build_artifact', 'database', 'browser', 'environment',
+    ...['supabase_cli_version', 'scope'].filter(key => Object.hasOwn(value, key))];
+  exactKeys(value, version === 1 ? ['schema_version', 'build_artifact', 'database', 'browser'] : v2Keys,
+    'CI contract');
+  // The optional scope adds lanes to paths for plan-ci-scope.mjs; no key removes a risky path or
+  // the main backstop. The planner's own validator checks it against the map's product lanes.
+  if (version === 2) validateScope(value);
 
   const build = value.build_artifact;
   exactKeys(build, ['provider', 'package_script', 'directory', 'exclude', 'max_uncompressed_mb'], 'build artifact');
@@ -218,7 +243,7 @@ export function resolveProductCiContract({ repo, base, tree }) {
 
   const trusted = readTreeBlob(repo, base, '.arkira/ci.json');
   if (trusted === null) {
-    return legacyResult('trusted-contract-missing', supabaseVersion);
+    return legacyCandidate(repo, tree, 'trusted-contract-missing', supabaseVersion);
   }
   if (trusted.mode !== '100644') {
     fail('trusted .arkira/ci.json must be a non-executable regular file');
@@ -232,7 +257,7 @@ export function resolveProductCiContract({ repo, base, tree }) {
   const candidate = readTreeBlob(repo, tree, '.arkira/ci.json');
   if (candidate?.mode !== trusted.mode ||
       (candidate.bytes !== trusted.bytes && !dropsOnlyRetiredField(contract, candidate.bytes))) {
-    return legacyResult('candidate-contract-changed', supabaseVersion);
+    return legacyCandidate(repo, tree, 'candidate-contract-changed', supabaseVersion);
   }
   const changed = git(repo, ['diff', '--no-renames', '--name-only', '-z', base, tree], { encoding: 'buffer' })
     .toString('utf8').split('\0').filter(Boolean);

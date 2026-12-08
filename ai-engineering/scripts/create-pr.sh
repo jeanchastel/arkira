@@ -287,11 +287,6 @@ read -r rechecked_base_branch rechecked_base_sha extra_base_field <<< "$publicat
   || die "local candidate changed before pull request creation."
 validate_candidate_evidence
 
-ensure_full_ci_label() {
-  gh label create full-ci --color 1D76DB \
-    --description 'Requires complete CI validation.' --force >/dev/null
-}
-
 ensure_auto_delivery_label() {
   gh label create arkira-auto-delivery --color 0E8A16 \
     --description 'Arkira-certified candidate tracked for delivery.' --force >/dev/null
@@ -299,10 +294,6 @@ ensure_auto_delivery_label() {
 
 ensure_auto_delivery_label
 pr_labels=(--label arkira-auto-delivery)
-if [ "$publication_tier" = elevated ]; then
-  ensure_full_ci_label
-  pr_labels+=(--label full-ci)
-fi
 if [ -n "$refresh_pr_url" ]; then
   pr_url="$refresh_pr_url"
   previous_body="$(gh pr view "$pr_url" --json body --jq '.body')" \
@@ -363,10 +354,6 @@ final_pr_body="$(jq -r '.body // empty' <<< "$final_pr_state" 2>/dev/null || tru
   || die 'pull request identity changed while publishing certified metadata; auto-merge was not armed.'
 jq -e '[.labels[]?.name] | index("arkira-auto-delivery")' <<< "$final_pr_state" >/dev/null 2>&1 \
   || die 'pull request delivery label is missing after publication; auto-merge was not armed.'
-if [ "$publication_tier" = elevated ]; then
-  jq -e '[.labels[]?.name] | index("full-ci")' <<< "$final_pr_state" >/dev/null 2>&1 \
-    || die 'pull request full-ci label is missing after publication; auto-merge was not armed.'
-fi
 grep -Fqx -- "- Candidate SHA: \`$local_branch_sha\`" <<< "$final_pr_body" \
   && grep -Fqx -- "- Base branch: \`$base_branch\`" <<< "$final_pr_body" \
   && grep -Fqx -- "- Base SHA: \`$base_sha\`" <<< "$final_pr_body" \

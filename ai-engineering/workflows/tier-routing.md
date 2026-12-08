@@ -95,7 +95,6 @@ blocks the candidate. Elevated runs
 focused trigger evidence locally. It requires a concrete independent Verifier and receives
 tree-bound verified-gate authorization. A full local gate requires an explicit operator request.
 
-The publication helper obtains the committed routing result from the candidate gate. For every
-Elevated candidate, it ensures the `full-ci` label exists before applying it during initial pull
-request creation. This carries intent-only task-contract increases that remote path routing cannot
-reconstruct.
+The publication helper obtains the committed routing result from the candidate gate. The tier does
+not decide what CI runs; the CI scope planner does. The publication helper never adds or removes
+the `full-ci` label. An operator applies it by hand to run every CI group or lane.

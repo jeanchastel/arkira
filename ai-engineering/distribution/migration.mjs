@@ -62,6 +62,40 @@ const ciPath = '.github/workflows/arkira-ci.yml';
 const deliveryGuardPath = '.github/workflows/arkira-auto-merge-guard.yml';
 const deliveryGuardSourcePath = 'ai-engineering/github/workflows/arkira-auto-merge-guard.yml';
 const ciSupportPath = '.github/workflows/arkira-release-candidate.yml';
+// The 0.136.160 caller, which validated pull requests only. A repin replaces it, and its
+// fixture variant, with the current template.
+const previousCaller = `name: Arkira CI
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: arkira-validation-\${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  central-validate:
+    uses: jeanchastel/arkira/.github/workflows/validate.yml@stable # approved-channel
+    with:
+      product_variable_1: \${{ vars.ARKIRA_PRODUCT_VARIABLE_1 }}
+      product_variable_2: \${{ vars.ARKIRA_PRODUCT_VARIABLE_2 }}
+      product_variable_3: \${{ vars.ARKIRA_PRODUCT_VARIABLE_3 }}
+      product_variable_4: \${{ vars.ARKIRA_PRODUCT_VARIABLE_4 }}
+    secrets:
+      product_secret_1: \${{ secrets.ARKIRA_PRODUCT_SECRET_1 }}
+      product_secret_2: \${{ secrets.ARKIRA_PRODUCT_SECRET_2 }}
+      product_secret_3: \${{ secrets.ARKIRA_PRODUCT_SECRET_3 }}
+      product_secret_4: \${{ secrets.ARKIRA_PRODUCT_SECRET_4 }}
+  validate:
+    name: validate
+    needs: [central-validate]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: jeanchastel/arkira/actions/require-success@stable # approved-channel
+        with:
+          result: \${{ needs.central-validate.result }}
+`;
 const validationFixtureEnvironment = {
   NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
   NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon-key-fixture',
@@ -143,6 +177,7 @@ export function planMigration(repoPath, sourcePath, release = null) {
   if (!template) fail('central CI template is missing');
   const caller = template.bytes.toString();
   const fixtureCaller = callerWithValidationFixture(caller, validationFixtureEnvironment);
+  const previousFixtureCaller = callerWithValidationFixture(previousCaller, validationFixtureEnvironment);
   const ciSupportTemplate = read(source, 'ai-engineering/distribution/product-release-candidate.yml');
   if (!ciSupportTemplate) fail('central CI support template is missing');
   const deliveryGuardTemplate = read(source, deliveryGuardSourcePath);
@@ -160,7 +195,7 @@ export function planMigration(repoPath, sourcePath, release = null) {
   let agents = read(repo, 'AGENTS.md')?.bytes.toString() || '';
   if (central) {
     const expected = ciCanonical;
-    if (!ci || ![caller, fixtureCaller].includes(expected) ||
+    if (!ci || ![caller, fixtureCaller, previousCaller, previousFixtureCaller].includes(expected) ||
         ci.mode !== 0o644 || !agents.includes(pointer)) {
       fail('central context or CI drift; preserve and review');
     }
@@ -192,7 +227,7 @@ export function planMigration(repoPath, sourcePath, release = null) {
       transform_paths: ['package.json', ...lockfiles.filter(name => read(repo, name))] };
   }
   change('.arkira/config.json', json(config), 0o600);
-  changeChannel(ciPath, central && ciCanonical === fixtureCaller ? fixtureCaller : caller);
+  changeChannel(ciPath, central && [fixtureCaller, previousFixtureCaller].includes(ciCanonical) ? fixtureCaller : caller);
   changeChannel(ciSupportPath, ciSupportTemplate.bytes.toString());
   change(deliveryGuardPath, deliveryGuardTemplate.bytes, deliveryGuardTemplate.mode);
   return { schema_version: 1, ready: true, repo,

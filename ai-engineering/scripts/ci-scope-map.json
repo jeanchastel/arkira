@@ -1,0 +1,252 @@
+{
+  "standards": {
+    "groups": [
+      "version-consistency",
+      "doc-links",
+      "markdown-lint",
+      "hook-tests",
+      "shellcheck",
+      "runtime",
+      "orchestration-candidate-gate",
+      "orchestration-migration",
+      "orchestration-publication",
+      "orchestration-rest",
+      "role-runtime",
+      "auth-reference",
+      "manifests",
+      "runner-parity-backstop"
+    ],
+    "risky": [
+      ".github/**",
+      ".arkira/**",
+      ".claude-plugin/*.json",
+      ".codex-plugin/plugin.json",
+      "scripts/run-all-tests.sh",
+      "scripts/test-suites.tsv",
+      "ai-engineering/scripts/plan-ci-scope.mjs",
+      "ai-engineering/scripts/ci-scope-map.json",
+      "**/package.json",
+      "**/package-lock.json",
+      "**/npm-shrinkwrap.json",
+      "**/pnpm-lock.yaml",
+      "**/pnpm-workspace.yaml",
+      "**/yarn.lock",
+      "**/bun.lock",
+      "**/bun.lockb",
+      "**/.env*",
+      "**/tsconfig*.json",
+      "**/next.config.*",
+      "**/middleware.*",
+      "**/proxy.*",
+      "**/supabase/config.toml"
+    ],
+    "classes": [
+      {
+        "name": "release",
+        "versionOnly": true,
+        "globs": [".claude-plugin/*.json", ".codex-plugin/plugin.json", ".arkira/config.json"],
+        "groups": ["version-consistency"]
+      },
+      {
+        "name": "release-readme",
+        "versionOnly": true,
+        "globs": ["README.md"],
+        "groups": ["version-consistency", "doc-links", "markdown-lint"]
+      },
+      {
+        "name": "consumed-markdown",
+        "globs": [
+          "**/AGENTS.md",
+          "**/CLAUDE.md",
+          "**/CODEX.md",
+          "**/SKILL.md",
+          "HOW-TO-USE.md",
+          "START-HERE.md",
+          "DEPENDENCIES.md",
+          "VENDORED.md",
+          "ai-engineering/README.md",
+          "ai-engineering/adapters/**/*.md",
+          "ai-engineering/distribution/README.md",
+          "ai-engineering/distribution/THIRD_PARTY_NOTICES.md",
+          "ai-engineering/evals/**/*.md",
+          "ai-engineering/github/**/*.md",
+          "ai-engineering/root/**/*.md",
+          "ai-engineering/runtime/**/*.md",
+          "ai-engineering/workflows/**/*.md",
+          "commands/**/*.md",
+          "governance/**/*.md",
+          "plugin-agents/**/*.md",
+          "security/**/*.md",
+          "skills/**/*.md",
+          "github/**/*.md",
+          "mobile/**/*.md",
+          "prompts/**/*.md",
+          "react/**/*.md",
+          "static-web/**/*.md",
+          "supabase/**/*.md",
+          "templates/**/*.md",
+          "theme/**/*.md",
+          "tooling/**/*.md",
+          "vercel/**/*.md"
+        ],
+        "groups": [
+          "version-consistency",
+          "doc-links",
+          "markdown-lint",
+          "hook-tests",
+          "shellcheck",
+          "runtime",
+          "orchestration-candidate-gate",
+          "orchestration-migration",
+          "orchestration-publication",
+          "orchestration-rest",
+          "role-runtime",
+          "manifests",
+          "runner-parity-backstop"
+        ]
+      },
+      {
+        "name": "readme",
+        "globs": ["README.md"],
+        "groups": ["version-consistency", "doc-links", "markdown-lint", "orchestration-rest"]
+      },
+      {
+        "name": "release-notes",
+        "globs": ["CHANGELOG.md", "VERSION.md"],
+        "groups": ["version-consistency", "doc-links", "markdown-lint"]
+      },
+      {
+        "name": "docs",
+        "globs": ["docs/**", "reports/**", "CONTRIBUTING.md", "PRODUCT.md"],
+        "groups": ["doc-links", "markdown-lint"]
+      },
+      {
+        "name": "markdown",
+        "globs": ["**/*.md"],
+        "groups": ["version-consistency", "doc-links", "markdown-lint"]
+      },
+      {
+        "name": "runner",
+        "globs": ["ai-engineering/runner/**"],
+        "groups": ["version-consistency", "shellcheck", "orchestration-rest", "runner-parity-backstop", "doc-links", "markdown-lint"]
+      },
+      {
+        "name": "auth-reference",
+        "globs": ["examples/auth-reference/**"],
+        "groups": ["version-consistency", "shellcheck", "auth-reference", "runner-parity-backstop", "doc-links", "markdown-lint"]
+      },
+      {
+        "name": "harness",
+        "globs": [
+          "ai-engineering/**",
+          "bin/**",
+          "hooks/**",
+          "scripts/**",
+          "skills/**",
+          "commands/**",
+          "plugin-agents/**",
+          "governance/**",
+          "security/**"
+        ],
+        "groups": [
+          "version-consistency",
+          "doc-links",
+          "markdown-lint",
+          "hook-tests",
+          "shellcheck",
+          "runtime",
+          "orchestration-candidate-gate",
+          "orchestration-migration",
+          "orchestration-publication",
+          "orchestration-rest",
+          "role-runtime",
+          "manifests",
+          "runner-parity-backstop"
+        ]
+      }
+    ]
+  },
+  "product": {
+    "lanes": ["fast", "database", "browser"],
+    "risky": [
+      ".github/**",
+      ".arkira/**",
+      "**/package.json",
+      "**/package-lock.json",
+      "**/npm-shrinkwrap.json",
+      "**/pnpm-lock.yaml",
+      "**/pnpm-workspace.yaml",
+      "**/yarn.lock",
+      "**/bun.lock",
+      "**/bun.lockb",
+      "**/.env*",
+      "**/tsconfig*.json",
+      "**/next.config.*",
+      "**/middleware.*",
+      "**/proxy.*",
+      "**/supabase/config.toml"
+    ],
+    "classes": [
+      {
+        "name": "docs",
+        "globs": ["docs/**"],
+        "lanes": []
+      },
+      {
+        "name": "database",
+        "globs": ["supabase/**", "apps/*/supabase/**"],
+        "lanes": ["fast", "database", "browser"]
+      },
+      {
+        "name": "browser-tests",
+        "globs": ["e2e/**", "apps/*/e2e/**"],
+        "lanes": ["fast", "browser"]
+      },
+      {
+        "name": "tests",
+        "globs": ["tests/**", "**/__tests__/**", "**/*.test.*", "**/*.spec.*", "apps/*/tests/**"],
+        "lanes": ["fast", "database", "browser"]
+      },
+      {
+        "name": "styles-and-assets",
+        "globs": [
+          "public/**",
+          "styles/**",
+          "apps/*/public/**",
+          "**/*.css",
+          "**/*.scss",
+          "**/*.svg",
+          "**/*.png",
+          "**/*.jpg",
+          "**/*.webp",
+          "**/*.ico",
+          "**/*.woff2"
+        ],
+        "lanes": ["fast", "browser"]
+      },
+      {
+        "name": "app-source",
+        "globs": [
+          "app/**",
+          "src/**",
+          "components/**",
+          "lib/**",
+          "hooks/**",
+          "pages/**",
+          "utils/**",
+          "apps/*/app/**",
+          "apps/*/src/**",
+          "apps/*/components/**",
+          "apps/*/lib/**",
+          "packages/*/src/**"
+        ],
+        "lanes": ["fast", "database", "browser"]
+      },
+      {
+        "name": "markdown",
+        "globs": ["**/*.md"],
+        "lanes": []
+      }
+    ]
+  }
+}

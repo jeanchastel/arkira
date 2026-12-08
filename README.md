@@ -184,9 +184,10 @@ still name the retired `supabase_cli_version`; the plan ignores its value. A pul
 deletes that field keeps split mode, so the repin in the same pull request still runs the
 database job.
 
-Version 2 also declares `browser.risk_paths`. The browser matrix skips when no changed file
-matches, just as the database job skips when no file matches `database.risk_paths`. Version 1
-keeps the existing behavior and runs the browser matrix for every behavioral split candidate.
+Version 2 also declares `browser.risk_paths`. In split mode a database or browser lane runs when
+the CI scope planner selects it, when a changed file matches that lane's `risk_paths`, or when the
+plan is full. It skips only when none of these applies. Version 1 keeps the existing behavior and
+runs the browser matrix for every split candidate. Legacy mode runs only the fast lane.
 
 Version 2 `browser.browsers` lists the Playwright browsers to install: any of `chromium`,
 `firefox`, and `webkit`, each at most once. Version 1 requires exactly `["chromium"]`. The

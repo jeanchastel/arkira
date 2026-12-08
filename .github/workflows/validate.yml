@@ -45,20 +45,25 @@ jobs:
   plan:
     name: plan
     runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
+    # pull-requests: read lets the scope step read the pull request's labels.
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
-      shape: ${{ steps.shape.outputs.shape }}
+      shape: ${{ steps.scope.outputs.shape }}
       base: ${{ steps.shape.outputs.base }}
+      contract_base: ${{ steps.shape.outputs.contract_base }}
       tree: ${{ steps.shape.outputs.tree }}
       candidate_sha: ${{ steps.shape.outputs.candidate_sha }}
       mode: ${{ steps.shape.outputs.mode }}
-      database_required: ${{ steps.shape.outputs.database_required }}
+      database_required: ${{ steps.scope.outputs.database_required }}
       build_script: ${{ steps.shape.outputs.build_script }}
       max_mb: ${{ steps.shape.outputs.max_mb }}
       supabase_version: ${{ steps.shape.outputs.supabase_version }}
       build_directory: ${{ steps.shape.outputs.build_directory }}
       shards: ${{ steps.shape.outputs.shards }}
-      shard_list: ${{ steps.shape.outputs.shard_list }}
-      browser_required: ${{ steps.shape.outputs.browser_required }}
+      shard_list: ${{ steps.scope.outputs.shard_list }}
+      browser_required: ${{ steps.scope.outputs.browser_required }}
       declared_secrets: ${{ steps.shape.outputs.declared_secrets }}
       declared_variables: ${{ steps.shape.outputs.declared_variables }}
       browsers: ${{ steps.shape.outputs.browsers }}
@@ -89,7 +94,7 @@ jobs:
         id: shape
         working-directory: product
         env:
-          TRUSTED_BASE: ${{ github.event.pull_request.base.sha }}
+          TRUSTED_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           REQUESTED_BASE_REF: ${{ inputs.base_ref }}
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
           ARKIRA_HARNESS_SHA: ${{ job.workflow_sha }}
@@ -116,11 +121,15 @@ jobs:
             [ "$result" = VALIDATION_SHAPE=complete ]
             shape=behavioral
           fi
-          outputs="$(node "$ARKIRA_HARNESS_ROOT/ai-engineering/distribution/product-ci-contract.mjs" resolve --repo . --base "$TRUSTED_BASE" --tree "$tree" --github-output)"
+          # A push to main resolves the contract it merged, so a contract change still runs split lanes.
+          contract_base="$TRUSTED_BASE"
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then contract_base="$candidate_sha"; fi
+          outputs="$(node "$ARKIRA_HARNESS_ROOT/ai-engineering/distribution/product-ci-contract.mjs" resolve --repo . --base "$contract_base" --tree "$tree" --github-output)"
           while IFS='=' read -r key value; do printf -v "$key" '%s' "$value"; done <<< "$outputs"
           {
             echo "shape=$shape"
             echo "base=$TRUSTED_BASE"
+            echo "contract_base=$contract_base"
             echo "tree=$tree"
             echo "candidate_sha=$candidate_sha"
             printf '%s\n' "$outputs"
@@ -131,11 +140,79 @@ jobs:
             echo "Trusted base: $TRUSTED_BASE"
             echo "Candidate: $candidate_sha"
             echo "Candidate tree: $tree"
-            echo "Database check required: $database_required"
-            echo "Browser check required: $browser_required"
+            echo "Contract database check: $database_required"
+            echo "Contract browser check: $browser_required"
             echo "Declared secret names: $declared_secrets"
             echo "Declared variable names: $declared_variables"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Plan change-scoped lanes
+        id: scope
+        # A full plan comes from a push to main, the full-ci label, a risky or unknown path, a
+        # failed label read, or a planner failure. product-ci-contract.mjs requires a split
+        # contract to declare both the database and the browser lane.
+        working-directory: product
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          SCOPE_BASE: ${{ steps.shape.outputs.base }}
+          SCOPE_HEAD: ${{ steps.shape.outputs.candidate_sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+          CLASSIFIED_SHAPE: ${{ steps.shape.outputs.shape }}
+          MODE: ${{ steps.shape.outputs.mode }}
+          DATABASE_MATCHED: ${{ steps.shape.outputs.database_required }}
+          BROWSER_MATCHED: ${{ steps.shape.outputs.browser_required }}
+          SHARD_LIST: ${{ steps.shape.outputs.shard_list }}
+          BASH_ENV: ""
+        run: |
+          set -euo pipefail
+          plan='{"full":true,"reason":"the CI scope planner failed; every declared lane runs","selected":[],"skipped":[]}'
+          # Read labels from the API when this step runs, not from the triggering event.
+          # The arkira-mac image has curl and jq but not gh.
+          labels=''
+          labels_read=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] \
+            && ! labels="$(curl -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -r '[.labels[].name] | join(",")')"; then
+            labels_read=false
+            plan='{"full":true,"reason":"reading the pull request labels failed; every declared lane runs","selected":[],"skipped":[]}'
+          fi
+          set -- --kind product --base "$SCOPE_BASE" --head "$SCOPE_HEAD" --event "$GITHUB_EVENT_NAME" --ref "$GITHUB_REF" --labels "$labels"
+          [ ! -f .arkira/ci.json ] || set -- "$@" --contract .arkira/ci.json
+          if [ "$labels_read" = true ] \
+            && planned="$(node "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/plan-ci-scope.mjs" "$@")" \
+            && jq -e '(.full | type) == "boolean" and (.selected | type) == "array" and (.skipped | type) == "array"' <<< "$planned" >/dev/null; then
+            plan="$planned"
+          fi
+          # The one place that decides the lanes, the shape, and the summary. The fast job always
+          # runs. Legacy mode runs only fast. In split mode a lane runs when the plan is full, the
+          # planner selected it, or the contract's own risk_paths matched. Any lane beyond fast, a
+          # full plan, or a behavioral classification makes the shape behavioral.
+          plan="$(jq -c --arg mode "$MODE" --arg classified "$CLASSIFIED_SHAPE" \
+            --argjson matched "{\"database\":$DATABASE_MATCHED,\"browser\":$BROWSER_MATCHED}" '
+            . as $plan
+            | ["fast", "database", "browser"] as $declared
+            | [$declared[] | select(. as $lane | $lane == "fast" or ($mode == "split"
+                and ($plan.full or any($plan.selected[]; . == $lane) or $matched[$lane])))] as $run
+            | .selected = $run
+            | .skipped = [$declared[] | select(. as $lane | any($run[]; . == $lane) | not) | . as $lane | {name: $lane,
+                reason: (if $mode != "split" then "legacy mode runs only fast"
+                  else ([$plan.skipped[] | select(.name == $lane) | .reason][0] // "not selected by the planner and no risk path matched") end)}]
+            | .shape = (if $plan.full or $classified == "behavioral" or ($run | length) > 1 then "behavioral" else "report-only" end)' <<< "$plan")"
+          shape="$(jq -r .shape <<< "$plan")"
+          database_required="$(jq -r 'any(.selected[]; . == "database")' <<< "$plan")"
+          browser_required="$(jq -r 'any(.selected[]; . == "browser")' <<< "$plan")"
+          shard_list='[]'
+          [ "$browser_required" = false ] || shard_list="$SHARD_LIST"
+          printf 'shape=%s\ndatabase_required=%s\nbrowser_required=%s\nshard_list=%s\nselected=%s\nskipped=%s\n' \
+            "$shape" "$database_required" "$browser_required" "$shard_list" \
+            "$(jq -r '.selected | join(" ")' <<< "$plan")" "$(jq -c .skipped <<< "$plan")" >> "$GITHUB_OUTPUT"
+          {
+            printf '### CI scope\n\n'
+            jq -r '"- full: \(.full)", "- reason: \(.reason)", "- selected: \(.selected | join(" "))", (.skipped[] | "- skipped \(.name): \(.reason)")' <<< "$plan"
+            echo "- validation shape: $shape"
+            echo "- database check required: $database_required"
+            echo "- browser check required: $browser_required"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Validate documentation
         if: steps.shape.outputs.shape == 'report-only'
         working-directory: product
@@ -318,7 +395,7 @@ jobs:
     if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split' && needs.plan.outputs.database_required == 'true'
     runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
     env:
-      ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.base }}
+      ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.contract_base }}
       # arkira-mac mounts this repo's own VM store at /store; hosted runs keep the GitHub cache.
       ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && '/store' || '' }}
     steps:
@@ -404,7 +481,7 @@ jobs:
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
-          ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.base }}
+          ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.contract_base }}
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/run-product-integration.sh" database
 
   browser:
@@ -417,7 +494,7 @@ jobs:
         shard: ${{ fromJSON(needs.plan.outputs.shard_list) }}
     runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
     env:
-      ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.base }}
+      ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.contract_base }}
       # arkira-mac mounts this repo's own VM store at /store; hosted runs keep the GitHub cache.
       ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && '/store' || '' }}
       # The contract's browser.browsers, space-separated.
