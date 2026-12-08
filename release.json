@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "6a28cb5802cb2884b978153d7ed1e55e1b2e3636",
-  "version": "0.136.155",
+  "source_sha": "3c56c5da03056dc7213e27ca37df477da4302c62",
+  "version": "0.136.156",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "74b3b28ee50f90c5669d53b33f2aa628d02ceb3dc168e8fb8dc7e177f81541f2"
+      "sha256": "d081312cbd9688af5dba42c9332cc2845fc35cdea1cd99e82fe36eff7c48b88d"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "5540c404fbeeefb482b87ede9b90f0ecee3f50588e98e6d370fd296b54a748b3"
+      "sha256": "d624cf4fed3730938beb0e3a04bf7a4c8024bec2c81fbeaa2b8711ba5c5c06b9"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "ca7a246e2c29c28dd42e7e7481705f49d5e587ef61f2213d10c3f444f82ad70c"
+      "sha256": "bb08c6d5bd04206d18e75ab791939c127305d6f6ec37466c3419ddd659a41676"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -1007,7 +1007,7 @@
     {
       "path": "skills/coding/SKILL.md",
       "mode": "644",
-      "sha256": "d85ad2900e3826a3c9fce7b9c5c8582f76b463bfe49df0fe3a8db214be53f094"
+      "sha256": "9f218b03f1c98dc383f418d182ede17cdc6997ee72baf7dd63a60cf5572447e7"
     },
     {
       "path": "skills/composition-patterns/rules/_sections.md",
@@ -1197,7 +1197,7 @@
     {
       "path": "skills/production-audit/SKILL.md",
       "mode": "644",
-      "sha256": "4592ed8c8145496587a9aa4e63a9ea5e0574695f89ecc0c714d61e3f793433ab"
+      "sha256": "ab6509fb94e1bf92c331079f244b5c07de88d9f68c2e659bf6b089c5232efed4"
     },
     {
       "path": "skills/react-best-practices/rules/_sections.md",
@@ -1620,6 +1620,51 @@
       "sha256": "f89f386790111b4d240e8b13e6a0b5ac9e49baf9ab9165e7222ec7106ae33ae7"
     },
     {
+      "path": "skills/trust-safety-audit/references/account.md",
+      "mode": "644",
+      "sha256": "e986409eb5e0345d8cc3879ee668ed19211b872d7c90abda37eb472f66efa92d"
+    },
+    {
+      "path": "skills/trust-safety-audit/references/build.md",
+      "mode": "644",
+      "sha256": "290bd60fddc0fa8cd58e88923d8585d7d96b0c18a156cb7345e903857ccb4eea"
+    },
+    {
+      "path": "skills/trust-safety-audit/references/controls.md",
+      "mode": "644",
+      "sha256": "1175c727d33a3e38173e401ffc690aa877e658491327ca0cb6a98c51f2e261f7"
+    },
+    {
+      "path": "skills/trust-safety-audit/references/enforcement.md",
+      "mode": "644",
+      "sha256": "18f9b1a548a9ffab7f7d92be52a7c409bb29e022f361b2dfa325e5a3bc70399a"
+    },
+    {
+      "path": "skills/trust-safety-audit/references/legal.md",
+      "mode": "644",
+      "sha256": "461df4304604539d6c9be60da5c412683bd5c3b71b56ebc02e601c4f56165723"
+    },
+    {
+      "path": "skills/trust-safety-audit/references/method.md",
+      "mode": "644",
+      "sha256": "3f22fb7b787a6fd157a022538ae17fdedae58ae0abe2e2c49ef7c3eb45119299"
+    },
+    {
+      "path": "skills/trust-safety-audit/references/minors.md",
+      "mode": "644",
+      "sha256": "081836c4ddf7f3a0a005c344c1f4fc31565b0089170b2bcae9a155541921d49b"
+    },
+    {
+      "path": "skills/trust-safety-audit/references/report-template.md",
+      "mode": "644",
+      "sha256": "8caf1d8c0feed2ace49111bece03dbfec1374573dcb0a4cf1b107dcbddc1b1b9"
+    },
+    {
+      "path": "skills/trust-safety-audit/SKILL.md",
+      "mode": "644",
+      "sha256": "020a0441a00ba3d74c74c2e217d5dddea2677a4ea6e32ebd42306fccf7610599"
+    },
+    {
       "path": "skills/ui-audit/NOTICE.md",
       "mode": "644",
       "sha256": "6c68e4315083492515a211194d4d63fc9334b8f3c629d39d6c0457e24d4531d2"
@@ -1692,7 +1737,7 @@
     {
       "path": "skills/ux-audit/SKILL.md",
       "mode": "644",
-      "sha256": "a2f68e0ad1000cba776d4b97a959b35e9c9b11599395ae7a47c856a46f4be4f9"
+      "sha256": "0f2ca2e7bc2c7a830be6a54357ec36da6d4a699d19fe4bea5316f6b4e966e24a"
     },
     {
       "path": "skills/validate/evals/evals.json",
@@ -1840,5 +1885,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "9d87144e3e3d28cb162f97829954ef91d1132067a743381ca7afe75f747888d5"
+  "content_digest": "616551d063c40e08ab17b95aca2be869bf3b007c4f8d61c23224a1599cc36a80"
 }

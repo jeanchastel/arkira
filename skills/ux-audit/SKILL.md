@@ -18,7 +18,7 @@ The skill has two modes that read the same rules:
 
 `ui-audit` asks whether the team built the UI right. This skill asks whether it is the right experience: the structure, the flows, the trust, and the fit. The unit of analysis is the **top task**. The audit walks each top task through the navigation and then step by step, and every finding traces to a check ID and a section of `governance/ux-standard.md`. Audit one product per run.
 
-Not for: pattern drift, states, heuristics, or the design and theme standards sweep (use `ui-audit`), choosing a new product's look (use `design-system`, `references/choosing.md`), WCAG sign-off (use an accessibility skill), or functional bug hunting (use a debugging or click-audit skill).
+Not for: pattern drift, states, heuristics, or the design and theme standards sweep (use `ui-audit`), choosing a new product's look (use `design-system`, `references/choosing.md`), WCAG sign-off (use an accessibility skill), functional bug hunting (use a debugging or click-audit skill), or harm between users on a social product, such as reporting, blocking, and moderation (use `trust-safety-audit`).
 
 The audit is independent of `ui-audit` and needs no `ui-audit` report. When one exists, a problem both audits found cites the `ui-audit` finding ID; do not file it twice.
 

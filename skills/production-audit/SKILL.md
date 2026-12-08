@@ -34,6 +34,8 @@ third-party data sharing.
   triage, not legal, financial, medical, or regulatory certification.
 - When the only available evidence is a product idea with no repo, deployment,
   CI, or runtime surface.
+- For harm between users on a social product (reporting, blocking, moderation,
+  legal duties of hosting user content); use `trust-safety-audit`.
 
 ## Artifact contract
 
