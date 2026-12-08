@@ -206,6 +206,47 @@ and browser jobs export the declared names. The fast job exports them before the
 inlines only `NEXT_PUBLIC_` names into client code. A page that reads a secret while it
 prerenders still bakes the value into the uploaded build, so read secrets at request time.
 
+### How CI chooses lanes
+
+The plan job runs the CI scope planner, `plan-ci-scope.mjs`, against the change. It diffs the merge
+base against the head and maps each path to the `fast`, `database`, and `browser` lanes through
+`ci-scope-map.json`. App source and non-browser tests select every lane. Styles, assets, and
+`e2e/` tests skip the database lane. Documentation selects none. The fast lane always runs. In
+split mode the database and browser lanes follow the `risk_paths` rule above. Legacy mode runs only
+the fast lane. The plan writes its reason, selection, and skips to the job summary.
+
+The plan is full, and in split mode runs every lane, in these cases:
+
+- A push to `main`. The caller also runs on pushes to `main`, so anything a pull request skipped
+  runs after merge. Push runs are never cancelled.
+- The `full-ci` label on the pull request. The plan reads labels from the GitHub API when it runs,
+  so adding a label starts no run; push again or re-run the workflow. `full-ci` is a manual
+  override, applied by hand.
+- A risky path (`.github/`, `.arkira/`, package manifests and lockfiles, `.env*`, `tsconfig`,
+  Next.js config, middleware or proxy, Supabase config), a path the map does not know, a failed
+  label read, or a planner error.
+
+A full plan builds and tests even when the change is only documentation.
+
+A version 2 contract can add an optional `scope` block:
+
+```json
+{
+  "scope": {
+    "rules": [{ "globs": ["content/**"], "lanes": ["fast", "browser"] }],
+    "always_full": false
+  }
+}
+```
+
+Each rule needs a non-empty `globs` list and a non-empty `lanes` list from `fast`, `database`, and
+`browser`. A rule adds lanes to matching paths. `always_full: true` makes every run full. Any other
+key, a null `scope` or `rules`, or an unknown lane fails the contract. No `scope` can remove a risky
+path or the `main` backstop.
+
+Update the installed `arkira` launcher before you run `arkira repin` to a new release. An older
+launcher runs its own migration code and may stop on a caller it does not recognize.
+
 The caller `product-ci.yml` stays byte identical across the fleet. No repository needs a
 hand-edited caller, and `.github/workflows/arkira-ci.yml` stays pristine in the sync registry.
 
