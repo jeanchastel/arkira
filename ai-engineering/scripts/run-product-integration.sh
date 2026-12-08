@@ -213,16 +213,24 @@ fi
 if [[ "$kind" == browser ]]; then
   export ARKIRA_PREBUILT_APP=1
   # A shard with many deterministic failures, such as screenshot mismatches
-  # with retries, stops after 10 instead of running to the end.
+  # with retries, stops after 10 instead of running to the end. Only a script
+  # that runs `playwright test` directly gets the flag; a wrapper script may
+  # reject unknown arguments, and an unreadable command omits it.
+  browser_args=("--shard=$shard/$total" "--workers=$workers")
+  browser_command="$(node -e 'const v = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+process.stdout.write(v.scripts[process.argv[2]]);' package.json "$package_script" 2>/dev/null)" || browser_command=""
+  if [[ "$browser_command" =~ ^[[:space:]]*((pnpm[[:space:]]+exec|npx|yarn)[[:space:]]+)?playwright[[:space:]]+test([[:space:]]|$) ]]; then
+    browser_args+=("--max-failures=10")
+  fi
   if [[ "$package_manager" == npm ]]; then
     # npm requires a separator before arguments destined for the package
     # script. pnpm and yarn preserve that separator, so they receive options
     # directly after the script name.
-    "${manager_runner[@]}" run "$package_script" -- "--shard=$shard/$total" "--workers=$workers" "--max-failures=10"
+    "${manager_runner[@]}" run "$package_script" -- "${browser_args[@]}"
   else
     # pnpm preserves a literal `--` in the child command, which makes
     # Playwright treat the shard selector as positional and run all tests.
-    "${manager_runner[@]}" run "$package_script" "--shard=$shard/$total" "--workers=$workers" "--max-failures=10"
+    "${manager_runner[@]}" run "$package_script" "${browser_args[@]}"
   fi
 else
   "${manager_runner[@]}" run "$package_script"
