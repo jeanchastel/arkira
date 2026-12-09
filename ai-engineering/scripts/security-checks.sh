@@ -21,7 +21,17 @@
 #              Known limit: the id has no commit, so an ignored test value
 #              later replaced by a real secret on the same line under the same
 #              rule stays ignored until the entry expires.
-#   workflows: ships separately; exits 0.
+#   workflows: id is <file>:<rule>:<route>, the route as zizmor names it, for
+#              example jobs.fast.steps[3].run. Files are .github/workflows/*.yml
+#              and *.yaml, and ai-engineering/distribution/*.yml in the
+#              standards repo. pr mode scans the files the net diff from
+#              --base adds or changes, and a scanned file fails on any gating
+#              finding in it, new or not: high severity, unpinned-uses or
+#              template-injection. unpinned-uses does not gate on the harness's
+#              own jeanchastel/arkira/...@stable or @<40-hex> references; every
+#              other rule still does. full mode scans every workflow file.
+#              zizmor runs as the auditor persona, offline, with no config
+#              file and no inline ignores.
 #   deps:      ships separately; exits 0.
 set -euo pipefail
 
@@ -52,10 +62,10 @@ cd -- "$repo" || die "cannot enter $repo"
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] && git rev-parse -q --verify "$base^{commit}" >/dev/null \
   || die "--base must be a commit in $repo"
 
-case "$check" in
-  workflows) printf 'Workflow lint ships separately; not enabled yet.\n'; exit 0 ;;
-  deps) printf 'Dependency audit ships separately; not enabled yet.\n'; exit 0 ;;
-esac
+if [[ "$check" == deps ]]; then
+  printf 'Dependency audit ships separately; not enabled yet.\n'
+  exit 0
+fi
 
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
@@ -73,7 +83,8 @@ if git cat-file -e "$base:.arkira/security-ignores.json" 2>/dev/null; then
     || { printf 'security-checks: .arkira/security-ignores.json at the base is not valid; no ignores apply\n' >&2; : > "$ignores"; }
 fi
 
-# Findings, one per line: id, rule, file, line, column, tab separated.
+# Findings, one per line, tab separated: id, rule, file, line, detail (the
+# column for secrets, the severity for workflows), and 1 when it gates a pr.
 findings="$work/findings"
 : > "$findings"
 
@@ -110,20 +121,62 @@ scan_secrets() {
   fi
   jq -e 'type == "array"' "$report" >/dev/null 2>&1 || die 'gitleaks wrote no valid JSON report'
   jq -r '.[] | [.File + ":" + .RuleID + ":" + (.StartLine | tostring),
-      .RuleID, .File, (.StartLine | tostring), (.StartColumn | tostring)] | @tsv' "$report" \
+      .RuleID, .File, (.StartLine | tostring), (.StartColumn | tostring), "1"] | @tsv' "$report" \
     | sort -u > "$findings" || die 'could not read the gitleaks report'
 }
 
-scan_secrets
-title='Secret scan'
+scan_workflows() {
+  local list="$work/workflows" report="$work/zizmor.json" files=() file
+  local paths=(':(glob).github/workflows/*.yml' ':(glob).github/workflows/*.yaml' ':(glob)ai-engineering/distribution/*.yml')
+  if [[ "$mode" == pr ]]; then
+    git diff --no-renames --name-only --diff-filter=d -z "$base" HEAD -- "${paths[@]}" > "$list" \
+      || die 'could not list the changed workflow files'
+  else
+    git ls-files -z -- "${paths[@]}" > "$list" || die 'could not list the workflow files'
+  fi
+  while IFS= read -r -d '' file; do files+=("$file"); done < "$list"
+  [[ "${#files[@]}" -gt 0 ]] || return 0
+  # --persona auditor reports every audit's findings; the gate below decides
+  # which fail. --no-exit-codes leaves a non-zero exit for a tool failure
+  # only; --strict-collection fails on a file zizmor cannot parse instead of
+  # skipping it.
+  if ! zizmor --persona auditor --offline --no-config --no-ignores --no-exit-codes --no-progress --strict-collection \
+    --format json -- "${files[@]}" > "$report" 2> "$work/zizmor.log"; then
+    cat "$work/zizmor.log" >&2
+    die 'zizmor failed'
+  fi
+  jq -e 'type == "array"' "$report" >/dev/null 2>&1 || die 'zizmor wrote no valid JSON report'
+  jq -r '.[]
+    | ((.locations | map(select(.symbolic.kind == "Primary")) | first) // .locations[0]) as $at
+    | $at.symbolic.key.Local.verbatim_path as $file
+    | ($at.symbolic.route.route
+        | map(if has("Index") then "[\(.Index)]" else ".\(.Key)" end) | join("") | ltrimstr(".")) as $route
+    | (.ident == "unpinned-uses"
+        and ($at.concrete.feature | gsub("^[\"\\x27 ]+|[\"\\x27 ]+$"; "")
+          | test("^jeanchastel/arkira/[^@\\s]+@(stable|[0-9a-f]{40})$"))) as $self
+    | ((.determinations.severity == "High" or .ident == "unpinned-uses" or .ident == "template-injection")
+        and ($self | not)) as $gates
+    | [$file + ":" + .ident + ":" + $route, .ident, $file,
+       ($at.concrete.location.start_point.row + 1 | tostring), .determinations.severity,
+       (if $gates then "1" else "0" end)] | @tsv' "$report" \
+    | sort > "$findings" || die 'could not read the zizmor report'
+}
+
+if [[ "$check" == secrets ]]; then
+  scan_secrets
+  title='Secret scan' detail=Column
+else
+  scan_workflows
+  title='Workflow lint' detail=Severity
+fi
 
 failed=0 total=0 rows=''
-while IFS=$'\t' read -r id rule file line column; do
+while IFS=$'\t' read -r id rule file line value gates; do
   [[ -n "$id" ]] || continue
   total=$((total + 1))
   if grep -Fxq -- "$id" "$ignores"; then
     result=ignored
-  elif [[ "$mode" == pr ]]; then
+  elif [[ "$mode" == pr && "$gates" == 1 ]]; then
     result=fail
     failed=$((failed + 1))
     printf 'SECURITY FAIL %s: %s %s\n' "$check" "$id" "$file"
@@ -131,7 +184,7 @@ while IFS=$'\t' read -r id rule file line column; do
     result=reported
     printf 'SECURITY REPORT %s: %s %s\n' "$check" "$id" "$file"
   fi
-  rows+="| $rule | ${file//|/\\|} | $line | $column | \`${id//|/\\|}\` | $result |"$'\n'
+  rows+="| $rule | ${file//|/\\|} | $line | $value | \`${id//|/\\|}\` | $result |"$'\n'
 done < "$findings"
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
@@ -141,7 +194,7 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
       printf 'No findings.\n\n'
     else
       printf '%s findings, %s failing.\n\n' "$total" "$failed"
-      printf '| Rule | File | Line | Column | Ignore id | Result |\n|---|---|---|---|---|---|\n%s\n' "$rows"
+      printf '| Rule | File | Line | %s | Ignore id | Result |\n|---|---|---|---|---|---|\n%s\n' "$detail" "$rows"
     fi
   } >> "$GITHUB_STEP_SUMMARY"
 fi

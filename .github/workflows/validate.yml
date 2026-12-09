@@ -286,6 +286,13 @@ jobs:
           SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/security-checks.sh" secrets --base "$SECURITY_BASE" --mode "$SECURITY_MODE" --repo product
+      - name: Workflow lint
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          SECURITY_BASE: ${{ needs.plan.outputs.base }}
+          SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+          BASH_ENV: ""
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/security-checks.sh" workflows --base "$SECURITY_BASE" --mode "$SECURITY_MODE" --repo product
       - name: Export declared product environment
         # The build reads it too; Next.js inlines only NEXT_PUBLIC_ names into client code.
         if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split'
@@ -300,7 +307,8 @@ jobs:
           PRODUCT_VARIABLE_2: ${{ inputs.product_variable_2 }}
           PRODUCT_VARIABLE_3: ${{ inputs.product_variable_3 }}
           PRODUCT_VARIABLE_4: ${{ inputs.product_variable_4 }}
-        run: bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/export-product-environment.sh"
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/export-product-environment.sh"
       - name: Load declared public validation fixture
         if: inputs.validation_fixture_environment != ''
         env:
@@ -343,15 +351,20 @@ jobs:
       - name: Activate the declared package manager
         if: needs.plan.outputs.shape != 'report-only'
         working-directory: product
-        run: bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh" --activate-package-manager
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-product-dependencies.sh" --activate-package-manager
       - name: Install immutable dependencies
         if: needs.plan.outputs.shape != 'report-only'
         working-directory: product
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
         run: |
-          bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh"
+          bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-product-dependencies.sh"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      # Dependabot is matched as the pull request author: whoever triggers a run becomes its actor.
       - name: Run legacy product release inventory
-        if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'legacy' && github.actor == 'dependabot[bot]'
+        if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'legacy' && github.event.pull_request.user.login == 'dependabot[bot]'
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -361,7 +374,7 @@ jobs:
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/scripts/run-all-tests.sh" --mode release --central-product
       - name: Run split fast checks and build once
-        if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split' && github.actor == 'dependabot[bot]'
+        if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split' && github.event.pull_request.user.login == 'dependabot[bot]'
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -371,7 +384,7 @@ jobs:
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/run-product-release-gate.sh" --phase fast
       - name: Build the locally certified candidate
-        if: needs.plan.outputs.shape == 'behavioral' && github.actor != 'dependabot[bot]'
+        if: needs.plan.outputs.shape == 'behavioral' && github.event.pull_request.user.login != 'dependabot[bot]'
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -389,11 +402,12 @@ jobs:
           BASE_SHA: ${{ needs.plan.outputs.base }}
           BUILD_SCRIPT: ${{ needs.plan.outputs.build_script }}
           MAX_MB: ${{ needs.plan.outputs.max_mb }}
+          BUILD_DIRECTORY: ${{ needs.plan.outputs.build_directory }}
         run: |
           node "$ARKIRA_HARNESS_ROOT/ai-engineering/distribution/product-build-artifact.mjs" prepare \
             --repo . --artifact-root "$RUNNER_TEMP/arkira-build" --repository "$GITHUB_REPOSITORY" \
             --candidate "$CANDIDATE_SHA" --base "$BASE_SHA" --build-script "$BUILD_SCRIPT" --max-mb "$MAX_MB" \
-            --build-directory "${{ needs.plan.outputs.build_directory }}"
+            --build-directory "$BUILD_DIRECTORY"
       - name: Publish the exact build artifact
         if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -457,7 +471,8 @@ jobs:
           PRODUCT_VARIABLE_2: ${{ inputs.product_variable_2 }}
           PRODUCT_VARIABLE_3: ${{ inputs.product_variable_3 }}
           PRODUCT_VARIABLE_4: ${{ inputs.product_variable_4 }}
-        run: bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/export-product-environment.sh"
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/export-product-environment.sh"
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "26"
@@ -474,9 +489,11 @@ jobs:
           restore-keys: arkira-dependencies-${{ runner.os }}-${{ runner.arch }}-node-26-
       - name: Activate and install immutable dependencies
         working-directory: product
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
         run: |
-          bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh" --activate-package-manager
-          bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh"
+          bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-product-dependencies.sh" --activate-package-manager
+          bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-product-dependencies.sh"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
       - name: Load the Supabase images for the pinned CLI
         if: env.ARKIRA_STORE != ''
@@ -566,7 +583,8 @@ jobs:
           PRODUCT_VARIABLE_2: ${{ inputs.product_variable_2 }}
           PRODUCT_VARIABLE_3: ${{ inputs.product_variable_3 }}
           PRODUCT_VARIABLE_4: ${{ inputs.product_variable_4 }}
-        run: bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/export-product-environment.sh"
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/export-product-environment.sh"
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: ${{ needs.fast.outputs.node_version }}
@@ -583,9 +601,11 @@ jobs:
           restore-keys: arkira-dependencies-${{ runner.os }}-${{ runner.arch }}-node-26-
       - name: Activate and install immutable dependencies
         working-directory: product
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
         run: |
-          bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh" --activate-package-manager
-          bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh"
+          bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-product-dependencies.sh" --activate-package-manager
+          bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-product-dependencies.sh"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
       - name: Restore Playwright browsers
         if: env.ARKIRA_STORE == ''
@@ -596,9 +616,11 @@ jobs:
       - name: Install Playwright browsers and required Linux packages
         if: env.ARKIRA_STORE == ''
         working-directory: product
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
         run: |
           read -ra browsers <<<"$ARKIRA_BROWSERS"
-          bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-playwright-browsers.sh" "${browsers[@]}"
+          bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-playwright-browsers.sh" "${browsers[@]}"
       - name: Install Playwright Chromium into the repo store
         if: env.ARKIRA_STORE != ''
         working-directory: product
@@ -635,12 +657,17 @@ jobs:
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          CANDIDATE_SHA: ${{ needs.plan.outputs.candidate_sha }}
+          BASE_SHA: ${{ needs.plan.outputs.base }}
+          BUILD_SCRIPT: ${{ needs.plan.outputs.build_script }}
+          MAX_MB: ${{ needs.plan.outputs.max_mb }}
+          BUILD_DIRECTORY: ${{ needs.plan.outputs.build_directory }}
         run: |
           node "$ARKIRA_HARNESS_ROOT/ai-engineering/distribution/product-build-artifact.mjs" restore \
             --repo . --artifact-root "$RUNNER_TEMP/arkira-build" --repository "$GITHUB_REPOSITORY" \
-            --candidate "${{ needs.plan.outputs.candidate_sha }}" --base "${{ needs.plan.outputs.base }}" \
-            --build-script "${{ needs.plan.outputs.build_script }}" --max-mb "${{ needs.plan.outputs.max_mb }}" \
-            --build-directory "${{ needs.plan.outputs.build_directory }}"
+            --candidate "$CANDIDATE_SHA" --base "$BASE_SHA" \
+            --build-script "$BUILD_SCRIPT" --max-mb "$MAX_MB" \
+            --build-directory "$BUILD_DIRECTORY"
       - name: Load the Supabase images for the pinned CLI
         if: env.ARKIRA_STORE != ''
         env:
@@ -659,7 +686,9 @@ jobs:
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
-        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/run-product-integration.sh" browser --shard "${{ matrix.shard }}" --total "${{ needs.plan.outputs.shards }}"
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.plan.outputs.shards }}
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/run-product-integration.sh" browser --shard "$SHARD" --total "$SHARDS"
       - name: List the declared test artifacts
         id: artifacts
         if: always() && needs.plan.outputs.artifacts != ''

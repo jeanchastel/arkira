@@ -88,9 +88,10 @@ jobs:
         working-directory: product
         env:
           ARKIRA_TRUSTED_BASE_SHA: ${{ github.sha }}
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
         run: |
-          bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh" --activate-package-manager
-          bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-product-dependencies.sh"
+          bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-product-dependencies.sh" --activate-package-manager
+          bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-product-dependencies.sh"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
       - name: Populate Playwright Chromium cache from trusted main
         if: steps.contract.outputs.active == 'true'
@@ -101,4 +102,6 @@ jobs:
       - name: Install Playwright Chromium and required Linux packages
         if: steps.contract.outputs.active == 'true'
         working-directory: product
-        run: bash "${{ steps.harness.outputs.root }}/ai-engineering/scripts/install-playwright-browsers.sh" chromium
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-playwright-browsers.sh" chromium
