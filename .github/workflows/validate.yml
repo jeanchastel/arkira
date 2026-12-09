@@ -523,6 +523,7 @@ jobs:
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
           ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.contract_base }}
+          ARKIRA_SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/run-product-integration.sh" database
 
   browser:

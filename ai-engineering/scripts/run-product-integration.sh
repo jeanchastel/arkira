@@ -233,6 +233,12 @@ process.stdout.write(v.scripts[process.argv[2]]);' package.json "$package_script
     "${manager_runner[@]}" run "$package_script" "${browser_args[@]}"
   fi
 else
-  "${manager_runner[@]}" run "$package_script"
+  "${manager_runner[@]}" run "$package_script" || exit $?
+  # RLS coverage on the database the package script just used, while the
+  # stack is up. ARKIRA_SECURITY_MODE is pr on a pull request, else full.
+  db_url="$(supabase status -o env | sed -n 's/^DB_URL="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')"
+  [[ -n "$db_url" ]] || { printf 'FAIL: could not read the local database URL from supabase status\n' >&2; exit 1; }
+  bash "$script_dir/security-checks.sh" rls --base "$trusted_base" --mode "${ARKIRA_SECURITY_MODE:-}" \
+    --repo "$repo_root" --db-url "$db_url"
 fi
 exit $?

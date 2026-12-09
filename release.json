@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "505caffe9b6d04324f4a35fdcdaa62558f9be275",
-  "version": "0.136.170",
+  "source_sha": "6ade9cf977d87b81b04ae12159b8a90fc367f0cb",
+  "version": "0.136.171",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "0d5c0968fc01950ff811946b738d1e16e06c35482e94748bd3cd1ad9859ed80d"
+      "sha256": "096398b39339575f2732e589f58d54a959a179f175be76220bdb5ebc1ad762e3"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "99c271063547454c1a5cb8bd5c7322745f7893f0877bbe4490a6341c5fffb592"
+      "sha256": "ff4ef079704b7fb956477f37d65f257d028b20f42f53d1c0b618babdc8df24b5"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "bd80c4f4743a13a74a0b0af8b550c58f535648289f8a69a6b89412eef50c8ebd"
+      "sha256": "0c463a5f3dac9592c52b5d93ec49a1a9c30de815e6900337ff2ba289a6d927d5"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -37,7 +37,7 @@
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "214a7da44360a382e945f81fc526977881e75be135ddb42df99dceefeb8bf314"
+      "sha256": "15cd37c6d8fd821f02c54a7aa4fa480c66827cf122d96aa9d74e33be3d34acd2"
     },
     {
       "path": ".gitleaks.toml",
@@ -480,6 +480,11 @@
       "sha256": "96094a7b9a52c20dad7ce23851c6e8d03c9b59c7c23de28ec586e16d02b7fadf"
     },
     {
+      "path": "ai-engineering/scripts/rls-coverage.sql",
+      "mode": "644",
+      "sha256": "335f492e4da2a723fd1acb9d50524ff1c308389e76717a68b9860d858540aef1"
+    },
+    {
       "path": "ai-engineering/scripts/run-documentation-gate.sh",
       "mode": "755",
       "sha256": "4be31335d55d59589a1c5e384301796a1f936365096dfb6fdd6c7286e7c98e5b"
@@ -487,7 +492,7 @@
     {
       "path": "ai-engineering/scripts/run-product-integration.sh",
       "mode": "755",
-      "sha256": "c3e220bc551d795a651bb0946b36a239b7f578389c13fbb666b3b99801207bb2"
+      "sha256": "65d4303acae858bf3e92eec953b0dff278d03a4454cce4c4e7eac524fb9d75ac"
     },
     {
       "path": "ai-engineering/scripts/run-product-release-gate.sh",
@@ -502,7 +507,7 @@
     {
       "path": "ai-engineering/scripts/security-checks.sh",
       "mode": "755",
-      "sha256": "a9b6fd384d401cbec4f00defba962d0c7830637496e1aebcdf9d12675b270402"
+      "sha256": "8c25714263f6c633b0cb665eb1fe38f9ba9077092fc690f3b43f8742e3f44325"
     },
     {
       "path": "ai-engineering/scripts/session-handoff.sh",
@@ -1990,5 +1995,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "599a24651d632a99f3249379068d675074f1610478bf91611813ac7d6199f3ee"
+  "content_digest": "0c32ad0c457e051302d52841acca40cf096cce2ff7e264d7ab4cfbf4fbca0850"
 }

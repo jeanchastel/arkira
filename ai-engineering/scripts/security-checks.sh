@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Product CI security checks.
-# Usage: security-checks.sh <secrets|workflows|deps> --base <sha> --mode <pr|full> --repo <path>
+# Usage: security-checks.sh <secrets|workflows|deps|rls> --base <sha> --mode <pr|full> --repo <path> [--db-url <url>]
 #
 # pr mode exits 1 with "SECURITY FAIL <check>: <id> <file>" lines when the
 # change adds a finding against --base. full mode reports every finding and
@@ -44,31 +44,43 @@
 #              HEAD scan and not the base scan; a new finding fails when
 #              it is high, critical, or malware (a MAL- id or alias, or an OSV
 #              malicious-packages record). full mode scans HEAD only.
+#   rls:       id is the schema-qualified name. Needs --db-url, the local
+#              database the lane migrated. rls-coverage.sql lists the tables
+#              with row level security off and the SECURITY DEFINER functions
+#              with no search_path setting, in the exposed schemas: public
+#              plus the [api] schemas in supabase/config.toml at HEAD, one
+#              row per function overload. Report only in both modes (operator
+#              decision, 2026-12-09): every object reports, an ignored one
+#              prints as ignored, and the check exits 0 unless psql fails.
+#              Gating returns in candidate B4, which diffs the catalog before
+#              and after the change's migrations.
 set -euo pipefail
 
 die() {
   printf 'security-checks: %s\n' "$1" >&2
   exit 2
 }
-usage='usage: security-checks.sh <secrets|workflows|deps> --base <sha> --mode <pr|full> --repo <path>'
+usage='usage: security-checks.sh <secrets|workflows|deps|rls> --base <sha> --mode <pr|full> --repo <path> [--db-url <url>]'
+rls_sql="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/rls-coverage.sql" || die 'cannot find rls-coverage.sql'
 
 [[ "$#" -ge 1 ]] || die "$usage"
 check=$1
 shift
-base='' mode='' repo=''
+base='' mode='' repo='' db_url=''
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
-    --base|--mode|--repo)
+    --base|--mode|--repo|--db-url)
       [[ "$#" -ge 2 ]] || die "$usage"
-      case "$1" in --base) base=$2 ;; --mode) mode=$2 ;; --repo) repo=$2 ;; esac
+      case "$1" in --base) base=$2 ;; --mode) mode=$2 ;; --repo) repo=$2 ;; --db-url) db_url=$2 ;; esac
       shift 2
       ;;
     *) die "$usage" ;;
   esac
 done
-case "$check" in secrets|workflows|deps) ;; *) die "$usage" ;; esac
+case "$check" in secrets|workflows|deps|rls) ;; *) die "$usage" ;; esac
 [[ "$mode" == pr || "$mode" == full ]] || die "$usage"
 [[ -n "$repo" ]] || die "$usage"
+[[ "$check" != rls || -n "$db_url" ]] || die "$usage"
 cd -- "$repo" || die "cannot enter $repo"
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] && git rev-parse -q --verify "$base^{commit}" >/dev/null \
   || die "--base must be a commit in $repo"
@@ -251,15 +263,46 @@ scan_deps() {
     | sort > "$findings" || die 'could not compare the audit reports'
 }
 
+scan_rls() {
+  local schemas=public name kind object problem
+  # The [api] schemas array, single or multi-line, from the candidate's config.
+  if git cat-file -e HEAD:supabase/config.toml 2>/dev/null; then
+    while IFS= read -r name; do
+      [[ ",$schemas," == *",$name,"* ]] || schemas+=",$name"
+    done < <(git show HEAD:supabase/config.toml | awk '
+      { sub(/#.*/, "") }
+      list { print; if (index($0, "]")) list = 0; next }
+      /^[[:space:]]*\[/ { header = $0; gsub(/[[:space:]]/, "", header); api = (header == "[api]"); next }
+      api && /^[[:space:]]*schemas[[:space:]]*=/ { sub(/^[^=]*=/, ""); print; if (!index($0, "]")) list = 1 }' \
+      | grep -oE "\"[^\"]*\"|'[^']*'" | tr -d "\"'")
+  fi
+  if ! psql --no-psqlrc --quiet --no-align --tuples-only --field-separator=$'\t' -v ON_ERROR_STOP=1 \
+    -v schemas="$schemas" --dbname "$db_url" --file "$rls_sql" > "$work/psql.out" 2> "$work/psql.log"; then
+    cat "$work/psql.log" >&2
+    die 'psql failed to run the RLS coverage query'
+  fi
+  if grep -Evq $'^(table|function)\t[^\t.]+\\.[^\t]+$' "$work/psql.out"; then
+    die 'psql printed a row that is not <kind> <schema>.<name>'
+  fi
+  # Report only: no row gates, in either mode.
+  while IFS=$'\t' read -r kind object; do
+    if [[ "$kind" == table ]]; then problem='RLS off'; else problem='no search_path'; fi
+    printf '%s\t%s\t%s\t%s\t%s\t0\n' "$object" "$kind" "$problem" "${object%%.*}" "${object#*.}"
+  done < "$work/psql.out" | sort > "$findings" || die 'could not read the RLS coverage rows'
+}
+
 if [[ "$check" == secrets ]]; then
   scan_secrets
   title='Secret scan' columns='Rule | File | Line | Column'
 elif [[ "$check" == workflows ]]; then
   scan_workflows
   title='Workflow lint' columns='Rule | File | Line | Severity'
-else
+elif [[ "$check" == deps ]]; then
   scan_deps
   title='Dependency audit' columns='Severity | Package | Lockfile | Malware'
+else
+  scan_rls
+  title='RLS coverage' columns='Kind | Problem | Schema | Object'
 fi
 
 failed=0 total=0 rows=''
@@ -268,6 +311,7 @@ while IFS=$'\t' read -r id rule file line value gates; do
   total=$((total + 1))
   if grep -Fxq -- "$id" "$ignores"; then
     result=ignored
+    [[ "$check" != rls ]] || printf 'SECURITY IGNORED %s: %s %s\n' "$check" "$id" "$file"
   elif [[ "$mode" == pr && "$gates" == 1 ]]; then
     result=fail
     failed=$((failed + 1))
