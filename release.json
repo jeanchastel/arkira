@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "0d593f60a2c266d1a2803e01b9a0ec5204a40916",
-  "version": "0.136.164",
+  "source_sha": "2c14bc7d359f4bfacc829ace27eda400c3719d98",
+  "version": "0.136.165",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "9c7d1d5726c8a9b7d15f2fe3f82b9939b062ef619aaf5477c024cfbaf0cb6af3"
+      "sha256": "aa35a7fae0f899dd9def206865af02bfad0f3ce9a818b8bc2b2c14ab5d460d94"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "3389cd5284384d0e13967a5d25d13e5ae453dd3d8d06d2d39a528de314195e23"
+      "sha256": "50bc9f72a22ec81b322d275fa5ffc275f17abf35236cf408c7e8cacaf6afa365"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "42f4cb1254843b45919e6efc48ca7535498ce9923ad776a159a7438621c29cef"
+      "sha256": "57722a14125ed3f9c959748e9dd4bd39fbfc1d282d32829d7a8c7040b4e8ded0"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -292,7 +292,7 @@
     {
       "path": "ai-engineering/runtime/goal-run.sh",
       "mode": "755",
-      "sha256": "370a4f41d284af7b064289e017665fa558c099d62fb3ee0f269b463dbdbb0dce"
+      "sha256": "b277150a86c31c56af808357b882c4235071862d4cbf6180af79075bbe367675"
     },
     {
       "path": "ai-engineering/runtime/harness-store.sh",
@@ -382,7 +382,7 @@
     {
       "path": "ai-engineering/runtime/task-contract.sh",
       "mode": "755",
-      "sha256": "d37d219b19c573b5adfdbc3c7c5b1e5f457ca3d28678ed694ca38c9748893e90"
+      "sha256": "845f9039b8c6bdcafc684b9dc7ae8614f8951d1805e846b34ae339a5263e7817"
     },
     {
       "path": "ai-engineering/runtime/task-run.sh",
@@ -422,7 +422,7 @@
     {
       "path": "ai-engineering/scripts/complete-candidate.sh",
       "mode": "755",
-      "sha256": "a81f12cc9da07b65adee9fb86dff25bd8790b70f35af3f773b94889a80ae137a"
+      "sha256": "ad6940d5dbb80d05f90f1ff1eccc50271982a4449563c0fad35e34753c3b8a0e"
     },
     {
       "path": "ai-engineering/scripts/create-pr.sh",
@@ -1970,5 +1970,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "ac729beb472da2b8c0f980b0e6006bac076967174db673f1a8fb3c5a0d16c5b5"
+  "content_digest": "9ca2f50c3eb446afd76089a58534ac07b95f28aa16eab5f8c8178bc24b10d37b"
 }

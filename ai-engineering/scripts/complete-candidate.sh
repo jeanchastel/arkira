@@ -4,23 +4,37 @@ set -euo pipefail
 
 die() { printf 'complete-candidate: %s\n' "$*" >&2; exit 1; }
 usage() {
-  printf 'usage: complete-candidate.sh --branch <branch> --message <message> [--base <branch>] [--supersedes <PR-number>]...\n' >&2
+  printf 'usage: complete-candidate.sh --branch <branch> (--message <text> | --message-file <path>) [--base <branch>] [--supersedes <PR-number>]...\n' >&2
   exit 2
 }
 
-branch="" message="" base="main"
+branch="" message="" message_file="" base="main" has_message=0 has_message_file=0
 supersedes=()
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --branch) branch=${2:-}; shift 2 ;;
-    --message) message=${2:-}; shift 2 ;;
+    --message) message=${2:-}; has_message=1; shift 2 ;;
+    --message-file) message_file=${2:-}; has_message_file=1; shift 2 ;;
     --base) base=${2:-}; shift 2 ;;
     --supersedes) supersedes+=("${2:-}"); shift 2 ;;
     *) usage ;;
   esac
 done
 [[ "$branch" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ && "$branch" != *..* ]] || die 'branch is invalid'
-[ -n "$message" ] || die 'message is required'
+# Presence decides, so an empty value cannot slip one option past the other.
+[ "$has_message$has_message_file" != 11 ] || die '--message and --message-file are mutually exclusive'
+if [ "$has_message_file" = 1 ]; then
+  [ -f "$message_file" ] && [ -s "$message_file" ] || die "message file is missing or empty: $message_file"
+  [[ "$message_file" == /* ]] || message_file="$PWD/$message_file"
+  commit_args=(-F "$message_file")
+else
+  [ -n "$message" ] || die 'message is required'
+  # A path passed as --message once became a commit title on main.
+  if [[ "$message" != *$'\n'* && ( -f "$message" || "$message" == /* ) ]]; then
+    die "--message looks like a file path: $message; pass the file with --message-file"
+  fi
+  commit_args=(-m "$message")
+fi
 [[ "$base" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ && "$base" != *..* ]] || die 'base is invalid'
 for source_pr in "${supersedes[@]}"; do
   [[ "$source_pr" =~ ^[1-9][0-9]*$ ]] || die 'supersedes value must be a positive pull request number'
@@ -47,5 +61,5 @@ elif [ "$current_branch" != "$branch" ]; then
   die "current branch '$current_branch' is not '$base' or '$branch'"
 fi
 
-git -C "$repo" commit -m "$message"
+git -C "$repo" commit "${commit_args[@]}"
 exec bash "$publisher" "${publisher_args[@]}"

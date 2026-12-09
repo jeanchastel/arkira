@@ -120,7 +120,7 @@ arkira_goal_validate_dirty() {
   actual="$(mktemp "${TMPDIR:-/tmp}/arkira-goal-dirty.XXXXXX")" || return 1
   expected="$(mktemp "${TMPDIR:-/tmp}/arkira-goal-adopted.XXXXXX")" || { rm -f -- "$actual"; return 1; }
   arkira_goal_dirty_paths "$repo" "$actual" || { rm -f -- "$actual" "$expected"; return 1; }
-  jq -r '.scope.adopted[]' "$contract" | LC_ALL=C sort -u > "$expected" || {
+  arkira_task_contract_scope "$contract" adopted | LC_ALL=C sort -u > "$expected" || {
     rm -f -- "$actual" "$expected"; return 1;
   }
   if ! cmp -s "$actual" "$expected"; then
@@ -128,7 +128,7 @@ arkira_goal_validate_dirty() {
     arkira_goal_error 'dirty paths must match scope.adopted exactly'
     return 1
   fi
-  allowed="$(jq -r '.scope.allowed[]' "$contract")"
+  allowed="$(arkira_task_contract_scope "$contract" allowed)"
   while IFS= read -r path; do
     [[ -z "$path" ]] || arkira_goal_path_in_scope "$path" "$allowed" || {
       rm -f -- "$actual" "$expected"
@@ -152,8 +152,8 @@ arkira_goal_validate_branch_delta() {
   git -C "$repo" merge-base --is-ancestor "$base" HEAD >/dev/null 2>&1 || {
     arkira_goal_error 'goal branch is unrelated to its base'; return 1;
   }
-  allowed="$(jq -r '.scope.allowed[]' "$contract")"
-  adopted="$(jq -r '.scope.adopted[]' "$contract")"
+  allowed="$(arkira_task_contract_scope "$contract" allowed)"
+  adopted="$(arkira_task_contract_scope "$contract" adopted)"
   while IFS= read -r path; do
     case "$path" in docs/specs/*|docs/plans/*|reports/*) continue ;; esac
     arkira_goal_path_in_scope "$path" "$allowed" || arkira_goal_path_in_scope "$path" "$adopted" || {

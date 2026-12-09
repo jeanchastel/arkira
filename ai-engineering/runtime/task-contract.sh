@@ -8,6 +8,24 @@ ARKIRA_TASK_CONTRACT_SCHEMA="$ARKIRA_TASK_CONTRACT_DIR/schemas/task-contract.jso
 # shellcheck source=ai-engineering/runtime/receipt-lib.sh
 . "$ARKIRA_TASK_CONTRACT_DIR/receipt-lib.sh"
 
+# Names the rule arkira_validate_relative_path applied, for the error message.
+arkira_task_contract_path_rule() {
+  case "$1" in
+    '') printf 'empty path' ;;
+    /*) printf 'absolute path' ;;
+    ..|../*|*/../*|*/..) printf 'parent segment' ;;
+    .|./*) printf 'current-directory segment' ;;
+    *//*|*/) printf 'empty segment' ;;
+    .git|.git/*|*/.git|*/.git/*) printf '.git segment' ;;
+    *) printf 'control character' ;;
+  esac
+}
+
+# Scope entries with one trailing slash dropped, so "src/lib/" matches as "src/lib".
+arkira_task_contract_scope() {
+  jq -r --arg key "$2" '.scope[$key][] | sub("/$"; "")' "$1"
+}
+
 arkira_task_contract_validate() {
   local contract=${1:-} path ui_mode review_url focused_check repo suite_id
   [[ -f "$contract" && ! -L "$contract" ]] || {
@@ -22,7 +40,14 @@ arkira_task_contract_validate() {
     arkira_error 16 "new dispatch requires task contract schema version 2"
     return
   }
-  # Checked before the schema so the error names the entry.
+  # Checked before the schema so the error names the entry. A line break would
+  # split one entry into two when a consumer reads scope line by line.
+  path="$(jq -r 'first((.scope.allowed, .scope.protected, .scope.adopted) | arrays | .[] | strings
+    | select(. == "" or test("[\r\n]")) | "\(@json) (\(if . == "" then "empty path" else "line break" end))") // empty' "$contract")"
+  [[ -z "$path" ]] || {
+    arkira_error 16 "task contract scope contains an unsafe path: $path"
+    return
+  }
   while IFS= read -r path; do
     [[ "$path" != *[*?]* ]] || {
       arkira_error 16 "task contract scope entry '$path': scope entries are literal paths or directory prefixes and glob characters are not supported"
@@ -53,11 +78,14 @@ arkira_task_contract_validate() {
       fi
       ;;
   esac
+  # One trailing slash on a directory prefix is dropped, as the canonical form does.
   while IFS= read -r path; do
-    arkira_validate_relative_path "$path" || {
-      arkira_error 16 "task contract scope contains an unsafe path"
-      return
-    }
+    case "${path%/}" in
+      .git|.git/*|*/.git|*/.git/*) ;;
+      *) arkira_validate_relative_path "${path%/}" && continue ;;
+    esac
+    arkira_error 16 "task contract scope contains an unsafe path: \"$path\" ($(arkira_task_contract_path_rule "${path%/}"))"
+    return
   done < <(jq -r '.scope.allowed[], .scope.protected[], .scope.adopted[]' "$contract")
   ui_mode="$(jq -r '.ui.mode' "$contract")"
   review_url="$(jq -r '.ui.review_url' "$contract")"
@@ -136,8 +164,12 @@ arkira_task_contract_render() {
   ' "$contract"
 }
 
+# Bound contracts store scope entries without a trailing slash, so every
+# consumer of a loaded contract matches directory prefixes the same way. A scope
+# string with a line break has no canonical form, so it cannot be bound.
 arkira_task_contract_canonical() {
-  jq -S -c . "${1:-}"
+  jq -S -c 'if any(.scope[][]; test("[\r\n]")) then error("scope entry contains a line break")
+    else .scope |= map_values(map(sub("/$"; ""))) end' "${1:-}"
 }
 
 arkira_task_contract_digest() {
