@@ -293,6 +293,15 @@ jobs:
           SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/security-checks.sh" workflows --base "$SECURITY_BASE" --mode "$SECURITY_MODE" --repo product
+      # osv-scanner only, so no package manager is needed. No actor condition:
+      # Dependabot pull requests get the audit.
+      - name: Dependency audit
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          SECURITY_BASE: ${{ needs.plan.outputs.base }}
+          SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+          BASH_ENV: ""
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/security-checks.sh" deps --base "$SECURITY_BASE" --mode "$SECURITY_MODE" --repo product
       - name: Export declared product environment
         # The build reads it too; Next.js inlines only NEXT_PUBLIC_ names into client code.
         if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split'

@@ -32,7 +32,18 @@
 #              other rule still does. full mode scans every workflow file.
 #              zizmor runs as the auditor persona, offline, with no config
 #              file and no inline ignores.
-#   deps:      ships separately; exits 0.
+#   deps:      id is the GHSA or OSV advisory ID. Lockfiles are
+#              package-lock.json, pnpm-lock.yaml and yarn.lock at the root
+#              only; a nested lockfile is not audited. pr mode runs only when
+#              a root lockfile differs between --base and HEAD, and scans the
+#              root lockfiles at both with osv-scanner, copied with the root
+#              package.json into a scratch directory, so no osv-scanner.toml
+#              from either commit applies.
+#              A finding is new when its advisory, package and resolved
+#              version (the commit SHA for a git-pinned package) are in the
+#              HEAD scan and not the base scan; a new finding fails when
+#              it is high, critical, or malware (a MAL- id or alias, or an OSV
+#              malicious-packages record). full mode scans HEAD only.
 set -euo pipefail
 
 die() {
@@ -61,11 +72,6 @@ case "$check" in secrets|workflows|deps) ;; *) die "$usage" ;; esac
 cd -- "$repo" || die "cannot enter $repo"
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] && git rev-parse -q --verify "$base^{commit}" >/dev/null \
   || die "--base must be a commit in $repo"
-
-if [[ "$check" == deps ]]; then
-  printf 'Dependency audit ships separately; not enabled yet.\n'
-  exit 0
-fi
 
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
@@ -162,12 +168,98 @@ scan_workflows() {
     | sort > "$findings" || die 'could not read the zizmor report'
 }
 
+# The audit reads the root package-lock.json, pnpm-lock.yaml and yarn.lock
+# only (operator decision, 2026-12-09). Known limit: a separate app with its
+# own nested lockfile is not audited.
+lockfiles=(package-lock.json pnpm-lock.yaml yarn.lock)
+
+# materialize <rev> <dir>: writes the root lockfiles at <rev>, and the root
+# package.json beside them, into <dir>, and lists the lockfiles in <dir>.list.
+materialize() {
+  local rev=$1 dir=$2 name
+  mkdir "$dir"
+  : > "$dir.list"
+  for name in "${lockfiles[@]}" package.json; do
+    git cat-file -e "$rev:$name" 2>/dev/null || continue
+    git show "$rev:$name" > "$dir/$name" || die "could not read $name at $rev"
+    [[ "$name" == package.json ]] || printf '%s\n' "$name" >> "$dir.list"
+  done
+}
+
+# scan_lockfiles <dir>: scans what materialize wrote and writes <dir>.json, an
+# array of {id, name, version, severity, malware, lockfile}. version is the
+# resolved version: the commit SHA of a git-pinned package, else its version.
+scan_lockfiles() {
+  local dir=$1 args=() path rc
+  while IFS= read -r path; do args+=(--lockfile "$dir/$path"); done < "$dir.list"
+  printf '[]\n' > "$dir.json"
+  [[ "${#args[@]}" -gt 0 ]] || return 0
+  # osv-scanner 2.x exits 1 when it finds a vulnerability; any other non-zero
+  # exit is an error. What leaves the runner, to the OSV API: each package's
+  # name and version, and for a git-pinned dependency the resolved commit SHA.
+  # --no-resolve turns off transitive dependency resolution.
+  rc=0
+  osv-scanner scan source --format json --no-resolve "${args[@]}" \
+    > "$dir.osv" 2> "$work/osv-scanner.log" || rc=$?
+  if [[ "$rc" -gt 1 ]] || ! jq -e 'type == "object" and ((.results // []) | type) == "array"' "$dir.osv" >/dev/null 2>&1; then
+    cat "$work/osv-scanner.log" >&2
+    die "osv-scanner failed (exit $rc) or wrote no valid JSON report"
+  fi
+  jq --arg dir "$dir/" '[.results[]? | (.source.path // "" | ltrimstr($dir)) as $lock
+    | .packages[]? | .package as $p | (.groups // []) as $groups | .vulnerabilities[]?
+    | .id as $id
+    | ([$groups[] | select(any(.ids[]?; . == $id)) | .max_severity | tonumber?] | max // 0) as $score
+    | {id: $id, name: $p.name, version: ($p.commit // $p.version), lockfile: $lock,
+       severity: ((.database_specific.severity // "") | ascii_upcase
+         | if . != "" then . elif $score >= 9 then "CRITICAL" elif $score >= 7 then "HIGH"
+           elif $score >= 4 then "MODERATE" elif $score > 0 then "LOW" else "UNKNOWN" end),
+       malware: (any(($id, (.aliases // [])[]); startswith("MAL-"))
+         or ((.database_specific // {}) | has("malicious-packages-origins")))}]' "$dir.osv" > "$dir.json" \
+    || die 'could not read the osv-scanner report'
+}
+
+scan_deps() {
+  local rc=0
+  if [[ "$mode" == pr ]]; then
+    git diff --quiet --no-renames "$base" HEAD -- "${lockfiles[@]}" || rc=$?
+    [[ "$rc" -le 1 ]] || die 'could not compare the lockfiles with the base'
+    if [[ "$rc" -eq 0 ]]; then
+      printf 'Dependency audit skipped: no root lockfile changed since the base.\n'
+      exit 0
+    fi
+  fi
+  materialize HEAD "$work/candidate"
+  scan_lockfiles "$work/candidate"
+  if [[ "$mode" == pr ]]; then
+    materialize "$base" "$work/base"
+    scan_lockfiles "$work/base"
+  else
+    printf '[]\n' > "$work/base.json"
+  fi
+  # A finding is new when its advisory, package and version are absent from
+  # the base scan. A new one gates when it is high, critical, or malware.
+  jq -r --slurpfile base "$work/base.json" '
+    ($base[0] | map([.id, .name, .version])) as $old
+    | {LOW: 1, MODERATE: 2, HIGH: 3, CRITICAL: 4} as $rank
+    | group_by([.id, .name, .version])[]
+    | [.[0].id, .[0].name, .[0].version] as $key
+    | (map(.severity) | max_by($rank[.] // 0)) as $severity
+    | any(.[]; .malware) as $malware
+    | ((($old | any(. == $key)) | not) and ($malware or ($rank[$severity] // 0) >= 3)) as $gates
+    | [$key[0], $severity, $key[1] + "@" + $key[2], (map(.lockfile) | unique | join(", ")),
+       (if $malware then "yes" else "no" end), (if $gates then "1" else "0" end)] | @tsv' "$work/candidate.json" \
+    | sort > "$findings" || die 'could not compare the audit reports'
+}
+
 if [[ "$check" == secrets ]]; then
   scan_secrets
-  title='Secret scan' detail=Column
-else
+  title='Secret scan' columns='Rule | File | Line | Column'
+elif [[ "$check" == workflows ]]; then
   scan_workflows
-  title='Workflow lint' detail=Severity
+  title='Workflow lint' columns='Rule | File | Line | Severity'
+else
+  scan_deps
+  title='Dependency audit' columns='Severity | Package | Lockfile | Malware'
 fi
 
 failed=0 total=0 rows=''
@@ -194,7 +286,7 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
       printf 'No findings.\n\n'
     else
       printf '%s findings, %s failing.\n\n' "$total" "$failed"
-      printf '| Rule | File | Line | %s | Ignore id | Result |\n|---|---|---|---|---|---|\n%s\n' "$detail" "$rows"
+      printf '| %s | Ignore id | Result |\n|---|---|---|---|---|---|\n%s\n' "$columns" "$rows"
     fi
   } >> "$GITHUB_STEP_SUMMARY"
 fi

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "861fcdd17966185e4a287a4784db7df1fc8fad10",
-  "version": "0.136.169",
+  "source_sha": "505caffe9b6d04324f4a35fdcdaa62558f9be275",
+  "version": "0.136.170",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "28e3cc0c77604628b5b6027706bb84dfbd3d4388f76d1d3c9b76609120b29744"
+      "sha256": "0d5c0968fc01950ff811946b738d1e16e06c35482e94748bd3cd1ad9859ed80d"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "68e1b9165a287890f5cac0ece4829006e5922e1c7b9ce4d85624286016ef261d"
+      "sha256": "99c271063547454c1a5cb8bd5c7322745f7893f0877bbe4490a6341c5fffb592"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "102995e03784ad10f7985313680db3ce82ae911fa154a0f546beea2c2fd95455"
+      "sha256": "bd80c4f4743a13a74a0b0af8b550c58f535648289f8a69a6b89412eef50c8ebd"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -37,7 +37,7 @@
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "94d02f2958c67931fdf5abdf6f3cb2cb93b943d7b051969460793c1ab3da523a"
+      "sha256": "214a7da44360a382e945f81fc526977881e75be135ddb42df99dceefeb8bf314"
     },
     {
       "path": ".gitleaks.toml",
@@ -502,7 +502,7 @@
     {
       "path": "ai-engineering/scripts/security-checks.sh",
       "mode": "755",
-      "sha256": "1b8c465eff5d5a17507785a6f166395f650a2618760b6fa31cd4e40933b19b2c"
+      "sha256": "a9b6fd384d401cbec4f00defba962d0c7830637496e1aebcdf9d12675b270402"
     },
     {
       "path": "ai-engineering/scripts/session-handoff.sh",
@@ -1990,5 +1990,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "1b65c80efdbbe4f9a403f927cdc54a56d4a88649d4a3db8c5c945be0e43cedc2"
+  "content_digest": "599a24651d632a99f3249379068d675074f1610478bf91611813ac7d6199f3ee"
 }
