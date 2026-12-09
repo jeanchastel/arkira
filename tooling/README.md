@@ -12,5 +12,7 @@ Toolchain and build standards that are not vendor-specific.
 - [Test Suite (Vitest + RTL)](./test-suite-standard.md) : never serialize a suite; set
   `asyncUtilTimeout` explicitly; register cleanup centrally; never let a fixed sleep guard a
   negative assertion. Focused runs are version-aware and manager-routed.
+- [Self-Hosting](./self-hosting.md) : tools, accounts, install, and the product pin. It
+  also covers the optional self-hosted CI runner.
 - [Suggested Tools](./suggested-tools.md) : optional, never-installed tools that
   pair with the plugin (RTK, token-optimizer, Semble, codebase-memory-mcp), each license-noted.

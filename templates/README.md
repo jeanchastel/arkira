@@ -2,6 +2,12 @@
 
 Reusable repository templates, documentation templates, and operational scaffolding.
 
+## Product handoff
+
+- [`HANDOFF.md`](HANDOFF.md): a one-page handoff for a product repository. Copy it
+  to the repository root and replace each `TODO(operator)` line. Names only, never
+  a secret value.
+
 ## Claude Code noise controls
 
 - `claude-settings.baseline.json`: the supported Claude Code control. `/arkira-init`

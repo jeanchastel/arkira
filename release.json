@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "c3afb7a3e28dfc6a8290cc1768af0142bc679e2f",
-  "version": "0.136.166",
+  "source_sha": "b95705349a357e6607448f089d5a7235aaff4441",
+  "version": "0.136.167",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "137e95d4e4eb0564595c0bd21b61fcbe9c89ff20e935b64269c4a6b6157776c2"
+      "sha256": "72eb095a495ca07ed33ec3c6f8b4ac2b77eeecc4f1f72bc26e36c5b08244161f"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "930f2c8095238dcf22f79bd5f5197ee94ad54cfa623e151cf9dfa165d1332c73"
+      "sha256": "344d93fcd72fa46a3eded553d9390427bcd8029cc59e8e8cab2c15f60829d164"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "0fbdd49bab17d1d5bd0718fdb774f813b0c446a6bdce09eecf53ff5c682263ae"
+      "sha256": "6e429defa2e27e41ff2e81ddeaa80ef744febc38c67dbd316ad5fab41ab730c5"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -1905,9 +1905,14 @@
       "sha256": "c3247b39067d410d0e94e8872a05d07e6ae5d5d1fe8f18ebe0af91f63de2c5bd"
     },
     {
+      "path": "templates/HANDOFF.md",
+      "mode": "644",
+      "sha256": "2813018389b073b16837dcda20be7bd85560926b61fbf9dd65c6dd1d51bc8010"
+    },
+    {
       "path": "templates/README.md",
       "mode": "644",
-      "sha256": "8eae14afbfa59e801f3a90ff3dd9922ab1ad28c774cdb9877c754be9c7eca78d"
+      "sha256": "ec027891d79b7120d598d7f0571afae3acfa4e80145270c8c196f2866b995bdc"
     },
     {
       "path": "theme/README.md",
@@ -1937,7 +1942,12 @@
     {
       "path": "tooling/README.md",
       "mode": "644",
-      "sha256": "fcfd76e348ec790e4565f1aeee011e12b584032a09b0ff7ad275bcadfe31fea1"
+      "sha256": "ff5caf1b4c9485d245a3c3904124cdccc260326d5470eb61b5811bf4f2c24eb8"
+    },
+    {
+      "path": "tooling/self-hosting.md",
+      "mode": "644",
+      "sha256": "5eca9313c6847c89f8f40f18ae7b698a0d83b14543832d41268f143bf44f5e5e"
     },
     {
       "path": "tooling/suggested-tools.md",
@@ -1970,5 +1980,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "8fb96dd203a36f0a28fec80bcd393d3d5a93cca3df53a979ba263d35c1badc92"
+  "content_digest": "b7d203f7a6318bd028adbce122febdf84f0838aeeb0d27eabf5d89dd61793a35"
 }
