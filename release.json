@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "b95705349a357e6607448f089d5a7235aaff4441",
-  "version": "0.136.167",
+  "source_sha": "450ff8d207b66c11b488e473357808ed07c22ebb",
+  "version": "0.136.168",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "72eb095a495ca07ed33ec3c6f8b4ac2b77eeecc4f1f72bc26e36c5b08244161f"
+      "sha256": "3d671522307017f81019b9ca796fda62b10a23b9b337ba51018e148b6aa8a462"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "344d93fcd72fa46a3eded553d9390427bcd8029cc59e8e8cab2c15f60829d164"
+      "sha256": "86a4c68f0f3e2afaae77d5368c900974770cdac0e9bfe74f26b1e1b366a71019"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "6e429defa2e27e41ff2e81ddeaa80ef744febc38c67dbd316ad5fab41ab730c5"
+      "sha256": "1c49f3c90b1f1a720f83d0299e134c141a9d1508c5d8b998dc84630bb2c6a430"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -37,7 +37,7 @@
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "e05b22dd159aa10d84cf047b98863a62037677ec209dcfc1812fea535dd1ae04"
+      "sha256": "429166a9a9ab600892e970f0e035b7526003cd3587688acb7247846d7474375d"
     },
     {
       "path": ".gitleaks.toml",
@@ -445,6 +445,11 @@
       "sha256": "ede9f33565d8ccd823c41dec4ebb20deb0b7ce8cc0666341b719fa672a35f94d"
     },
     {
+      "path": "ai-engineering/scripts/install-security-tools.sh",
+      "mode": "755",
+      "sha256": "e288890909a5f6e30c70ce56be34d261849268873fef38ddebcf9cbf1e7c83a9"
+    },
+    {
       "path": "ai-engineering/scripts/install-supabase-cli.sh",
       "mode": "755",
       "sha256": "3b4a5816274e21238b9a01e60864a86e57c4b69c4b5061d884baacfa40758155"
@@ -493,6 +498,11 @@
       "path": "ai-engineering/scripts/secret-scan.sh",
       "mode": "755",
       "sha256": "d407d47f59ce04803eb76a8cb62beeecae28b1f44b37ca1cb5b9e0effa63720b"
+    },
+    {
+      "path": "ai-engineering/scripts/security-checks.sh",
+      "mode": "755",
+      "sha256": "9ddbf1d3fed7f86a42e7c55f7cf4e7506ae8baead1edfc0b5e9f807b364307ec"
     },
     {
       "path": "ai-engineering/scripts/session-handoff.sh",
@@ -1980,5 +1990,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "b7d203f7a6318bd028adbce122febdf84f0838aeeb0d27eabf5d89dd61793a35"
+  "content_digest": "92274a4770ad820d861b79ac1acc312086e4232b43faa0c3acce7ac603ea8511"
 }
