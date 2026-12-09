@@ -38,6 +38,17 @@ remain SHA-pinned. The reusable workflow checks out its own
 `job.workflow_sha` separately from the product and retains mandatory product
 validation. Consumer configuration cannot select a public commit.
 
+The harness owns every product CI path: CLI installs, browser installs, local
+database stacks, caches, and test lanes. A product repository keeps its own CI
+path for one of these only as a recorded exception, and the record names where
+it lives. Fold any other product-owned path into the harness lanes and delete
+the product copy.
+
+CI steps, runner preloads, caches, and harness scripts use the CLI and browser
+versions the product repository pins. They never use the host's installed
+version or `latest`. A repository without a pin gets one. The pin moves forward
+through the repository's normal dependency updates and stays current.
+
 A product may pass `validation_fixture_environment` to central `validate.yml`
 for inert build-time placeholders. The central workflow retains that input.
 

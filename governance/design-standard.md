@@ -73,6 +73,12 @@ does not adopt WCAG 3 until W3C publishes it as a Recommendation.
    deviation is not reported again.
 4. This standard links to each external source and does not restate it. It lists only the checks
    reviewers most often miss.
+5. A new web app starts on Tailwind v4 for styling, Base UI for behavior, and the shadcn/ui Base
+   UI variant for component source. An existing app does not migrate. It adopts the token names
+   and adds shadcn components for new work. Map each design role to a shadcn token name first
+   (`primary`, `accent`, `muted`, `destructive`, `border`, `input`, `ring`) with the `x` and
+   `x-foreground` pattern. Add a product token only for a role shadcn lacks. In shadcn, `accent`
+   is the subtle hover surface and `primary` is the brand color.
 
 ## Often missed
 

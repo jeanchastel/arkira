@@ -25,7 +25,22 @@ finding.
 When a pause needs two or more operator answers, ask them in one call through the
 host's structured question tool (AskUserQuestion in Claude Code), not as prose.
 Put the recommended option first. A single question may stay inline. A host with
-no such tool uses a numbered list.
+no such tool uses a numbered list. Present a mockup as "Tooling" in
+`design-standard.md` describes.
+
+The harness north star is speed, code quality, and the lowest safe token use.
+Run every proposed solution through the ponytail ladder before a spec or a
+dispatch, including a fix for over-building. Ask first whether it needs to
+exist. A fix whose explanation is longer than its diff is over-built. Remove
+cruft in the touched area when it is safe.
+
+Do not propose a new gate, check, receipt, or review step unless it would have
+caught something that actually happened. When the operator questions a piece of
+process, cost it in files, rounds, and minutes instead of defending it.
+
+Count rounds. At the second failed round on the same problem, stop and ask the
+operator. If a fix round adds a new mechanism to close the last round's
+finding, stop and ask again whether the mechanism should exist.
 
 Stop when every acceptance is satisfied, required evidence matches the current
 candidate, and no safety gap remains. Time alone does not force a stop. A
@@ -61,3 +76,23 @@ one pull request. Internal agent chunks may be parallel when their write scopes
 are disjoint. Conversation boundaries do not interrupt an active goal. Manual
 feature, remediation, and review workflows retain their semantic boundaries
 outside `/goal`.
+
+Combine small related changes that touch neighboring files and share suites
+into one candidate. Each candidate has a fixed cost in dispatch,
+certification, and CI. Do not combine unrelated work or trust-boundary work.
+Give the operator a time estimate before a long sequence of candidates.
+
+While a pull request's CI runs, start the next candidate in a separate worktree
+from the remote main branch. Only one goal can be active per repository, so
+prepare the next goal after the current one is merged and closed.
+
+## Working practice
+
+- Stage explicit paths. Never use `git add -A` or `git add .`, and never write
+  either into a command for the operator. Read `git status --short` first.
+  Untracked planning files are often present on purpose.
+- Keep the dispatch CLIs, such as `claude` and `codex`, on the latest stable
+  release. Same-major updates apply automatically. Hold a major update for the
+  operator. A row that `cli-freshness-check.sh --report` marks `[manual]`, or a
+  gap that survives `--apply`, means the binary on `PATH` is not the tracked
+  one.

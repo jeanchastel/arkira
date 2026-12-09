@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "2c14bc7d359f4bfacc829ace27eda400c3719d98",
-  "version": "0.136.165",
+  "source_sha": "c3afb7a3e28dfc6a8290cc1768af0142bc679e2f",
+  "version": "0.136.166",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "aa35a7fae0f899dd9def206865af02bfad0f3ce9a818b8bc2b2c14ab5d460d94"
+      "sha256": "137e95d4e4eb0564595c0bd21b61fcbe9c89ff20e935b64269c4a6b6157776c2"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "50bc9f72a22ec81b322d275fa5ffc275f17abf35236cf408c7e8cacaf6afa365"
+      "sha256": "930f2c8095238dcf22f79bd5f5197ee94ad54cfa623e151cf9dfa165d1332c73"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "57722a14125ed3f9c959748e9dd4bd39fbfc1d282d32829d7a8c7040b4e8ded0"
+      "sha256": "0fbdd49bab17d1d5bd0718fdb774f813b0c446a6bdce09eecf53ff5c682263ae"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -627,7 +627,7 @@
     {
       "path": "governance/design-standard.md",
       "mode": "644",
-      "sha256": "5237d6343226f9b369ff38f4bca5b326fbe54d965f24fb6557a16f6dd560cfd0"
+      "sha256": "214176431f55814db8b853af329f53ae0b1b3117e3e062a2b6387eb0053654d6"
     },
     {
       "path": "governance/eval-standard.md",
@@ -637,12 +637,12 @@
     {
       "path": "governance/file-management-standard.md",
       "mode": "644",
-      "sha256": "044c27646939c08946ee3aad536978ba7335bccf0e4259975f06580de7ae1b42"
+      "sha256": "802398ad1350dd71fa42fc1d5e084b49b9d45a54a9d3054fd56511e77bce7931"
     },
     {
       "path": "governance/harness-review-standard.md",
       "mode": "644",
-      "sha256": "7bd0f1775a722351bd86e94c9e1a1ee240f28c016205064b8179c9a16ae3e16e"
+      "sha256": "c4a278ee659860a60cba373b4952ddc6a7326b0c4b2d82c5246542d6e020ed29"
     },
     {
       "path": "governance/intent-layer-standard.md",
@@ -667,7 +667,7 @@
     {
       "path": "governance/operating-directive.md",
       "mode": "644",
-      "sha256": "eba88cf4d144bd3ea8755fe48228c52911b51053133e9ad7b8dd76155b3d7bd6"
+      "sha256": "150428d21bde01a378e110c55a5cb90984dde7faa43001c683410ddf3925f5f6"
     },
     {
       "path": "governance/README.md",
@@ -732,7 +732,7 @@
     {
       "path": "governance/sync-standard.md",
       "mode": "644",
-      "sha256": "2fa40337dee0470a603fb38ed0fdf12a77ed996217f77fefe71514b6f1f06d2f"
+      "sha256": "8ec900d2c228a2fd6bf0c36fe90ac75a0103cf1872bfeac7f01b4b6fd058f9a3"
     },
     {
       "path": "governance/trust-safety-research/abuse-patterns.md",
@@ -1970,5 +1970,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "9ca2f50c3eb446afd76089a58534ac07b95f28aa16eab5f8c8178bc24b10d37b"
+  "content_digest": "8fb96dd203a36f0a28fec80bcd393d3d5a93cca3df53a979ba263d35c1badc92"
 }

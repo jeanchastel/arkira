@@ -51,6 +51,11 @@ repeatable, and recoverable.
   into every new conversation.
 - Append-only state has an explicit retention age or count. Cleanup must cover
   every sidecar directory written by the feature, not only its primary file.
+- Scratch in `.superpowers/`. In the harness repository, delete the whole
+  folder once its pull request merges and no session writes to it. Product repositories
+  keep its planning documents and render output. In any repository, delete a
+  stray `.superpowers/*.test.js` file at once, because Vitest collects it and
+  it fails.
 
 ## Required adversarial tests
 
