@@ -8,6 +8,8 @@ origin: ECC
 
 Capture architectural decisions as they happen during coding sessions. Instead of decisions living only in Slack threads, PR comments, or someone's memory, this skill produces structured ADR documents that live alongside the code.
 
+A decision never lives only in auto-memory. See "Memory holds state, the repo holds knowledge" in `governance/checkpoint-standard.md`.
+
 ## When to Activate
 
 - User explicitly says "let's record this decision" or "ADR this"

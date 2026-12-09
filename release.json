@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "832788a564098345249d9caaff8669f74af35069",
-  "version": "0.136.163",
+  "source_sha": "0d593f60a2c266d1a2803e01b9a0ec5204a40916",
+  "version": "0.136.164",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "6b896a4b63d044969783310276b73900c0fef4a59167c411522220d699721a79"
+      "sha256": "9c7d1d5726c8a9b7d15f2fe3f82b9939b062ef619aaf5477c024cfbaf0cb6af3"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "a897a732804ee56f6884a614ad6a9e902a72b32669a1fc13b58e6a56b0b5d0b4"
+      "sha256": "3389cd5284384d0e13967a5d25d13e5ae453dd3d8d06d2d39a528de314195e23"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "7b26de8f3887247fe5818592289cd9643ae9ee4eb95631603ec6c0d77960084c"
+      "sha256": "42f4cb1254843b45919e6efc48ca7535498ce9923ad776a159a7438621c29cef"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -622,7 +622,7 @@
     {
       "path": "governance/checkpoint-standard.md",
       "mode": "644",
-      "sha256": "c7594f9a2485b83fe8404fc41de0af063ca0294a29ed9517e5cd9fc858e96472"
+      "sha256": "c9c18f34e8e407e82b52ec5b3310687c76d1e58062081b07dba1cdf06957602d"
     },
     {
       "path": "governance/design-standard.md",
@@ -1017,7 +1017,7 @@
     {
       "path": "skills/adr/SKILL.md",
       "mode": "644",
-      "sha256": "b3bf3723b33d4750facbc6082c5ad7b467808061fa059be612ef239c8f6b43c5"
+      "sha256": "bc23da21ffa7e9c16f9d44be0ecb6ef9929d113588243b59d7058778b3d8b820"
     },
     {
       "path": "skills/arkira-new-runbook/SKILL.md",
@@ -1970,5 +1970,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "7df227215f69109e8cfc0b6691f05f70069caa51627868bd2cf5fcd830cd62a2"
+  "content_digest": "ac729beb472da2b8c0f980b0e6006bac076967174db673f1a8fb3c5a0d16c5b5"
 }

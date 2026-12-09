@@ -46,3 +46,16 @@ facts with no resume note, and would add platform-specific install surface.
 
 Checkpoints are written to auto-memory, which is not tracked in git. There is
 nothing to commit.
+
+## Memory holds state, the repo holds knowledge
+
+Auto-memory holds session state, resume points, and pointers into the repo.
+Nothing else goes there.
+
+A decision, standing rule, or trap goes into the repo in the same change that
+makes it. A decision with a reason goes in an ADR in `docs/adr/`. A standing
+rule goes in the `governance/` standard it belongs to. A trap or workaround
+goes in `docs/wiki/`.
+
+Memory may point at that file. It never holds the only copy. A successor or a
+teammate reads the repo, not one Mac.
