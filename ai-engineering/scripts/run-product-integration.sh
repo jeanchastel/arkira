@@ -173,11 +173,29 @@ fi
 had_supabase_temp=0
 [[ ! -e "$supabase_temp" ]] || had_supabase_temp=1
 supabase_started=0
+# Migrations the pull request adds, held in $rls_work/held during the
+# catalog diff below. cleanup puts them back on every exit path.
+held=()
+rls_work=''
+restore_migrations() {
+  local file
+  for file in "${held[@]}"; do
+    mv -- "$rls_work/held/${file##*/}" "$file" \
+      || { printf 'FAIL: could not restore %s from %s\n' "$file" "$rls_work/held" >&2; return 1; }
+  done
+  held=()
+}
 
 # shellcheck disable=SC2329 # Invoked indirectly by the EXIT trap.
 cleanup() {
   local status=$1 cleanup_status=0 stop_status=0
   trap - EXIT
+  if [[ "${#held[@]}" -gt 0 ]]; then
+    restore_migrations || cleanup_status=1
+  fi
+  if [[ -n "$rls_work" && "${#held[@]}" -eq 0 ]]; then
+    rm -rf -- "$rls_work" || cleanup_status=$?
+  fi
   if [[ "$supabase_started" -eq 1 ]]; then
     if validate_supabase_paths; then
       supabase stop --no-backup || stop_status=$?
@@ -203,8 +221,30 @@ cleanup() {
 }
 trap 'cleanup "$?"' EXIT
 
+# RLS catalog diff, database lane on a pull request: the *.sql files under
+# supabase/migrations/ that the net diff from the trusted base adds wait
+# outside the tree while supabase start applies the rest, the base schema.
+# Known limit: an edit to an existing migration is already in that schema,
+# so it is not detected.
+if [[ "$kind" == database && "${ARKIRA_SECURITY_MODE:-}" == pr ]]; then
+  rls_work="$(mktemp -d)" && mkdir -- "$rls_work/held" || exit 1
+  git diff --no-renames --name-only --diff-filter=A -z "$trusted_base" HEAD \
+    -- ':(glob)supabase/migrations/*.sql' > "$rls_work/added" \
+    || { printf 'FAIL: could not list the migrations added since the trusted base\n' >&2; exit 1; }
+  while IFS= read -r -d '' file; do
+    mv -- "$file" "$rls_work/held/" || exit 1
+    held+=("$file")
+  done < "$rls_work/added"
+fi
+
 if [[ "$needs_database" == true ]]; then
-  supabase start -x studio,logflare,vector
+  if [[ "${#held[@]}" -gt 0 ]]; then
+    # The base snapshot runs no seeds: a seed may write to a table that a held
+    # migration creates. db reset seeds the candidate below.
+    SUPABASE_DB_SEED_ENABLED=false supabase start -x studio,logflare,vector
+  else
+    supabase start -x studio,logflare,vector
+  fi
   start_status=$?
   [[ "$start_status" -eq 0 ]] || exit "$start_status"
   supabase_started=1
@@ -233,12 +273,29 @@ process.stdout.write(v.scripts[process.argv[2]]);' package.json "$package_script
     "${manager_runner[@]}" run "$package_script" "${browser_args[@]}"
   fi
 else
-  "${manager_runner[@]}" run "$package_script" || exit $?
-  # RLS coverage on the database the package script just used, while the
-  # stack is up. ARKIRA_SECURITY_MODE is pr on a pull request, else full.
-  db_url="$(supabase status -o env | sed -n 's/^DB_URL="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')"
-  [[ -n "$db_url" ]] || { printf 'FAIL: could not read the local database URL from supabase status\n' >&2; exit 1; }
-  bash "$script_dir/security-checks.sh" rls --base "$trusted_base" --mode "${ARKIRA_SECURITY_MODE:-}" \
-    --repo "$repo_root" --db-url "$db_url"
+  # RLS coverage on the local stack. ARKIRA_SECURITY_MODE is pr on a pull
+  # request, else full.
+  read_db_url() {
+    db_url="$(supabase status -o env | sed -n 's/^DB_URL="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')"
+    [[ -n "$db_url" ]] || { printf 'FAIL: could not read the local database URL from supabase status\n' >&2; return 1; }
+  }
+  rls=(bash "$script_dir/security-checks.sh" rls --base "$trusted_base" --mode "${ARKIRA_SECURITY_MODE:-}"
+    --repo "$repo_root")
+  if [[ "${#held[@]}" -gt 0 ]]; then
+    # Save the base schema's gaps, rebuild the candidate with db reset (every
+    # migration in file order, then seeds), and fail on a gap the pull
+    # request's migrations add. The package script then runs against the
+    # full candidate schema.
+    read_db_url || exit 1
+    "${rls[@]}" --db-url "$db_url" --save "$rls_work/baseline" || exit $?
+    restore_migrations || exit 1
+    supabase db reset || exit $?
+    "${rls[@]}" --db-url "$db_url" --baseline "$rls_work/baseline" || exit $?
+    "${manager_runner[@]}" run "$package_script"
+  else
+    "${manager_runner[@]}" run "$package_script" || exit $?
+    read_db_url || exit 1
+    "${rls[@]}" --db-url "$db_url"
+  fi
 fi
 exit $?

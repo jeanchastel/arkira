@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "6ade9cf977d87b81b04ae12159b8a90fc367f0cb",
-  "version": "0.136.171",
+  "source_sha": "1b3556b7034cd4769d1eaa3492ad4c2092b7fcf2",
+  "version": "0.136.172",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "096398b39339575f2732e589f58d54a959a179f175be76220bdb5ebc1ad762e3"
+      "sha256": "b3053d2466b9aa469a0f0549b924791a333130712be9408d850099053989d1c3"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "ff4ef079704b7fb956477f37d65f257d028b20f42f53d1c0b618babdc8df24b5"
+      "sha256": "811fc13d814efea45cec245608f635c1ecb91019ebedf3f79fa2188682d55a63"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "0c463a5f3dac9592c52b5d93ec49a1a9c30de815e6900337ff2ba289a6d927d5"
+      "sha256": "846c10e79e75eb12650eb12ba009e5acf9a8bd3953d875af232481b2d4a5536a"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -482,7 +482,7 @@
     {
       "path": "ai-engineering/scripts/rls-coverage.sql",
       "mode": "644",
-      "sha256": "335f492e4da2a723fd1acb9d50524ff1c308389e76717a68b9860d858540aef1"
+      "sha256": "bd9a77a4e2c69cbe0a175002067906752ab110e4ad53b4563b5f1be2b9b58581"
     },
     {
       "path": "ai-engineering/scripts/run-documentation-gate.sh",
@@ -492,7 +492,7 @@
     {
       "path": "ai-engineering/scripts/run-product-integration.sh",
       "mode": "755",
-      "sha256": "65d4303acae858bf3e92eec953b0dff278d03a4454cce4c4e7eac524fb9d75ac"
+      "sha256": "2396cc53f336b3dc01808d3803ecf6f49e48175444458febd206c9d19343f6af"
     },
     {
       "path": "ai-engineering/scripts/run-product-release-gate.sh",
@@ -507,7 +507,7 @@
     {
       "path": "ai-engineering/scripts/security-checks.sh",
       "mode": "755",
-      "sha256": "8c25714263f6c633b0cb665eb1fe38f9ba9077092fc690f3b43f8742e3f44325"
+      "sha256": "da4e84e651b7db42f838a546a0f5f597b58358e94b7a970bcd90760f0d9c1bb8"
     },
     {
       "path": "ai-engineering/scripts/session-handoff.sh",
@@ -1995,5 +1995,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "0c32ad0c457e051302d52841acca40cf096cce2ff7e264d7ab4cfbf4fbca0850"
+  "content_digest": "b2465fee3fbb80f919ece7d6953b260d01b730860cd9563be477454e0b703128"
 }

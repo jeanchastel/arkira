@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Product CI security checks.
-# Usage: security-checks.sh <secrets|workflows|deps|rls> --base <sha> --mode <pr|full> --repo <path> [--db-url <url>]
+# Usage: security-checks.sh <secrets|workflows|deps|rls> --base <sha> --mode <pr|full> --repo <path>
+#        [--db-url <url> [--save <file> | --baseline <file>]]
 #
 # pr mode exits 1 with "SECURITY FAIL <check>: <id> <file>" lines when the
 # change adds a finding against --base. full mode reports every finding and
@@ -49,29 +50,36 @@
 #              with row level security off and the SECURITY DEFINER functions
 #              with no search_path setting, in the exposed schemas: public
 #              plus the [api] schemas in supabase/config.toml at HEAD, one
-#              row per function overload. Report only in both modes (operator
-#              decision, 2026-12-09): every object reports, an ignored one
-#              prints as ignored, and the check exits 0 unless psql fails.
-#              Gating returns in candidate B4, which diffs the catalog before
-#              and after the change's migrations.
+#              row per function overload. Every object reports and an
+#              ignored one prints as ignored. --save <file> writes the rows to
+#              <file> and reports nothing. --baseline <file> takes rows saved
+#              that way, from the base schema: in pr mode a row absent from
+#              the baseline fails as "SECURITY FAIL rls: <kind> <name>". Rows
+#              compare whole, a function's identity arguments included, so a
+#              new or replaced overload of an uncovered function fails too;
+#              output and ignore ids stay the name. Without --baseline, or in full
+#              mode, the check is report only and exits 0 unless psql fails.
 set -euo pipefail
 
 die() {
   printf 'security-checks: %s\n' "$1" >&2
   exit 2
 }
-usage='usage: security-checks.sh <secrets|workflows|deps|rls> --base <sha> --mode <pr|full> --repo <path> [--db-url <url>]'
+usage='usage: security-checks.sh <secrets|workflows|deps|rls> --base <sha> --mode <pr|full> --repo <path> [--db-url <url> [--save <file> | --baseline <file>]]'
 rls_sql="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/rls-coverage.sql" || die 'cannot find rls-coverage.sql'
 
 [[ "$#" -ge 1 ]] || die "$usage"
 check=$1
 shift
-base='' mode='' repo='' db_url=''
+base='' mode='' repo='' db_url='' save='' baseline=''
 while [[ "$#" -gt 0 ]]; do
   case "$1" in
-    --base|--mode|--repo|--db-url)
+    --base|--mode|--repo|--db-url|--save|--baseline)
       [[ "$#" -ge 2 ]] || die "$usage"
-      case "$1" in --base) base=$2 ;; --mode) mode=$2 ;; --repo) repo=$2 ;; --db-url) db_url=$2 ;; esac
+      case "$1" in
+        --base) base=$2 ;; --mode) mode=$2 ;; --repo) repo=$2 ;; --db-url) db_url=$2 ;;
+        --save) save=$2 ;; --baseline) baseline=$2 ;;
+      esac
       shift 2
       ;;
     *) die "$usage" ;;
@@ -81,6 +89,8 @@ case "$check" in secrets|workflows|deps|rls) ;; *) die "$usage" ;; esac
 [[ "$mode" == pr || "$mode" == full ]] || die "$usage"
 [[ -n "$repo" ]] || die "$usage"
 [[ "$check" != rls || -n "$db_url" ]] || die "$usage"
+[[ -z "$save$baseline" || ( "$check" == rls && ( -z "$save" || -z "$baseline" ) ) ]] || die "$usage"
+[[ -z "$baseline" || -f "$baseline" ]] || die "--baseline $baseline is not a file"
 cd -- "$repo" || die "cannot enter $repo"
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] && git rev-parse -q --verify "$base^{commit}" >/dev/null \
   || die "--base must be a commit in $repo"
@@ -264,7 +274,7 @@ scan_deps() {
 }
 
 scan_rls() {
-  local schemas=public name kind object problem
+  local schemas=public name
   # The [api] schemas array, single or multi-line, from the candidate's config.
   if git cat-file -e HEAD:supabase/config.toml 2>/dev/null; then
     while IFS= read -r name; do
@@ -281,14 +291,23 @@ scan_rls() {
     cat "$work/psql.log" >&2
     die 'psql failed to run the RLS coverage query'
   fi
-  if grep -Evq $'^(table|function)\t[^\t.]+\\.[^\t]+$' "$work/psql.out"; then
-    die 'psql printed a row that is not <kind> <schema>.<name>'
+  if grep -Evq $'^(table|function)\t[^\t.]+\\.[^\t]+(\t[^\t]*)?$' "$work/psql.out"; then
+    die 'psql printed a row that is not <kind> <schema>.<name> [<arguments>]'
   fi
-  # Report only: no row gates, in either mode.
-  while IFS=$'\t' read -r kind object; do
-    if [[ "$kind" == table ]]; then problem='RLS off'; else problem='no search_path'; fi
-    printf '%s\t%s\t%s\t%s\t%s\t0\n' "$object" "$kind" "$problem" "${object%%.*}" "${object#*.}"
-  done < "$work/psql.out" | sort > "$findings" || die 'could not read the RLS coverage rows'
+  if [[ -n "$save" ]]; then
+    cp -- "$work/psql.out" "$save" || die "could not write $save"
+    exit 0
+  fi
+  # A row gates when there is a baseline and no unmatched baseline row equals
+  # it. Without a baseline nothing gates.
+  awk -F '\t' -v OFS='\t' -v gate="${baseline:+1}" '
+    FILENAME == ARGV[1] { held[$0]++; next }
+    {
+      g = 0
+      if (gate) { if (held[$0] > 0) held[$0]--; else g = 1 }
+      schema = $2; sub(/\..*/, "", schema)
+      print $2, $1, ($1 == "table" ? "RLS off" : "no search_path"), schema, substr($2, length(schema) + 2), g
+    }' "${baseline:-/dev/null}" "$work/psql.out" | sort > "$findings" || die 'could not read the RLS coverage rows'
 }
 
 if [[ "$check" == secrets ]]; then
@@ -315,7 +334,11 @@ while IFS=$'\t' read -r id rule file line value gates; do
   elif [[ "$mode" == pr && "$gates" == 1 ]]; then
     result=fail
     failed=$((failed + 1))
-    printf 'SECURITY FAIL %s: %s %s\n' "$check" "$id" "$file"
+    if [[ "$check" == rls ]]; then
+      printf 'SECURITY FAIL rls: %s %s\n' "$rule" "$id"
+    else
+      printf 'SECURITY FAIL %s: %s %s\n' "$check" "$id" "$file"
+    fi
   else
     result=reported
     printf 'SECURITY REPORT %s: %s %s\n' "$check" "$id" "$file"
