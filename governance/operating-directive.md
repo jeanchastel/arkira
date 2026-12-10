@@ -96,3 +96,5 @@ prepare the next goal after the current one is merged and closed.
   operator. A row that `cli-freshness-check.sh --report` marks `[manual]`, or a
   gap that survives `--apply`, means the binary on `PATH` is not the tracked
   one.
+- One session per candidate. After a merge, write the checkpoint and start a
+  fresh session. Do not carry a long context into the next candidate.

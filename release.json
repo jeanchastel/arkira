@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "1b3556b7034cd4769d1eaa3492ad4c2092b7fcf2",
-  "version": "0.136.172",
+  "source_sha": "918d9064c62be3a388badc3dcd935fb37732c029",
+  "version": "0.136.173",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "b3053d2466b9aa469a0f0549b924791a333130712be9408d850099053989d1c3"
+      "sha256": "fc8caca5cd1d5fb42b622e7053a772794fc3d0414e98b3dabcc40ddd4af539ed"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "811fc13d814efea45cec245608f635c1ecb91019ebedf3f79fa2188682d55a63"
+      "sha256": "4c6843668911e54324771cf390e4faaf22b3746d2db05aeaa55bccbcdbcbb101"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "846c10e79e75eb12650eb12ba009e5acf9a8bd3953d875af232481b2d4a5536a"
+      "sha256": "7cc3f18ac14b848e5ef96651741965718926a6f47cb8ab5c40d71baa9c17eb21"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -462,7 +462,7 @@
     {
       "path": "ai-engineering/scripts/merge-current-pr.sh",
       "mode": "755",
-      "sha256": "d9fe3b63088254ea524537dbb3397f5d8a98e217438230d265d43d157f2acfcf"
+      "sha256": "619d98e310aa93ec25924dfe97ed810d90461cc6519b9f928fc118e42e23e124"
     },
     {
       "path": "ai-engineering/scripts/plan-ci-scope.mjs",
@@ -682,7 +682,7 @@
     {
       "path": "governance/operating-directive.md",
       "mode": "644",
-      "sha256": "150428d21bde01a378e110c55a5cb90984dde7faa43001c683410ddf3925f5f6"
+      "sha256": "d93c8cc4e63009c9e0a6d212898bba3f36ec814fc2b0d65e9dd61cd4012a72ea"
     },
     {
       "path": "governance/README.md",
@@ -1995,5 +1995,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "b2465fee3fbb80f919ece7d6953b260d01b730860cd9563be477454e0b703128"
+  "content_digest": "0c432978b025dfa5c5384c33ac4db5f2ca9fe487758ede2184e02bb6f4d16f84"
 }

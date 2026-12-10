@@ -416,3 +416,4 @@ fi
 if [ "$cleanup_failed" -ne 0 ]; then
   printf 'Merge verified; optional cleanup incomplete.\n' >&2
 fi
+printf 'PR merged. Start a fresh session; checkpoint is written.\n'
