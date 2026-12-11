@@ -6,17 +6,13 @@ role_manage_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 . "$role_manage_dir/role-runtime.sh"
 
 role_manage_usage() {
-  printf 'usage: role-manage.sh status|doctor|set [--user]|test|reset [--user]|repair\n' >&2
+  printf 'usage: role-manage.sh status|doctor|set --user|test|reset --user\n' >&2
   return 2
 }
 
-# --user targets ~/.arkira/roles.json, which governs every repo without its own roles.json.
+# The only override is ~/.arkira/roles.json, per machine. A repository cannot move a role.
 role_manage_scope_root() {
-  if [[ "${ROLE_MANAGE_USER:-0}" == 1 ]]; then
-    printf '%s' "${ARKIRA_ROLE_HOME:-$HOME}"
-  else
-    arkira_repo_root
-  fi
+  printf '%s' "${ARKIRA_ROLE_HOME:-$HOME}"
 }
 
 role_manage_current_is_invalid() {
@@ -98,21 +94,13 @@ role_manage_rtk_status() {
 }
 
 role_manage_status() {
-  local repo config role provider model adapter auth=ok rc=0 instructions efforts source_file
-  repo="$(arkira_repo_root)" || return 16
-  config="$repo/.arkira/roles.json"
-  if [[ -e "$config" || -L "$config" ]]; then
-    if ! arkira_validate_role_candidate "$config"; then
-      printf 'ERROR: %s\n' "$(arkira_role_config_error "$config")" >&2
+  local role provider model adapter auth=ok rc=0 instructions efforts source_file
+  if source_file="$(arkira_role_config_file 2>/dev/null)"; then
+    if ! arkira_validate_role_candidate "$source_file"; then
+      printf 'ERROR: %s: %s\n' "$source_file" "$(arkira_role_config_error "$source_file")" >&2
       return 16
     fi
-  fi
-  if source_file="$(arkira_role_config_file 2>/dev/null)"; then
-    if [[ "$source_file" == "$config" ]]; then
-      printf 'source\trepo\tpath=%s\n' "$source_file"
-    else
-      printf 'source\tuser\tpath=%s\n' "$source_file"
-    fi
+    printf 'source\tuser\tpath=%s\n' "$source_file"
   else
     printf 'source\tcatalog\tpath=%s\n' "$(arkira_model_catalog_file)"
   fi
@@ -161,8 +149,7 @@ role_manage_doctor() {
     }
   done
   repo="$(arkira_repo_root)" || return 16
-  config="$repo/.arkira/roles.json"
-  if [[ -f "$config" && ! -L "$config" ]]; then
+  if config="$(arkira_role_config_file 2>/dev/null)" && [[ -f "$config" && ! -L "$config" ]]; then
     arkira_validate_json_schema "$role_schema" "$config" || {
       printf 'ERROR: roles.json does not match roles-schema.json\n' >&2
       rc=16
@@ -198,7 +185,7 @@ role_manage_test() {
 role_manage_publish() {
   local candidate=$1 repo config invalid=0
   repo="$(role_manage_scope_root)" || return 16
-  if [[ "${ROLE_MANAGE_USER:-0}" == 1 && ! -d "$repo/.arkira" ]]; then
+  if [[ ! -d "$repo/.arkira" ]]; then
     mkdir -m 700 -- "$repo/.arkira" || return 1
   fi
   config="$repo/.arkira/roles.json"
@@ -210,21 +197,11 @@ role_manage_publish() {
   arkira_write_role_config "$repo" "$candidate"
 }
 
+# Removing the machine override, even a broken one, returns every role to the catalog.
 role_manage_reset() {
-  local candidate
-  # A user-scope reset removes the override so resolution falls back to the catalog.
-  if [[ "${ROLE_MANAGE_USER:-0}" == 1 ]]; then
-    local home="${ARKIRA_ROLE_HOME:-$HOME}"
-    [[ -e "$home/.arkira" || -L "$home/.arkira" ]] || return 0
-    arkira_safe_remove_file "$home" .arkira/roles.json
-    return
-  fi
-  candidate="$(mktemp "${TMPDIR:-/tmp}/arkira-roles.XXXXXX")" || return 1
-  arkira_mission_default_json > "$candidate"
-  role_manage_publish "$candidate"
-  local rc=$?
-  rm -f -- "$candidate"
-  return "$rc"
+  local home="${ARKIRA_ROLE_HOME:-$HOME}"
+  [[ -e "$home/.arkira" || -L "$home/.arkira" ]] || return 0
+  arkira_safe_remove_file "$home" .arkira/roles.json
 }
 
 role_manage_set() {
@@ -251,14 +228,17 @@ role_manage_main() {
   local command=${1:-}
   shift || true
   if [[ "${1:-}" == --user ]]; then
-    case "$command" in set|reset) ROLE_MANAGE_USER=1; shift ;; *) role_manage_usage; return ;; esac
+    case "$command" in set|reset) shift ;; *) role_manage_usage; return ;; esac
+  elif [[ "$command" == set || "$command" == reset ]]; then
+    printf 'ERROR: the Arkira harness owns roles and models; a repository cannot set them. Use %s --user for a machine override.\n' "$command" >&2
+    return 2
   fi
   case "$command" in
     status) [[ "$#" -eq 0 ]] || { role_manage_usage; return; }; role_manage_status ;;
     doctor) [[ "$#" -eq 0 ]] || { role_manage_usage; return; }; role_manage_doctor ;;
     set) [[ "$#" -ge 2 && "$#" -le 3 ]] || { role_manage_usage; return; }; role_manage_set "$@" ;;
     test) [[ "$#" -eq 1 ]] || { role_manage_usage; return; }; role_manage_test "$@" ;;
-    reset|repair) [[ "$#" -eq 0 ]] || { role_manage_usage; return; }; role_manage_reset ;;
+    reset) [[ "$#" -eq 0 ]] || { role_manage_usage; return; }; role_manage_reset ;;
     *) role_manage_usage ;;
   esac
 }

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "3c4fabb600d2a38ae5e390093395d5d29995eb35",
-  "version": "0.136.174",
+  "source_sha": "a2b7548593189ef02b5f5ce575654d189a6cc83d",
+  "version": "0.136.175",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "26e4ffaec4338182fbdaeb105f029a81acec5148eb053548efb1957a0c0c0933"
+      "sha256": "3304e3df8b2d57be5e3dbd2d4370b760f066538f31c4f7d1af7b63c463268df2"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "bef4c8b4bd18da792aa0f57ffbd8889641c8e70c99f64f32bea9d46405a725b3"
+      "sha256": "7ad5c70994ffce97578d10b20dc926fa9694338939a9a69032112bbdd2f21d1c"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "64e51e8efe15acfe7db1cabe4c983feb3997a5bc5069ede34a8200f315d917af"
+      "sha256": "6aa38d337537275224118a652d44b5055dcb3d48b3405eedd7c2eb8e6a18d1bc"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -137,7 +137,7 @@
     {
       "path": "ai-engineering/distribution/context.sh",
       "mode": "644",
-      "sha256": "67407cd1bdac89d91b173725a08b6f77eb20160c1137cd9d8e39ce42eebc5929"
+      "sha256": "5226003cdd62fcc55481402a9f68d64e695a9a1e7bfda659602d49caeef0ee87"
     },
     {
       "path": "ai-engineering/distribution/migration-transaction.sh",
@@ -347,7 +347,7 @@
     {
       "path": "ai-engineering/runtime/role-manage.sh",
       "mode": "755",
-      "sha256": "2617110e5f282715181542099355a3e0f62a66c175238e83c48d23f4c8518ace"
+      "sha256": "d92cf7a3ab7072c669545ff9d0620d33deb9f082831e84fde6a2e73f72276e38"
     },
     {
       "path": "ai-engineering/runtime/role-run.sh",
@@ -357,7 +357,7 @@
     {
       "path": "ai-engineering/runtime/role-runtime.sh",
       "mode": "755",
-      "sha256": "8958b4f22eabe23a9ef8446bd52d8d09773ab3f12b9a28bac1c792ea6c061532"
+      "sha256": "4e03abfe1aabb748571b80e3e20c3b7ad40e06c83dea6004205ed088c1682a80"
     },
     {
       "path": "ai-engineering/runtime/schemas/risk-paths.json",
@@ -577,7 +577,7 @@
     {
       "path": "commands/arkira-role.md",
       "mode": "644",
-      "sha256": "5a960cbfbb5b512007ba92dd52c7e9dce47d01c69dae94c8fc4a9e6a0b9fe564"
+      "sha256": "006cd0400a5dafd0b8a7fe65f37e7c356a252c052c172322d141ae9169aa5d88"
     },
     {
       "path": "commands/arkira-sync.md",
@@ -672,7 +672,7 @@
     {
       "path": "governance/model-selection-standard.md",
       "mode": "644",
-      "sha256": "fec1eb0f1d9c82f7e2c6cd7a261781c44db53dd562609e6012f1fcd6fdce4779"
+      "sha256": "b99a496d4c8a796629ede670657350dd50a3cd19cb2629467e2e18c339683525"
     },
     {
       "path": "governance/next-steps-standard.md",
@@ -1995,5 +1995,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "cfdc760dfa763fa60deac08615ecd12c997e423ce6ea37af2bf523c52309c8a0"
+  "content_digest": "ff16012f66c97b8b12f142313ab8ab57aba91d168132370a0b71cca547ade0c2"
 }

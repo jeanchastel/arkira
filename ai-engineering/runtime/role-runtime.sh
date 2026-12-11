@@ -213,13 +213,19 @@ arkira_repo_root() {
   fi
 }
 
+# The harness owns roles and models. A repository roles.json is no longer read, and skipping it
+# silently would let the operator believe it is active, so its presence fails resolution.
+arkira_reject_repo_role_config() {
+  local repo config
+  repo="$(arkira_repo_root)" || return 0
+  config="$repo/.arkira/roles.json"
+  [[ -e "$config" || -L "$config" ]] || return 0
+  arkira_error 16 "$config is no longer read: roles and models come from the harness. Delete it; use /arkira-role set --user for a machine override"
+}
+
+# Only the per-machine override exists; without it the catalog applies.
 arkira_role_config_file() {
-  local repo user_home
-  repo="$(arkira_repo_root)" || return 1
-  if [[ -f "$repo/.arkira/roles.json" || -L "$repo/.arkira/roles.json" ]]; then
-    printf '%s' "$repo/.arkira/roles.json"
-    return 0
-  fi
+  local user_home
   user_home="${ARKIRA_ROLE_HOME:-$HOME}"
   if [[ -f "$user_home/.arkira/roles.json" || -L "$user_home/.arkira/roles.json" ]]; then
     printf '%s' "$user_home/.arkira/roles.json"
@@ -344,9 +350,10 @@ arkira_write_role_config() {
 arkira_resolve_role() {
   local role=${1:-} field=${2:-provider} config provider model quick_model='' adapter='' required
   case "$role" in planner|executor|verifier) ;; *) arkira_error 16 "unknown role; use planner, executor, or verifier"; return ;; esac
+  arkira_reject_repo_role_config || return
   if config="$(arkira_role_config_file 2>/dev/null)"; then
     arkira_validate_role_config_shape "$config" || {
-      arkira_error 16 "invalid roles.json; run arkira-role doctor or repair"
+      arkira_error 16 "invalid $config; run arkira-role doctor or reset --user"
       return
     }
     provider="$(jq -r --arg role "$role" '.roles[$role].provider' "$config")"
