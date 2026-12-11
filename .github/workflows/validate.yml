@@ -302,6 +302,16 @@ jobs:
           SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/security-checks.sh" deps --base "$SECURITY_BASE" --mode "$SECURITY_MODE" --repo product
+      # Roles and models come from the harness. A pull request fails only on a
+      # role line it adds or edits; existing lines report until cleanup lands.
+      - name: Role text check
+        working-directory: product
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          SECURITY_BASE: ${{ needs.plan.outputs.base }}
+          SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
+          BASH_ENV: ""
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/role-text-check.sh" --base "$SECURITY_BASE" --mode "$SECURITY_MODE"
       - name: Export declared product environment
         # The build reads it too; Next.js inlines only NEXT_PUBLIC_ names into client code.
         if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split'

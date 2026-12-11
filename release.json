@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "537c8d6ffc9033ad808741542b64d1171bcd7451",
-  "version": "0.136.176",
+  "source_sha": "b194b6a6122f157b24b70a999554b2a03aeb7adf",
+  "version": "0.136.177",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "d5cf943fdc5fe147107ca77b8f3741f76178c4856859b54f0e84e0c93d81dcd3"
+      "sha256": "031c81336bbe43e4d330b70603057ab99b8126614cadd3d4bb4a3b4444e96035"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "f1979275d60b3a90e392b25ce26add67226c787404e9c0d2b6759fe12f28f0d7"
+      "sha256": "53e2f4c7916ad960442561d65819a989c976414d496f2d1658ef815475af0a26"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "3716cdd764fc95f2be03b6d7af2585fba7084c50b58ce10ab4a6ce02561fac75"
+      "sha256": "5ee49fbcab3915958bcdfc3faeb2d170161d6aadcfedc30a282c53849a75b425"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -37,7 +37,7 @@
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "15cd37c6d8fd821f02c54a7aa4fa480c66827cf122d96aa9d74e33be3d34acd2"
+      "sha256": "169187ef3a5b7503ac6fdc9895a84a8370c68fec78c56a997862c93b42f22259"
     },
     {
       "path": ".gitleaks.toml",
@@ -483,6 +483,11 @@
       "path": "ai-engineering/scripts/rls-coverage.sql",
       "mode": "644",
       "sha256": "bd9a77a4e2c69cbe0a175002067906752ab110e4ad53b4563b5f1be2b9b58581"
+    },
+    {
+      "path": "ai-engineering/scripts/role-text-check.sh",
+      "mode": "755",
+      "sha256": "f01bceae4e63fcaa5b02f4edd4a1adbf100bf0503b139a01668540f89ee07601"
     },
     {
       "path": "ai-engineering/scripts/run-documentation-gate.sh",
@@ -1995,5 +2000,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "e87da315ce5cfdc4271c3ac4d6dba35312c6484b2e5b65b02856d9091c71ff9c"
+  "content_digest": "4cfb34e777c60ad6b877a9b5514da45f56639620ce48e411274070cc6c8af93a"
 }
