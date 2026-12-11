@@ -302,8 +302,8 @@ jobs:
           SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/security-checks.sh" deps --base "$SECURITY_BASE" --mode "$SECURITY_MODE" --repo product
-      # Roles and models come from the harness. A pull request fails only on a
-      # role line it adds or edits; existing lines report until cleanup lands.
+      # Roles and models come from the harness. Any role line in AGENTS.md,
+      # CLAUDE.md or CODEX.md outside a managed region fails the check.
       - name: Role text check
         working-directory: product
         env:

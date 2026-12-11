@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "06e1113a56953d702bee4da974a2a1396c4d701f",
-  "version": "0.136.178",
+  "source_sha": "c50726d5fad073726d565b32822ab81fd466bedb",
+  "version": "0.136.179",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "5708f30bd861439f81a4990012134a3e593977f96efce377f78dd35008668ec3"
+      "sha256": "8dad0029f898608856136631bff3c30fa61fb15d14055a74c908d9c9f4a655aa"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "c287ce6b7f5187611ff6555f4fbc8654079ef6869dd638629bf9fe98b9dde179"
+      "sha256": "b443cbb21cac58200ff4466d328416e5009c7bb2a45d43e941df1e5dd1ca52ab"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "cdbf95967c06dee216f332e19518d9676fdc33b6365c82db9ebc2eb70bbd8ec2"
+      "sha256": "3beb9f70f9159bd6154de01d21b281be11ed1e177dcfb48b58c8c4fc5c301122"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -37,7 +37,7 @@
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "169187ef3a5b7503ac6fdc9895a84a8370c68fec78c56a997862c93b42f22259"
+      "sha256": "db6e779732e635b012ba1c666aafb3a18aced36fc6f58e552facf519724029fb"
     },
     {
       "path": ".gitleaks.toml",
@@ -487,7 +487,7 @@
     {
       "path": "ai-engineering/scripts/role-text-check.sh",
       "mode": "755",
-      "sha256": "f01bceae4e63fcaa5b02f4edd4a1adbf100bf0503b139a01668540f89ee07601"
+      "sha256": "cf4a1433b61b3d1d71f23aa21bcc7f49f28ed5f23fb1f40c5dea8191f3714e27"
     },
     {
       "path": "ai-engineering/scripts/run-documentation-gate.sh",
@@ -2000,5 +2000,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "0a99bc0d0d9ac91e52dd2698d9b1c025d5e3dd15d393d37809be94e79328cf7b"
+  "content_digest": "3b170a0a7395c56171166d54a855d762b94f96a70d6eb7953b8306bda0d583b5"
 }

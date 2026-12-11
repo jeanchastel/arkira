@@ -8,9 +8,9 @@
 # implementer, reviewer) and a model word (Claude, Codex, Opus, Sonnet, Fable,
 # Haiku, GPT, Gemini), case-insensitive whole words, as migration.mjs matches
 # them. Lines inside <!-- ARKIRA:MANAGED START/END --> regions are skipped.
-# pr mode exits 1 when the net diff from --base adds or edits such a line and
-# prints it as "ROLE TEXT FAIL <file>:<line>: <text>"; existing lines report as
-# "role text: ..." and pass. full mode reports every line and exits 0.
+# Each such line prints as "ROLE TEXT FAIL <file>:<line>: <text>" and the check
+# exits 1. pr and full modes behave the same; --base and --mode stay for
+# callers that pass them.
 # Known limit: a pull request can wrap its own line in managed markers.
 set -euo pipefail
 
@@ -34,28 +34,19 @@ done
 failed=0
 while IFS= read -r -d '' file; do
   case "/$file" in */AGENTS.md|*/CLAUDE.md|*/CODEX.md) ;; *) continue ;; esac
-  added=''
-  if [[ "$mode" == pr ]]; then
-    # With -U0 every new-side line of a hunk is an added or edited line.
-    added="$(git diff --no-color --no-ext-diff --no-textconv -U0 "$base" HEAD -- "$file" | perl -ne '
-      next unless /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/;
-      my ($start, $count) = ($1, defined $2 ? $2 : 1);
-      print "$_\n" for $start .. $start + $count - 1;')"
-  fi
-  git show "HEAD:$file" | ADDED="$added" FILE="$file" perl -ne '
-    BEGIN { %added = map { $_ => 1 } split " ", $ENV{ADDED} }
+  git show "HEAD:$file" | FILE="$file" perl -ne '
     if (/^<!-- ARKIRA:MANAGED START\b/) { $in = 1; next }
     if (/^<!-- ARKIRA:MANAGED END\b/) { $in = 0; next }
     next if $in;
     next unless /\b(?:planner|executor|verifier|implementation|implementer|reviewer)\b/i
       && /\b(?:claude|codex|opus|sonnet|fable|haiku|gpt|gemini)\b/i;
     s/\r?\n\z//;
-    if ($added{$.}) { print "ROLE TEXT FAIL $ENV{FILE}:$.: $_\n"; $failed = 1 }
-    else { print "role text: $ENV{FILE}:$.: $_\n" }
+    print "ROLE TEXT FAIL $ENV{FILE}:$.: $_\n";
+    $failed = 1;
     END { exit($failed ? 1 : 0) }' || failed=1
 done < <(git ls-tree -r -z --name-only HEAD)
 
 if [[ "$failed" -eq 1 ]]; then
-  printf 'role-text-check: roles and models come from the harness; remove the added lines above\n' >&2
+  printf 'role-text-check: roles and models come from the harness; remove the lines above\n' >&2
   exit 1
 fi
