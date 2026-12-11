@@ -192,28 +192,45 @@ export function planMigration(repoPath, sourcePath, release = null) {
       ciSupport.mode !== 0o644)) {
     fail('managed CI support ownership or drift conflict: ' + ciSupportPath);
   }
-  let agents = read(repo, 'AGENTS.md')?.bytes.toString() || '';
+  // latin1 maps each byte to one character, so untouched bytes round-trip exactly.
+  let agents = read(repo, 'AGENTS.md')?.bytes.toString('latin1') || '';
+  // Roles come from the harness. The retired overlay migration (0.136.19) wrote
+  // these blocks with sha = sha256(source + "\0" + body); drop one only while
+  // its bytes still match, and keep a locally edited one for the owner.
+  const kept = [];
+  let removed = false;
+  agents = agents.replace(/((?<=\n)\n)?(?:## Migrated Role Context\n\n)?<!-- ARKIRA:MIGRATED-ROLE source=(\S+) sha=([a-f0-9]{64}) -->\n([\s\S]*?)\n<!-- ARKIRA:MIGRATED-ROLE END source=\2 -->(?:\n|$)/g,
+    (block, blank = '', target, sha, body, offset, text) => {
+      if (hash(Buffer.from(target + '\0' + body, 'latin1')) !== sha) { kept.push('AGENTS.md'); return block; }
+      removed = true;
+      // Keep the blank line before the heading when text follows without one.
+      return [undefined, '\n'].includes(text[offset + block.length]) ? '' : blank;
+    });
   if (central) {
     const expected = ciCanonical;
     if (!ci || ![caller, fixtureCaller, previousCaller, previousFixtureCaller].includes(expected) ||
         ci.mode !== 0o644 || !agents.includes(pointer)) {
       fail('central context or CI drift; preserve and review');
     }
+    if (removed) change('AGENTS.md', Buffer.from(agents, 'latin1'));
   }
   if (!central) {
     for (const overlay of ['CLAUDE.md', 'CODEX.md']) {
       const before = read(repo, overlay);
       if (before) {
-        const outside = before.bytes.toString();
+        // A role-assignment line (a role word and a model word) is stale text.
+        const outside = before.bytes.toString('latin1').split('\n').filter(line =>
+          !(/\b(planner|executor|verifier|implementation|implementer|reviewer)\b/i.test(line) &&
+            /\b(claude|codex|opus|sonnet|fable|haiku|gpt|gemini)\b/i.test(line))).join('\n');
         // Only the known generated heading is disposable. Every other outside
-        // byte is preserved in the shared project-owned area before replacement.
+        // non-role byte is preserved in the shared project-owned area before replacement.
         if (!/^# (Claude Code|Codex CLI) Context\r?\n\s*$/.test(outside) && outside) {
           agents += '\n## Preserved ' + overlay + ' context\n\n' + outside;
         }
       }
       change(overlay, 'READ FIRST: `AGENTS.md` is the shared repository context.\nFollow its central harness entrypoint and project-owned instructions.\n');
     }
-    change('AGENTS.md', agents + '\n' + pointer);
+    change('AGENTS.md', Buffer.from(agents + '\n' + pointer, 'latin1'));
   }
   // Drop obsolete installed snapshot provenance, not project preferences.
   const preferences = { ...config.harness };
@@ -232,7 +249,7 @@ export function planMigration(repoPath, sourcePath, release = null) {
   change(deliveryGuardPath, deliveryGuardTemplate.bytes, deliveryGuardTemplate.mode);
   return { schema_version: 1, ready: true, repo,
     head: git(repo, ['rev-parse', 'HEAD']).toString().trim(),
-    selection: config.harness, changes };
+    selection: config.harness, changes, kept };
 }
 
 function validatePlan(plan) {
@@ -367,6 +384,7 @@ function reportDashGuard(repo, apply, cleanup = removeLegacyDashGuard) {
 
 export function reportMigration({ repo, plan, receipt, release, apply }, cleanup = removeLegacyDashGuard) {
   reportDashGuard(repo, apply, cleanup);
+  for (const kept of new Set(plan.kept)) console.error('kept locally edited: ' + kept);
   console.log(JSON.stringify({ applied: apply, preview_only: !apply, receipt,
     release_sha: release?.sha, head: plan.head, selection: plan.selection,
     channel_pin: apply ? 'release SHA'
