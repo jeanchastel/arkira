@@ -132,7 +132,7 @@ scan_secrets() {
   # net diff, or the whole tree. Scratch objects go to $work; the repository
   # is only read.
   objects="$(git rev-parse --path-format=absolute --git-path objects)"
-  export GIT_ALTERNATE_OBJECT_DIRECTORIES="$objects" GIT_OBJECT_DIRECTORY="$work/objects"
+  export GIT_ALTERNATE_OBJECT_DIRECTORIES="$objects${GIT_ALTERNATE_OBJECT_DIRECTORIES:+:$GIT_ALTERNATE_OBJECT_DIRECTORIES}" GIT_OBJECT_DIRECTORY="$work/objects"
   mkdir "$work/objects"
   [[ "$mode" == full ]] || parent=(-p "$base")
   scratch="$(git -c user.name=security-checks -c user.email=security-checks@example.invalid \
