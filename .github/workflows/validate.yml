@@ -44,7 +44,7 @@ permissions:
 jobs:
   plan:
     name: plan
-    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
     # pull-requests: read lets the scope step read the pull request's labels.
     permissions:
       contents: read
@@ -231,13 +231,13 @@ jobs:
   fast:
     name: fast
     needs: plan
-    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
     outputs:
       node_version: ${{ steps.node.outputs.version }}
     env:
       ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.base }}
       # arkira-mac mounts this repo's own VM store at /store; hosted runs keep the GitHub cache.
-      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && '/store' || '' }}
+      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && '/store' || '' }}
     steps:
       - name: Configure runner package caches
         if: needs.plan.outputs.shape != 'report-only'
@@ -459,11 +459,11 @@ jobs:
     name: database
     needs: plan
     if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split' && needs.plan.outputs.database_required == 'true'
-    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
     env:
       ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.contract_base }}
       # arkira-mac mounts this repo's own VM store at /store; hosted runs keep the GitHub cache.
-      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && '/store' || '' }}
+      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && '/store' || '' }}
     steps:
       - name: Configure runner package caches
         env:
@@ -562,11 +562,11 @@ jobs:
       fail-fast: false
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.shard_list) }}
-    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
     env:
       ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.contract_base }}
       # arkira-mac mounts this repo's own VM store at /store; hosted runs keep the GitHub cache.
-      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && '/store' || '' }}
+      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && '/store' || '' }}
       # The contract's browser.browsers, space-separated.
       ARKIRA_BROWSERS: ${{ needs.plan.outputs.browsers }}
     steps:
@@ -755,7 +755,7 @@ jobs:
     name: validate
     if: always()
     needs: [plan, fast, database, browser]
-    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
     steps:
       - name: Require every applicable validation phase
         env:

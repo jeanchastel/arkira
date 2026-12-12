@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "50079b1436d302f9fb7376531dc3d902420d2125",
-  "version": "0.136.184",
+  "source_sha": "0470f7e3e74454e68233c86ad46f749b72896d58",
+  "version": "0.136.185",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "e3f1e2d8b8b69d7a4ce0dd9b5733ebde6cb38bd13ea7e6cb95750f9f646d9b2d"
+      "sha256": "42eab81fbe4743891007f1d7adc293faaf80dd47b3479b2da32a23b633ba38dc"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "0d01ba6329c99c1cccb1d1c0cdfd50b194e6cc50889d9bd1bb4ca883c86fba5f"
+      "sha256": "9f5e68d6b414b6f0ceefb30ed17eddbb4f1640f1499dcb27a6d822beb4286e5f"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "670622dc4aab43cb1d221578266ac60920d8da0f48c0c54efd716542973cffea"
+      "sha256": "9b56fe6a0fc516581ca500291d123819f7d213509e174526d294b6d46174a923"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -32,12 +32,12 @@
     {
       "path": ".github/workflows/cache-warm.yml",
       "mode": "644",
-      "sha256": "10ce8dc83256c644de6bbfe6f2209d47f4f608cdcdd064667af4d88aa3a85927"
+      "sha256": "a692e843164518f0b39dd70b5e549ad888bed8291e3ed7662c214936ec4fd163"
     },
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "6dbfbc940fc3bff39a72730b514890659429a449368cf639ce238ba0dc775edc"
+      "sha256": "92085239ac5e189421c05e072170161f47991a453b2ecfa4356e317e46c7098c"
     },
     {
       "path": ".gitleaks.toml",
@@ -2025,5 +2025,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "f88eba12ea82c2d7e2d4d8e7d4ce1ea1eba08303a0b8c0c41481b73e0de36826"
+  "content_digest": "fea0e3714b836ffae39cc9739c508a061ff3aa635307b4ce4ff7618c84e5c631"
 }

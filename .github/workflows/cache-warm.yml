@@ -9,8 +9,8 @@ jobs:
   warm:
     name: warm
     # arkira-mac jobs use the repo's VM store, so there is nothing to warm there.
-    if: ${{ !(vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) }}
-    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private) && 'arkira-mac' || 'ubuntu-latest' }}
+    if: ${{ !(vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') }}
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
     steps:
       - name: Configure runner caches
         id: caches
