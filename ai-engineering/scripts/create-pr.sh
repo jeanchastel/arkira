@@ -102,7 +102,9 @@ current_branch="$(git branch --show-current)"
   || die "working tree is dirty; commit or discard changes before creating a PR."
 
 local_branch_sha="$(git rev-parse HEAD)"
-existing_pr_count="$(gh pr list --head "$current_branch" --state all --json number --jq 'length')"
+# Only open pull requests count. A closed one on the same branch name, such
+# as an earlier repin for the same version, leaves nothing to refresh.
+existing_pr_count="$(gh pr list --head "$current_branch" --state open --json number --jq 'length')"
 retry_pr_url=""
 refresh_pr_url=""
 if [ "$existing_pr_count" != 0 ]; then
@@ -112,7 +114,7 @@ if [ "$existing_pr_count" != 0 ]; then
   # on synchronize; a second pull request would only duplicate the review.
   open_pr_url="$(gh pr list --head "$current_branch" --state open --json url --jq 'if length == 1 then .[0].url else empty end')"
   [ -n "$open_pr_url" ] \
-    || die "a PR already exists for branch '$current_branch', but no unique open pull request can be refreshed."
+    || die "more than one open PR exists for branch '$current_branch'; close the extras so one can be refreshed."
   if [ "$auto_merge" -eq 1 ] && [ "$supersedes_count" -gt 0 ]; then
     retry_pr_url="$open_pr_url"
   else
