@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "f86df6af5214d3a71954ad26af92d496a3706287",
-  "version": "0.136.183",
+  "source_sha": "50079b1436d302f9fb7376531dc3d902420d2125",
+  "version": "0.136.184",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "b58d2ef6af12aef771168212f5134a3274950f73bfba408a6ff4536686311eb7"
+      "sha256": "e3f1e2d8b8b69d7a4ce0dd9b5733ebde6cb38bd13ea7e6cb95750f9f646d9b2d"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "db3d70829cfb9e86defc936c885fa54a389a609f1d3a30189c6dc189403e16e5"
+      "sha256": "0d01ba6329c99c1cccb1d1c0cdfd50b194e6cc50889d9bd1bb4ca883c86fba5f"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "20fe20ed6bbd16658472a800a80bcc79175f2d20b801af338f990c993c416011"
+      "sha256": "670622dc4aab43cb1d221578266ac60920d8da0f48c0c54efd716542973cffea"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -2025,5 +2025,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "d5a390d149fd5f019cdf66a77d227b3169b9c9231ce5424feeb1f9e62436945c"
+  "content_digest": "f88eba12ea82c2d7e2d4d8e7d4ce1ea1eba08303a0b8c0c41481b73e0de36826"
 }
