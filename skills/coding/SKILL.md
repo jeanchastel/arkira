@@ -20,6 +20,8 @@ Work that changes flows or navigation also reads `skills/ux-audit/references/bui
 Work on social surfaces (profiles, posts, comments, DMs, groups, media) also reads
 `skills/trust-safety-audit/references/build.md` there.
 A full security review of one product (not one diff) uses `skills/security-audit/SKILL.md` there.
+Code quality rules are in `governance/code-quality-standard.md`; follow them on every change.
+Names of files, identifiers, branches, migrations, and tickets follow `governance/naming-standard.md`.
 
 Reuse maintained accessible primitives for dialogs, menus, forms, focus management, and keyboard
 behavior. Verify the actual interaction, labels, focus restoration, error state, and relevant screen

@@ -90,6 +90,9 @@ See `governance/model-selection-standard.md` in the resolved Arkira plugin.
 
 ## AI Slop Detection
 
+`governance/code-quality-standard.md` defines what each smell means and the rule that replaces it.
+`governance/naming-standard.md` sets the rules for new names.
+
 ### Watch For
 
 - placeholder logic

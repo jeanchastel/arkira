@@ -15,6 +15,8 @@ remains the conventional `AGENTS.md`.
 - [session-segmentation-standard.md](./session-segmentation-standard.md): semantic conversation boundaries and provider-neutral handoffs
 - [sync-standard.md](./sync-standard.md): `/arkira-sync` two-tier merge policy
 - [model-selection-standard.md](./model-selection-standard.md): `model_selection_policy` (whole-task quality, time, and tokens)
+- [naming-standard.md](./naming-standard.md): one priority scale and naming rules for tickets, files, and Supabase objects; product CI reports drift
+- [code-quality-standard.md](./code-quality-standard.md): code quality rules the Executor follows and the Verifier checks (error handling, shape, structure, comments, tests, security); product CI reports drift on changed lines
 - [mode-routing-standard.md](./mode-routing-standard.md): execution-mode policy
 - [eval-standard.md](./eval-standard.md): eval discipline for non-deterministic agent output
 - [self-improving-standard.md](./self-improving-standard.md): `self_improving_claude_md` propose-only reflection policy

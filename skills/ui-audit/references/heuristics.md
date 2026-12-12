@@ -2,14 +2,16 @@
 
 ## Severity (Nielsen 0-4 scale, rated by user consequence × frequency)
 
-| Rating | Label | Meaning |
-|---|---|---|
-| 4 | Blocker | User cannot complete a core task, risks irreversible loss, or hits a keyboard trap or dead end |
-| 3 | Major | Significant friction or misunderstanding on a core path; many users hesitate or get it wrong |
-| 2 | Minor | Noticeable on secondary paths, or costs seconds on a core path; inconsistency users notice |
-| 1 | Cosmetic | Polish: alignment, an off-scale value, a slightly-off tone |
+| Rating | Label | Report as | Meaning |
+|---|---|---|---|
+| 4 | Blocker | `P0` | User cannot complete a core task, risks irreversible loss, or hits a keyboard trap or dead end |
+| 3 | Major | `P1` | Significant friction or misunderstanding on a core path; many users hesitate or get it wrong |
+| 2 | Minor | `P2` | Noticeable on secondary paths, or costs seconds on a core path; inconsistency users notice |
+| 1 | Cosmetic | `P3` | Polish: alignment, an off-scale value, a slightly-off tone |
 
-Severity 3 and 4 need a named contract and visible evidence (rendered or file:line).
+Reports write the P value alone, with level names from `governance/root-agents.md`. Ordering still follows consequence × frequency, not the P number.
+
+Severity 3 and 4 (`P1` and `P0`) need a named contract and visible evidence (rendered or file:line).
 
 ## Nielsen's 10 usability heuristics (cite as "Nielsen #N")
 

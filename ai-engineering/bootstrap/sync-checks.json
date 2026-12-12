@@ -366,6 +366,18 @@
     "scope": "install"
   },
   {
+    "source": "governance/code-quality-standard.md",
+    "target": "governance/code-quality-standard.md",
+    "profile": "*",
+    "scope": "install"
+  },
+  {
+    "source": "governance/naming-standard.md",
+    "target": "governance/naming-standard.md",
+    "profile": "*",
+    "scope": "install"
+  },
+  {
     "source": "governance/design-standard.md",
     "target": "governance/design-standard.md",
     "profile": "*",

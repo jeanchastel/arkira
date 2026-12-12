@@ -11,8 +11,9 @@ Layer A capabilities: `planning`, `repo_reading`. Layer B authority: none.
 ## Executor
 
 The Executor implements only the approved scope and runs focused validation in the same dispatched
-call whenever practical. It works test-first, applies the AI Slop Detection checklist while writing,
-keeps changes surgical, and avoids opportunistic cleanup. It never stages, commits, pushes,
+call whenever practical. It works test-first, applies the AI Slop Detection checklist and
+`governance/code-quality-standard.md` and `governance/naming-standard.md` while writing, keeps
+changes surgical, and avoids opportunistic cleanup. It never stages, commits, pushes,
 publishes, deploys, or mutates remote services. Role routing files are operator-owned; an Executor
 run that changes `.arkira/roles.json` in the repository or user home fails.
 

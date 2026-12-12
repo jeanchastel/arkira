@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "c50726d5fad073726d565b32822ab81fd466bedb",
-  "version": "0.136.179",
+  "source_sha": "627d66dffbc29a239996724475a1d244e8e143b2",
+  "version": "0.136.182",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "8dad0029f898608856136631bff3c30fa61fb15d14055a74c908d9c9f4a655aa"
+      "sha256": "46e429928d1840f39b567a92f37e122254350a4204d15b4acabf5abbfa74a4fe"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "b443cbb21cac58200ff4466d328416e5009c7bb2a45d43e941df1e5dd1ca52ab"
+      "sha256": "997175272a2f6c3c2659608af60b5882dd7e95a376648726ff490baf4d517110"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "3beb9f70f9159bd6154de01d21b281be11ed1e177dcfb48b58c8c4fc5c301122"
+      "sha256": "d1090f689200f3bf10a66a3c580dc8fc1e20bcba73fd9c06c9f235fd7e30695b"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -37,7 +37,7 @@
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "db6e779732e635b012ba1c666aafb3a18aced36fc6f58e552facf519724029fb"
+      "sha256": "6dbfbc940fc3bff39a72730b514890659429a449368cf639ce238ba0dc775edc"
     },
     {
       "path": ".gitleaks.toml",
@@ -122,7 +122,7 @@
     {
       "path": "ai-engineering/bootstrap/sync-checks.json",
       "mode": "644",
-      "sha256": "a82db05585fb88bd077cb054768cb80e51aefbf1949b20f266fb32ac57cc8a60"
+      "sha256": "e4cab33298cd687fc4fb1f39403c6c57115f047986a3b013eec8b8ca5b9b70fe"
     },
     {
       "path": "ai-engineering/bootstrap/validate-switches.sh",
@@ -227,12 +227,12 @@
     {
       "path": "ai-engineering/github/ISSUE_TEMPLATE/audit-finding.md",
       "mode": "644",
-      "sha256": "74c1a8974d0d87fb0f101430ea9bf4901b9bb8f200d62df355f43ed85c78ca62"
+      "sha256": "16a4ddc2c2b723600e5bdf3fd2ab516599610912db3c910493038be39663280e"
     },
     {
       "path": "ai-engineering/github/ISSUE_TEMPLATE/remediation-task.md",
       "mode": "644",
-      "sha256": "503aa9363abbc0d9bc3e60c55f8e1a2fd059906c85a01aa2e8eacb93ff372344"
+      "sha256": "5a6653d445bb56fa5ba76de7ad58f9921dedbcddff35fd6026f431bad0275abd"
     },
     {
       "path": "ai-engineering/github/workflows/arkira-auto-merge-guard.yml",
@@ -382,7 +382,7 @@
     {
       "path": "ai-engineering/runtime/task-contract.sh",
       "mode": "755",
-      "sha256": "845f9039b8c6bdcafc684b9dc7ae8614f8951d1805e846b34ae339a5263e7817"
+      "sha256": "97b9e73ebaf0dccbb05ccd5eb7ac4868381492e82f36d6a1ad9992e33acdb047"
     },
     {
       "path": "ai-engineering/runtime/task-run.sh",
@@ -447,7 +447,7 @@
     {
       "path": "ai-engineering/scripts/install-security-tools.sh",
       "mode": "755",
-      "sha256": "e288890909a5f6e30c70ce56be34d261849268873fef38ddebcf9cbf1e7c83a9"
+      "sha256": "a19946fe642eeeeb5ebfc02dafda61e65b4e732a9766b6c158521f72653e5022"
     },
     {
       "path": "ai-engineering/scripts/install-supabase-cli.sh",
@@ -465,6 +465,11 @@
       "sha256": "619d98e310aa93ec25924dfe97ed810d90461cc6519b9f928fc118e42e23e124"
     },
     {
+      "path": "ai-engineering/scripts/naming-checks.sh",
+      "mode": "644",
+      "sha256": "172a6f76984b4cc75a60edce8b89710ee7a55d81e359c0dc0b1c7ba969259b30"
+    },
+    {
       "path": "ai-engineering/scripts/plan-ci-scope.mjs",
       "mode": "644",
       "sha256": "064112a900e6fc18bac5387445f1b7cecbb9175a926ef6df2c60bb5bcc46642b"
@@ -473,6 +478,16 @@
       "path": "ai-engineering/scripts/publication-harness.sh",
       "mode": "755",
       "sha256": "1583e411f6a882d2d8763563626a99408afed1195a41e051c6d4fab260c2a49d"
+    },
+    {
+      "path": "ai-engineering/scripts/quality-biome.json",
+      "mode": "644",
+      "sha256": "a1eaa3ef3230f80abe05d643472f95a499b75572a6ccf38f76b90b3b1c23f864"
+    },
+    {
+      "path": "ai-engineering/scripts/quality-checks.sh",
+      "mode": "644",
+      "sha256": "2f61c8afb8aead7be3bc8eacc694b54c1ba2cf91e2f8480f8f7dd55ace4deed2"
     },
     {
       "path": "ai-engineering/scripts/repin.sh",
@@ -552,7 +567,7 @@
     {
       "path": "ai-engineering/workflows/review-pass.md",
       "mode": "644",
-      "sha256": "fa99eaea934437b6bff6050450c335f2f5d3d130654777e90ed2352b2f62cabe"
+      "sha256": "68f41b52f6f9de423e08809e089b40243b321682b236d6480e1989e70ba6617f"
     },
     {
       "path": "ai-engineering/workflows/tier-routing.md",
@@ -645,6 +660,11 @@
       "sha256": "c9c18f34e8e407e82b52ec5b3310687c76d1e58062081b07dba1cdf06957602d"
     },
     {
+      "path": "governance/code-quality-standard.md",
+      "mode": "644",
+      "sha256": "9fb6cf86437b1d8882cedf19c7e2a31636641e4f4b581bcf02f19c7e20d52d53"
+    },
+    {
       "path": "governance/design-standard.md",
       "mode": "644",
       "sha256": "214176431f55814db8b853af329f53ae0b1b3117e3e062a2b6387eb0053654d6"
@@ -680,6 +700,11 @@
       "sha256": "b99a496d4c8a796629ede670657350dd50a3cd19cb2629467e2e18c339683525"
     },
     {
+      "path": "governance/naming-standard.md",
+      "mode": "644",
+      "sha256": "af19eb46537302306f9ab5e57b3ab1d5920c6d776033a02e2609f8c36a5a88b7"
+    },
+    {
       "path": "governance/next-steps-standard.md",
       "mode": "644",
       "sha256": "b5d034e30ecb6d60eb8e8f57fb0e09e72827add89de865dc3ec285cb7376388c"
@@ -692,17 +717,17 @@
     {
       "path": "governance/README.md",
       "mode": "644",
-      "sha256": "1fbcc01a7dd9d9304101f3a94873f5555f49574d029edaf9023a6751ebe54506"
+      "sha256": "7a735df19345dedbd5f08d5e210bfd41f6f9df944b41c868ea9f2a70d3eb1ebb"
     },
     {
       "path": "governance/role-contracts.md",
       "mode": "644",
-      "sha256": "9186f18e2b404fa7500cb812bc4d8e58f49e689e8372b17e6e8c266a83316484"
+      "sha256": "cbba60a9c7705d31f9dec9747d4afc46e6288ce068d069075b6e68b78d1e6568"
     },
     {
       "path": "governance/root-agents.md",
       "mode": "644",
-      "sha256": "644ce4d91018075f29de0eabe79b3c40a987969523a1951be63fc9e3cac2ce1e"
+      "sha256": "d8cedca01a53e6a3b4de877dd9791948f77ad002b17620e2511ff40ba3adccc1"
     },
     {
       "path": "governance/rtk-token-killer-standard.md",
@@ -1067,7 +1092,7 @@
     {
       "path": "skills/coding/SKILL.md",
       "mode": "644",
-      "sha256": "8e33b8125a3d8ed1567431c036d9dc4a130a7ebe13ccd1c30111f884b1bcaf54"
+      "sha256": "6f444f6824ec5c8696ff76610c64bdb7f9fd2210588177a03b750439360577f1"
     },
     {
       "path": "skills/composition-patterns/rules/_sections.md",
@@ -1782,7 +1807,7 @@
     {
       "path": "skills/ui-audit/references/heuristics.md",
       "mode": "644",
-      "sha256": "23a3b50368f648186403f684fd7b43e419c06e788bd9ebaf0ed575959359ed1c"
+      "sha256": "b9d685e728a3f98f94f04eadd54a1629171d2eac06ecd172c84ad5ee2dce79e3"
     },
     {
       "path": "skills/ui-audit/references/patterns.md",
@@ -1802,7 +1827,7 @@
     {
       "path": "skills/ui-audit/SKILL.md",
       "mode": "644",
-      "sha256": "92533c30d7433adc76197abf5e0f62ffae91b5b7553506c9c47f3a1b37fb17fd"
+      "sha256": "37380d447271285b06307c4c846ef3251e4e6d503f8c1bfa50c9eb82e0e965b4"
     },
     {
       "path": "skills/ux-audit/references/build.md",
@@ -2000,5 +2025,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "3b170a0a7395c56171166d54a855d762b94f96a70d6eb7953b8306bda0d583b5"
+  "content_digest": "a18c6aeed249d798bd967a0500f208eea098f1f594270f411d3412cf1a85ae73"
 }

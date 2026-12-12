@@ -160,7 +160,8 @@ arkira_task_contract_render() {
         elif . == "impeccable" then
           "impeccable: material UI needs interaction, accessibility, keyboard, loading, empty, error, and responsive states"
         else . end
-      ) + (if $writing == "" then [] else [$writing] end) | join("\n"))
+      ) + ["code-quality: code you write follows code-quality-standard.md and naming-standard.md; cite their rules by section and name"]
+      + (if $writing == "" then [] else [$writing] end) | join("\n"))
   ' "$contract"
 }
 

@@ -74,7 +74,7 @@ A design-standard or theme-standard deviation the product `DESIGN.md` records wi
 
 ```text
 ID              <CATEGORY>-<nn>, e.g. ROW-03, EMPTY-01; stable across the report
-Severity        4 Blocker | 3 Major | 2 Minor | 1 Cosmetic  (see heuristics.md)
+Severity        P0 | P1 | P2 | P3, rated on 4 Blocker | 3 Major | 2 Minor | 1 Cosmetic  (see heuristics.md)
 Confidence      Observed (rendered) | Observed (code) | Observed (code); rendering Inferred | Inferred | Hypothesis
 Screens         every surface it occurs on; one finding per root cause, not per screen
 Evidence        screenshot file and/or file:line; quote labels verbatim
@@ -87,7 +87,7 @@ Owner           product | upstream design system
 
 Severity is user consequence × frequency. A Minor issue on the screen used every day can outrank a Major on a settings page.
 
-Audit severity is separate from review-pass P levels. A contrast failure can be Major or Blocker here and order the fix plan. The review pass still reports design-standard and theme-standard deviations as advisory. Failure classes the native app standard sets, such as its P0 items, keep their own severity.
+The report writes each rating as its P value alone: Blocker `P0`, Major `P1`, Minor `P2`, Cosmetic `P3`. Level names come from `governance/root-agents.md`. Ordering still follows consequence × frequency, not the P number, so a `P2` on a daily screen can come before a `P1` on a settings page. A contrast failure can be `P1` or `P0` here and order the fix plan. The review pass still reports design-standard and theme-standard deviations as advisory. Failure classes the native app standard sets, such as its P0 items, keep their own severity.
 
 ## Confidence is earned
 

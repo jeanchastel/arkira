@@ -1,7 +1,7 @@
 ---
 name: Audit Finding
 about: Track a new architectural, security, quality, or maintainability finding
-title: "[AUDIT] "
+title: ""
 labels: audit
 assignees: ""
 ---
@@ -20,7 +20,7 @@ assignees: ""
 
 ## Severity
 
-Use `P0` / `P1` / `P2` / `P3`; see Severity Classes in `governance/root-agents.md` in the resolved Arkira plugin.
+Use `P0` / `P1` / `P2` / `P3`; see Severity Classes in `governance/root-agents.md` in the resolved Arkira plugin. Write the P value alone.
 
 ## Status
 

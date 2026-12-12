@@ -312,6 +312,24 @@ jobs:
           SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/role-text-check.sh" --base "$SECURITY_BASE" --mode "$SECURITY_MODE"
+      # Report only: names in the change that drift from governance/naming-standard.md.
+      - name: Naming check
+        continue-on-error: true
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          SECURITY_BASE: ${{ needs.plan.outputs.base }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASH_ENV: ""
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/naming-checks.sh" --base "$SECURITY_BASE" --repo product
+      # Report only: changed lines that drift from governance/code-quality-standard.md.
+      - name: Quality check
+        continue-on-error: true
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          SECURITY_BASE: ${{ needs.plan.outputs.base }}
+          BIOME_BIN: ${{ runner.temp }}/arkira-security-tools/bin/biome
+          BASH_ENV: ""
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/quality-checks.sh" --base "$SECURITY_BASE" --repo product --biome "$BIOME_BIN"
       - name: Export declared product environment
         # The build reads it too; Next.js inlines only NEXT_PUBLIC_ names into client code.
         if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split'
