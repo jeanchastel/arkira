@@ -195,7 +195,7 @@
       {
         "name": "database",
         "globs": ["supabase/**", "apps/*/supabase/**"],
-        "lanes": ["fast", "database", "browser"]
+        "lanes": ["fast", "database"]
       },
       {
         "name": "browser-tests",
@@ -205,7 +205,7 @@
       {
         "name": "tests",
         "globs": ["tests/**", "**/__tests__/**", "**/*.test.*", "**/*.spec.*", "apps/*/tests/**"],
-        "lanes": ["fast", "database", "browser"]
+        "lanes": ["fast"]
       },
       {
         "name": "styles-and-assets",
@@ -240,7 +240,7 @@
           "apps/*/lib/**",
           "packages/*/src/**"
         ],
-        "lanes": ["fast", "database", "browser"]
+        "lanes": ["fast", "browser"]
       },
       {
         "name": "markdown",

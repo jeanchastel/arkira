@@ -61,9 +61,10 @@ jobs:
       max_mb: ${{ steps.shape.outputs.max_mb }}
       supabase_version: ${{ steps.shape.outputs.supabase_version }}
       build_directory: ${{ steps.shape.outputs.build_directory }}
-      shards: ${{ steps.shape.outputs.shards }}
+      shards: ${{ steps.scope.outputs.shards }}
       shard_list: ${{ steps.scope.outputs.shard_list }}
       browser_required: ${{ steps.scope.outputs.browser_required }}
+      browser_level: ${{ steps.scope.outputs.browser_level }}
       declared_secrets: ${{ steps.shape.outputs.declared_secrets }}
       declared_variables: ${{ steps.shape.outputs.declared_variables }}
       browsers: ${{ steps.shape.outputs.browsers }}
@@ -149,7 +150,8 @@ jobs:
         id: scope
         # A full plan comes from a push to main, the full-ci label, a risky or unknown path, a
         # failed label read, or a planner failure. product-ci-contract.mjs requires a split
-        # contract to declare both the database and the browser lane.
+        # contract to declare both the database and the browser lane. Outside a full plan the
+        # browser lane runs the contract's browser.basic_script on one shard, or not at all.
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -162,6 +164,8 @@ jobs:
           DATABASE_MATCHED: ${{ steps.shape.outputs.database_required }}
           BROWSER_MATCHED: ${{ steps.shape.outputs.browser_required }}
           SHARD_LIST: ${{ steps.shape.outputs.shard_list }}
+          SHARDS: ${{ steps.shape.outputs.shards }}
+          BASIC_SCRIPT: ${{ steps.shape.outputs.basic_script }}
           BASH_ENV: ""
         run: |
           set -euo pipefail
@@ -185,26 +189,36 @@ jobs:
           fi
           # The one place that decides the lanes, the shape, and the summary. The fast job always
           # runs. Legacy mode runs only fast. In split mode a lane runs when the plan is full, the
-          # planner selected it, or the contract's own risk_paths matched. Any lane beyond fast, a
-          # full plan, or a behavioral classification makes the shape behavioral.
-          plan="$(jq -c --arg mode "$MODE" --arg classified "$CLASSIFIED_SHAPE" \
+          # planner selected it, or the contract's own risk_paths matched. The browser lane is full
+          # in a full plan, basic when the trusted contract declares browser.basic_script, and
+          # otherwise skipped. Any lane beyond fast, a full plan, or a behavioral classification
+          # makes the shape behavioral.
+          plan="$(jq -c --arg mode "$MODE" --arg classified "$CLASSIFIED_SHAPE" --arg basic "$BASIC_SCRIPT" \
             --argjson matched "{\"database\":$DATABASE_MATCHED,\"browser\":$BROWSER_MATCHED}" '
             . as $plan
             | ["fast", "database", "browser"] as $declared
             | [$declared[] | select(. as $lane | $lane == "fast" or ($mode == "split"
-                and ($plan.full or any($plan.selected[]; . == $lane) or $matched[$lane])))] as $run
+                and ($plan.full or any($plan.selected[]; . == $lane) or $matched[$lane])))] as $wanted
+            | [$wanted[] | select(. != "browser" or $plan.full or $basic != "")] as $run
+            | .browser_level = (if any($run[]; . == "browser") | not then "none" elif $plan.full then "full" else "basic" end)
             | .selected = $run
             | .skipped = [$declared[] | select(. as $lane | any($run[]; . == $lane) | not) | . as $lane | {name: $lane,
                 reason: (if $mode != "split" then "legacy mode runs only fast"
+                  elif any($wanted[]; . == $lane) then "no basic script declared: a pull request runs the browser lane only when the contract declares browser.basic_script"
                   else ([$plan.skipped[] | select(.name == $lane) | .reason][0] // "not selected by the planner and no risk path matched") end)}]
             | .shape = (if $plan.full or $classified == "behavioral" or ($run | length) > 1 then "behavioral" else "report-only" end)' <<< "$plan")"
           shape="$(jq -r .shape <<< "$plan")"
           database_required="$(jq -r 'any(.selected[]; . == "database")' <<< "$plan")"
           browser_required="$(jq -r 'any(.selected[]; . == "browser")' <<< "$plan")"
+          browser_level="$(jq -r .browser_level <<< "$plan")"
+          shards="$SHARDS"
           shard_list='[]'
-          [ "$browser_required" = false ] || shard_list="$SHARD_LIST"
-          printf 'shape=%s\ndatabase_required=%s\nbrowser_required=%s\nshard_list=%s\nselected=%s\nskipped=%s\n' \
-            "$shape" "$database_required" "$browser_required" "$shard_list" \
+          case "$browser_level" in
+            full) shard_list="$SHARD_LIST" ;;
+            basic) shards=1 shard_list='[1]' ;;
+          esac
+          printf 'shape=%s\ndatabase_required=%s\nbrowser_required=%s\nbrowser_level=%s\nshards=%s\nshard_list=%s\nselected=%s\nskipped=%s\n' \
+            "$shape" "$database_required" "$browser_required" "$browser_level" "$shards" "$shard_list" \
             "$(jq -r '.selected | join(" ")' <<< "$plan")" "$(jq -c .skipped <<< "$plan")" >> "$GITHUB_OUTPUT"
           {
             printf '### CI scope\n\n'
@@ -212,6 +226,7 @@ jobs:
             echo "- validation shape: $shape"
             echo "- database check required: $database_required"
             echo "- browser check required: $browser_required"
+            echo "- browser level: $browser_level"
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Validate documentation
         if: steps.shape.outputs.shape == 'report-only'
@@ -726,7 +741,8 @@ jobs:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ needs.plan.outputs.shards }}
-        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/run-product-integration.sh" browser --shard "$SHARD" --total "$SHARDS"
+          BROWSER_LEVEL: ${{ needs.plan.outputs.browser_level }}
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/run-product-integration.sh" browser --shard "$SHARD" --total "$SHARDS" --level "$BROWSER_LEVEL"
       - name: List the declared test artifacts
         id: artifacts
         if: always() && needs.plan.outputs.artifacts != ''

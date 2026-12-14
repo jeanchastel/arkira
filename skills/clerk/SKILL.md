@@ -13,8 +13,11 @@ you rely on them. Items marked "unverified" were not confirmed in the docs. Item
 ## Packages and tools
 
 - Use `@clerk/nextjs`, not `@clerk/clerk-react`. Server imports come from
-  `@clerk/nextjs/server`. Use `@clerk/testing` for tests. Latest on npm was 7.11.0 on
-  2026-12-03. <https://clerk.com/docs/nextjs/getting-started/quickstart.md>
+  `@clerk/nextjs/server`. Use `@clerk/testing` for tests. For the current version, run
+  `npm view @clerk/nextjs version`. `@clerk/clerk-react` is now `@clerk/react`. Clerk
+  deprecated `@clerk/types`: import types from `@clerk/shared/types` or from the
+  SDK's `/types` entry. <https://clerk.com/docs/nextjs/getting-started/quickstart.md>
+  <https://clerk.com/docs/guides/development/upgrading/upgrade-guides/core-3>
 - Env vars: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (`pk_test_` or `pk_live_`),
   `CLERK_SECRET_KEY` (`sk_test_` or `sk_live_`), and `CLERK_WEBHOOK_SIGNING_SECRET`. Never
   put the secret key in a `NEXT_PUBLIC_` var. `CLERK_ENCRYPTION_KEY` is only for dynamic

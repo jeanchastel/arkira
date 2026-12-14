@@ -11,7 +11,7 @@ For each category: list what to compare across screens, then pick the exemplar. 
 | BTN | Buttons and labels | One primary per view, destructive styling, label verb and casing, icon-only buttons have names, same action has the same label everywhere |
 | PICK | Pickers and chips | Same picker for the same field everywhere (date, priority, project, assignee), chip anatomy, clear and unset behavior |
 | SPACE | Spacing and density | Page padding, gap scale, row height, density on phone vs. desktop, off-scale values |
-| TYPE | Typography roles | Which role (display, serif, sans, mono) is used for titles, metadata, numbers, labels; same role for the same content type on every screen |
+| TYPE | Typography roles and scale | Which role (display, serif, sans, mono) is used for titles, metadata, numbers, labels; same role for the same content type on every screen. Count the distinct font sizes, weights, and letter-spacing values. Flag sizes off the type scale. Flag two sizes less than 2px apart as near-duplicates (theme-standard, Typography Floor) |
 | COLOR | Color meaning | Status tones, priority, project or category colors, destructive red, "selected" vs. "today" vs. "overdue"; one meaning per hue, legend where needed |
 | INT | Hover, selection, focus | Hover feedback, selected state, multi-select, visible focus ring, focus restored after closing overlays |
 | KEY | Keyboard and context menu | Shortcuts work the same on every list-like view, arrow navigation, Enter opens, Escape closes, right-click menu offers the same actions everywhere |

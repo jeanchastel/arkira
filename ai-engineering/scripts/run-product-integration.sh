@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Run one isolated database check or one Playwright shard for a split CI candidate.
+# A full browser run (the default) runs browser.package_script on the contract's shard count.
+# A basic run, a pull request outside a full plan, runs browser.basic_script on one shard.
 set -uo pipefail
 
 skip_gate() {
@@ -8,7 +10,7 @@ skip_gate() {
 }
 
 usage() {
-  printf 'SKIP: usage: run-product-integration.sh database | browser --shard <1-4> --total <1-4>\n' >&2
+  printf 'SKIP: usage: run-product-integration.sh database | browser --shard <1-4> --total <1-4> [--level basic|full]\n' >&2
   exit 77
 }
 
@@ -16,13 +18,18 @@ kind=${1:-}
 shift || true
 shard=
 total=
+level=full
 case "$kind:$#" in
   database:0) ;;
-  browser:4)
+  browser:4 | browser:6)
     [[ "${1:-}" == --shard && "${3:-}" == --total ]] || usage
     shard=${2:-}
     total=${4:-}
     [[ "$shard" =~ ^[1-4]$ && "$total" =~ ^[1-4]$ ]] || usage
+    if [[ $# -eq 6 ]]; then
+      [[ "${5:-}" == --level && "${6:-}" =~ ^(basic|full)$ ]] || usage
+      level=$6
+    fi
     (( shard <= total )) || usage
     ;;
   *) usage ;;
@@ -82,15 +89,21 @@ if [[ "$kind" == database ]]; then
   package_script="$(read_contract_field contract.database.package_script)" \
     || skip_gate "database package script is unavailable"
   needs_database=true
+elif [[ "$level" == basic ]]; then
+  [[ "$total" == 1 ]] || skip_gate "a basic browser run requires --total 1"
+  package_script="$(read_contract_field contract.browser.basic_script)" \
+    || skip_gate "browser basic script is unavailable"
 else
   contract_shards="$(read_contract_field contract.browser.shards)" \
     || skip_gate "browser shard count is unavailable"
   [[ "$total" == "$contract_shards" ]] \
     || skip_gate "browser total must match the trusted CI contract"
-  workers="$(read_contract_field contract.browser.workers)" || workers=1
-  [[ "$workers" =~ ^[1-4]$ ]] || skip_gate "browser workers must be 1 to 4"
   package_script="$(read_contract_field contract.browser.package_script)" \
     || skip_gate "browser package script is unavailable"
+fi
+if [[ "$kind" == browser ]]; then
+  workers="$(read_contract_field contract.browser.workers)" || workers=1
+  [[ "$workers" =~ ^[1-4]$ ]] || skip_gate "browser workers must be 1 to 4"
   needs_database="$(read_contract_field contract.browser.requires_database)" \
     || skip_gate "browser database requirement is unavailable"
 fi

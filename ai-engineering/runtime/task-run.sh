@@ -48,6 +48,16 @@ task_report() {
   ' <<<"$document"
 }
 
+# Reports the result and returns the job's exit code when it ended other than done.
+task_report_result() {
+  local result=$1 exit_code
+  task_report "$result" || return 1
+  [[ "$(jq -r '.state // empty' <<<"$result")" =~ ^(failed|timed_out|terminated)$ ]] || return 0
+  exit_code="$(jq -r '.exit_code // 1' <<<"$result")"
+  [[ "$exit_code" =~ ^[1-9][0-9]*$ && "$exit_code" -le 125 ]] || exit_code=1
+  return "$exit_code"
+}
+
 task_terminal_result() {
   local repo=$1 status=$2 workspace
   workspace="$(job_workspace_lookup "$repo" 2>/dev/null || true)"
@@ -132,18 +142,18 @@ task_status() {
   if [[ "$state" != running && "$state" != reserved ]]; then
     result="$(task_terminal_result "$ARKIRA_REPO_ROOT" "$result")"
   fi
-  task_report "$result"
+  task_report_result "$result"
 }
 
 task_recover() {
   local result
   [[ "$#" -eq 0 ]] || { task_usage; return; }
   result="$(job_workspace_lookup "$ARKIRA_REPO_ROOT")" || return
-  task_report "$result"
+  task_report_result "$result"
 }
 
 task_watch() {
-  local job_id=${1:-} result state previous="" interval terminal_result exit_code
+  local job_id=${1:-} result state previous="" interval terminal_result
   [[ "$#" -le 1 ]] || { task_usage; return; }
   if [[ -z "$job_id" ]]; then
     job_id="$(job_active_workspace "$ARKIRA_REPO_ROOT" 2>/dev/null)" || {
@@ -166,11 +176,7 @@ task_watch() {
     esac
   done
   terminal_result="$(task_terminal_result "$ARKIRA_REPO_ROOT" "$result")"
-  task_report "$terminal_result"
-  [[ "$state" == "done" ]] && return 0
-  exit_code="$(jq -r '.exit_code // 1' <<<"$result")"
-  [[ "$exit_code" =~ ^[1-9][0-9]*$ && "$exit_code" -le 125 ]] || exit_code=1
-  return "$exit_code"
+  task_report_result "$terminal_result"
 }
 
 arkira_checks_read() {

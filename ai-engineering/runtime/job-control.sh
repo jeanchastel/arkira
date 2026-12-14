@@ -258,6 +258,35 @@ job_marker_age() {
   printf '%s' $((now - started))
 }
 
+# Prints the first changed path the dispatching contract does not allow, as an
+# error line: a path outside scope.allowed or inside scope.protected. A changed
+# path is one whose pre and post snapshot entries differ, the same set
+# arkira_receipt_write records. Every path counts; the planner-artifact
+# exemption belongs to certify only.
+job_scope_violation() {
+  local repo=$1 digest=$2 pre=$3 post=$4 contract
+  contract="$(
+    # shellcheck source=ai-engineering/runtime/task-contract.sh
+    . "$(dirname -- "$JOB_CONTROL_SCRIPT")/task-contract.sh" &&
+      arkira_task_contract_load "$repo" "$digest"
+  )" || {
+    printf 'dispatch scope check: bound task contract is missing or corrupt for digest: %s\n' "$digest"
+    return 0
+  }
+  jq -nr --argjson scope "$(jq -c '.scope' <<<"$contract")" \
+    --slurpfile pre "$pre" --slurpfile post "$post" '
+    def covers($entry): . == $entry or startswith($entry + "/");
+    def as_map: reduce .[] as $entry ({}; .[$entry.path] = $entry);
+    ($pre[0].entries | as_map) as $before |
+    ($post[0].entries | as_map) as $after |
+    first($before + $after | keys[] | select($before[.] != $after[.]) as $path |
+      if any($scope.protected[]; . as $entry | $path | covers($entry)) then
+        "dispatch scope check: path in contract scope.protected: \($path)"
+      elif any($scope.allowed[]; . as $entry | $path | covers($entry)) then empty
+      else "dispatch scope check: path outside contract scope.allowed: \($path)" end)
+  '
+}
+
 job_worker() {
   local job_id=$1 provider=$2 timeout=$3 stdin_path=$4 output=$5 error=$6
   shift 6
@@ -287,7 +316,7 @@ job_worker() {
   fi
   local started started_epoch child timer status timeout_marker terminate_marker finalization_marker
   local start_marker supervisor receipt_post receipt_metadata active_job attempts=0 worker_lock_held=0
-  local receipt_failed=0 typescript_emit_failed=0 typescript_emit_paths='[]'
+  local receipt_failed=0 typescript_emit_failed=0 typescript_emit_paths='[]' receipt_file="" scope_error=""
   started="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
   started_epoch="$(date '+%s')"
   supervisor=$$
@@ -345,14 +374,8 @@ job_worker() {
     fi
     receipt_post="$(mktemp "$(arkira_receipt_runtime_root)/jobs/.receipt-post.XXXXXX")" || true
     if [[ -n "$receipt_post" ]]; then
+      local outcome=$1 exit_code=$2
       chmod 600 "$receipt_post" || true
-      receipt_metadata="$(jq -cn --arg role "$receipt_role" --arg provider "$receipt_provider" \
-        --arg model "$receipt_model" --arg effort "$receipt_effort" --arg job_id "$job_id" \
-        --arg contract_digest "$receipt_contract_digest" \
-        --arg outcome "$1" --argjson exit_code "$2" \
-        '{author_role:$role,author_provider:$provider,author_model:$model,
-          author_effort:$effort,job_id:$job_id,outcome:$outcome,exit_code:$exit_code}
-          + (if $contract_digest == "" then {} else {contract_digest:$contract_digest} end)')"
       if [[ ! -f "$receipt_pre" ]]; then
         if [[ -n "$receipt_contract_digest" ]]; then
           printf 'Arkira error: governed async executor receipt pre-snapshot is missing\n' >&2
@@ -360,28 +383,54 @@ job_worker() {
           printf 'Arkira warning: async executor receipt pre-snapshot is missing\n' >&2
         fi
       fi
-      if ! arkira_receipt_snapshot "$receipt_repo" "$receipt_post" || \
-        ! arkira_receipt_write "$receipt_repo" "$receipt_pre" "$receipt_post" "$receipt_metadata" >/dev/null; then
+      # The residue and scope checks run before the receipt is written, so the
+      # receipt outcome and the job record agree.
+      if [[ -f "$receipt_pre" ]] && arkira_receipt_snapshot "$receipt_repo" "$receipt_post"; then
+        if ! typescript_emit_paths="$(
+          arkira_receipt_new_typescript_emit_paths "$receipt_pre" "$receipt_post"
+        )"; then
+          if [[ -n "$receipt_contract_digest" ]]; then
+            printf 'Arkira error: governed async executor residue check failed\n' >&2
+            receipt_failed=1
+          else
+            printf 'Arkira warning: async executor residue check failed\n' >&2
+          fi
+        elif jq -e 'length > 0' <<< "$typescript_emit_paths" >/dev/null; then
+          printf 'Arkira error: Executor created TypeScript compiler residue next to source files: %s\n' \
+            "$typescript_emit_paths" >&2
+          printf 'Remove unintended files before retrying. Review intentional outputs before a new dispatch.\n' >&2
+          typescript_emit_failed=1
+        fi
+        if [[ -n "$receipt_contract_digest" ]]; then
+          scope_error="$(job_scope_violation "$receipt_repo" "$receipt_contract_digest" \
+            "$receipt_pre" "$receipt_post")" || scope_error='dispatch scope check: receipt snapshot cannot be read'
+        fi
+        if [[ -n "$scope_error" ]]; then
+          printf 'Arkira error: %s\n' "$scope_error" >&2
+          execution="$(jq -c --arg error "$scope_error" '. + {error:$error}' <<<"$execution")"
+        fi
+        if [[ "$outcome" == succeeded && \
+          ( "$receipt_failed" -eq 1 || "$typescript_emit_failed" -eq 1 || -n "$scope_error" ) ]]; then
+          outcome=failed
+          exit_code=1
+        fi
+        receipt_metadata="$(jq -cn --arg role "$receipt_role" --arg provider "$receipt_provider" \
+          --arg model "$receipt_model" --arg effort "$receipt_effort" --arg job_id "$job_id" \
+          --arg contract_digest "$receipt_contract_digest" \
+          --arg outcome "$outcome" --argjson exit_code "$exit_code" \
+          '{author_role:$role,author_provider:$provider,author_model:$model,
+            author_effort:$effort,job_id:$job_id,outcome:$outcome,exit_code:$exit_code}
+            + (if $contract_digest == "" then {} else {contract_digest:$contract_digest} end)')"
+        receipt_file="$(arkira_receipt_write "$receipt_repo" "$receipt_pre" "$receipt_post" "$receipt_metadata")" ||
+          receipt_file=""
+      fi
+      if [[ -z "$receipt_file" ]]; then
         if [[ -n "$receipt_contract_digest" ]]; then
           printf 'Arkira error: governed async executor receipt write failed\n' >&2
           receipt_failed=1
         else
           printf 'Arkira warning: async executor receipt write failed\n' >&2
         fi
-      elif ! typescript_emit_paths="$(
-        arkira_receipt_new_typescript_emit_paths "$receipt_pre" "$receipt_post"
-      )"; then
-        if [[ -n "$receipt_contract_digest" ]]; then
-          printf 'Arkira error: governed async executor residue check failed\n' >&2
-          receipt_failed=1
-        else
-          printf 'Arkira warning: async executor residue check failed\n' >&2
-        fi
-      elif jq -e 'length > 0' <<< "$typescript_emit_paths" >/dev/null; then
-        printf 'Arkira error: Executor created TypeScript compiler residue next to source files: %s\n' \
-          "$typescript_emit_paths" >&2
-        printf 'Remove unintended files before retrying. Review intentional outputs before a new dispatch.\n' >&2
-        typescript_emit_failed=1
       fi
       rm -f -- "$receipt_post"
     else
@@ -507,7 +556,7 @@ job_worker() {
   elif [[ "$status" -eq 0 ]]; then
     job_write_receipt succeeded 0
     job_remove_receipt_pre
-    if [[ "$receipt_failed" -eq 1 || "$typescript_emit_failed" -eq 1 ]]; then
+    if [[ "$receipt_failed" -eq 1 || "$typescript_emit_failed" -eq 1 || -n "$scope_error" ]]; then
       job_atomic_record "$job_id" failed "$child" "$provider" "$started" "$started_epoch" \
         "$timeout" "$output" "$error" 1 "$supervisor" "$execution"
     else
@@ -877,7 +926,7 @@ job_workspace_lookup() {
     {job_id,state,exit_code,output_file,error_file,role,capability,provider,model,effort,
       started,started_epoch,elapsed_seconds,timeout,
       receipt_file:(if $receipt_file == "" then null else $receipt_file end),
-      error:(if $has_error then $error else null end)}
+      error:(.error // if $has_error then $error else null end)}
   ' <<<"$snapshot"
 }
 

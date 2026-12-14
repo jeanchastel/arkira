@@ -120,6 +120,12 @@ Before invoking a generator, enforce `governance/file-management-standard.md`:
    migration, then generate `types/supabase.ts` through a temporary file and an
    atomic rename. Migration and generated types are part of the candidate that
    must pass local verification and the first commit.
+   Before the first `supabase start`, run
+   `bash "${CLAUDE_PLUGIN_ROOT}/ai-engineering/scripts/local-db-audit.sh"` and take the next free
+   block of ten ports from its report. Set `[api] port`, `[db] port`,
+   `[db] shadow_port`, and a unique `project_id` in `supabase/config.toml`.
+   Commit that file. No .gitignore rule may match it. Two repos on the CLI default
+   ports write into each other's local database.
 2. Create a fresh Vercel project and link by exact name, but do not deploy:
    `vercel project add <fresh-name> --scope <scope>`, then
    `vercel link --yes --project <fresh-name> --scope <scope>`. Set preview-only

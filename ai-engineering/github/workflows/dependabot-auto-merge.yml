@@ -1,3 +1,10 @@
+# zizmor flags two rules here. Both are deliberate:
+# - dangerous-triggers: pull_request_target gives the token write access, which it needs to arm
+#   and disarm auto-merge. The workflow checks out no PR code and passes PR fields through env.
+# - bot-conditions: the github.actor checks disarm auto-merge when someone other than Dependabot
+#   pushed. The PR author stays dependabot[bot] after a human push, so
+#   github.event.pull_request.user.login cannot detect that push.
+# Product repos scan this synced copy, so the reason lives here, not in an expiring ignore.
 name: Dependabot auto-merge
 
 on:

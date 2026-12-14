@@ -26,9 +26,12 @@ Do not force a code-only task through publication or deployment.
    not equal the active snapshot; in a development snapshot that snapshot
    requires `ARKIRA_HOME_DEV=<repo>`, so resolve it with `bin/arkira harness
    resolve <repo>` under that same environment before writing the digest.
-4. Set or resume the native platform goal with supported runtime controls and read
-   back its actual active state. A prompt does not reactivate a blocked goal.
-   Preserve explicit pause, cancellation, budget limits, and user-action blockers.
+4. If the host exposes no goal control (for example Claude Code or Zed), skip
+   this step and use `--provider none` for `bind-delivery` (see Delivery).
+   Otherwise set or resume the native platform goal with supported runtime
+   controls and read back its actual active state. A prompt does not reactivate
+   a blocked goal. Preserve explicit pause, cancellation, budget limits, and
+   user-action blockers.
 5. Run `bin/arkira goal <repo> prepare --contract <file> --plan <file>`. This
    binds the contract, plan, branch, HEAD, worktree tree, and harness snapshot.
    Then run `bin/arkira goal <repo> start`.

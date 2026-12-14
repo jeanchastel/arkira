@@ -22,6 +22,8 @@ perform the operation.
 ## Common commands
 
 - Local stack: `supabase start`, `supabase stop`, `supabase db reset`
+- Local ports: each repo needs its own committed port block in `supabase/config.toml`. See the
+  port step in `arkira-new-runbook`, and check with `bash "${CLAUDE_PLUGIN_ROOT}/ai-engineering/scripts/local-db-audit.sh"`.
 - Migrations: `supabase migration new <name>`, `supabase db push`, `supabase db diff`, `supabase db pull`
 - Types: `supabase gen types --lang=typescript --linked > types/supabase.ts`
 - Edge functions: `supabase functions deploy <name>`, `supabase functions list`

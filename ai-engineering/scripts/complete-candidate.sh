@@ -4,11 +4,11 @@ set -euo pipefail
 
 die() { printf 'complete-candidate: %s\n' "$*" >&2; exit 1; }
 usage() {
-  printf 'usage: complete-candidate.sh --branch <branch> (--message <text> | --message-file <path>) [--base <branch>] [--supersedes <PR-number>]...\n' >&2
+  printf 'usage: complete-candidate.sh --branch <branch> (--message <text> | --message-file <path>) [--base <branch>] [--supersedes <PR-number>]... [--no-auto-merge]\n' >&2
   exit 2
 }
 
-branch="" message="" message_file="" base="main" has_message=0 has_message_file=0
+branch="" message="" message_file="" base="main" has_message=0 has_message_file=0 no_auto_merge=0
 supersedes=()
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -17,6 +17,7 @@ while [ "$#" -gt 0 ]; do
     --message-file) message_file=${2:-}; has_message_file=1; shift 2 ;;
     --base) base=${2:-}; shift 2 ;;
     --supersedes) supersedes+=("${2:-}"); shift 2 ;;
+    --no-auto-merge) no_auto_merge=1; shift ;;
     *) usage ;;
   esac
 done
@@ -62,4 +63,6 @@ elif [ "$current_branch" != "$branch" ]; then
 fi
 
 git -C "$repo" commit "${commit_args[@]}"
+# Only the publish call opens a pull request, so only it takes the flag.
+[ "$no_auto_merge" = 0 ] || publisher_args+=(--no-auto-merge)
 exec bash "$publisher" "${publisher_args[@]}"

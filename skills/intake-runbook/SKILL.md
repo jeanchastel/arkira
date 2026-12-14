@@ -194,6 +194,13 @@ the fresh project, generate local types through an atomic temporary-file rename,
 and replace live URLs/keys with preview-only values. Migration and generated
 types must exist before verification and the first push.
 
+Before the first `supabase start`, run
+`bash "${CLAUDE_PLUGIN_ROOT}/ai-engineering/scripts/local-db-audit.sh"` and take the next free block of
+ten ports from its report. Set `[api] port`, `[db] port`, `[db] shadow_port`,
+and a unique `project_id` in `supabase/config.toml`. Commit that file. No .gitignore
+rule may match it. Two repos on the CLI default ports write into each other's
+local database.
+
 Create a new Vercel project by exact new name, link it, and set preview env vars.
 Do not run `vercel` yet. Never select or link the source's live project.
 

@@ -133,7 +133,7 @@ function validateContract(value) {
     ? ['provider', 'package_script', 'browsers', 'shards', 'requires_database']
     : ['provider', 'package_script', 'browsers', 'shards', 'requires_database', 'risk_paths'];
   const optional = version === 2 && browser && typeof browser === 'object'
-    ? ['workers', 'artifacts'].filter(key => Object.hasOwn(browser, key)) : [];
+    ? ['workers', 'artifacts', 'basic_script'].filter(key => Object.hasOwn(browser, key)) : [];
   exactKeys(browser, [...browserKeys, ...optional], 'browser contract');
   if (optional.includes('workers') &&
       (!Number.isInteger(browser.workers) || browser.workers < 1 || browser.workers > 4)) {
@@ -146,6 +146,7 @@ function validateContract(value) {
     fail('browser contract is unsupported');
   }
   packageScript(browser.package_script, 'browser package_script');
+  if (optional.includes('basic_script')) packageScript(browser.basic_script, 'browser basic_script');
   if (version === 2) {
     if (!Array.isArray(browser.browsers) || browser.browsers.length === 0 ||
         browser.browsers.some((name, index) => !playwrightBrowsers.includes(name) ||
@@ -308,6 +309,7 @@ export function githubOutputs(result) {
     browsers: split ? result.contract.browser.browsers.join(' ') : '',
     artifacts: split ? (result.contract.browser.artifacts ?? []).join(' ') : '',
     build_script: split ? result.contract.build_artifact.package_script : '',
+    basic_script: split ? result.contract.browser.basic_script ?? '' : '',
     max_mb: split ? result.contract.build_artifact.max_uncompressed_mb : '',
   }).map(([key, value]) => key + '=' + value + '\n').join('');
 }

@@ -176,8 +176,36 @@ Certification derives the governing contract only from non-null digests declared
 cover the candidate delta. The newest declaring receipt governs, selected by highest
 `created_epoch` with `receipt_id` as the deterministic tie-break. The gate loads and verifies that
 exact stored contract. No digest preserves the ungoverned path. A missing or corrupt governing
-record fails closed. The contract author decides how tight its scope is. The gate does not combine
-scope from older contracts.
+record fails closed. The governing contract sets the objective, verification tier, and focused
+check. The gate does not combine scope from older contracts.
+
+Dispatch is the one place a job's edits are checked against its own contract. A governed Executor
+job checks every path it changed against the contract that dispatched it, before it writes its
+receipt. The check runs whether the provider exits 0, exits nonzero, or times out. A path outside
+that contract's `scope.allowed`, or inside its `scope.protected`, fails the check. Every path
+counts: the `docs/*.md` and `reports/*.md` exemption applies in certify only. After a provider exit
+0, a violation writes the receipt as `failed` with exit code 1 and stores the job the same way.
+After a nonzero exit or a timeout, both keep that outcome and exit code. The stored job record's
+`error` names the path. `task status <job-id>` and `task watch <job-id>` read the stored record and
+exit nonzero. They still do after a later dispatch moves the workspace pointer. `task recover` reads
+only the current pointer. `task status` and `task recover` map an exit code above 125 to 1.
+
+Certify checks each delta path against the governing contract's `scope.protected`. It checks a delta
+path against the governing contract's `scope.allowed` unless a covering receipt for that path has
+outcome `succeeded` and a contract digest. Dispatch already authorized that edit against the
+contract that wrote it, so a narrow follow-up contract on the same branch certifies. Certify checks
+every other path against `scope.allowed`: a path covered only by `failed` or `timed_out` receipts,
+by receipts with no `outcome` field, or by ungoverned receipts, and a host-authored path with no
+receipt. The version surfaces get no exemption: sibling branches write identical version bumps and
+share receipts, so certify always checks those paths against `scope.allowed`.
+
+Design decision: the certify exemption trusts a succeeded governed receipt as already scope-checked.
+It does not distinguish receipts that pins before 0.136.193 wrote, before dispatch checked scope.
+If an old out-of-scope edit turns up, the operator fixes it in that repo.
+
+Certify exempts `docs/*.md` and `reports/*.md` from scope. `AGENTS.md` and `CLAUDE.md` get no
+exemption at any depth, including under `docs/`. An edit to one needs an explicit `scope.allowed`
+entry, whether the file exists in the trusted base or is new in the candidate.
 
 With a governing contract, the Verifier prompt carries a trusted Task contract block before the
 untrusted patch marker: the objective, every acceptance and non-goal entry, and a rule that a finding
@@ -186,6 +214,10 @@ from the stored record, re-hashed against the governing digest, and fails closed
 block over 8000 bytes. It is part of the prompt-contract digest and of every chunk, and review reuse
 also requires the attested contract digest to match. Without a governing contract the prompt is
 unchanged.
+
+A later review in a lineage sees up to 5 findings from the newest earlier round, under an
+untrusted-data label after the contract block. The block stays out of the prompt-contract digest,
+and a missing or malformed record leaves it empty instead of failing certify.
 
 Successful Executor finalization compares the pre-dispatch and post-dispatch receipt snapshots.
 New JavaScript, declaration, or source-map output next to a matching TypeScript source fails the
@@ -216,9 +248,10 @@ which tarball is fetched, all of which CI executes rather than guards against.
 ## Scope from the delta
 
 Contract scope is enforced against the exact trusted-base-to-candidate-tree delta, including added,
-modified, and deleted paths. Protected scope is evaluated first and always wins. Planner Markdown
-under `docs/specs/`, `docs/plans/`, or `reports/` is exempt from allowed scope, but never from
-protected scope. Every other delta path must match an allowed entry.
+modified, and deleted paths. Protected scope is evaluated first, applies to every delta path, and
+always wins. Planner Markdown under `docs/specs/`, `docs/plans/`, or `reports/` is exempt from
+allowed scope, but never from protected scope. Allowed scope applies to every other delta path
+except one that a succeeded governed receipt covers, as set out in Task contract binding.
 
 Matching is literal exact-or-subtree. Entry `src` matches `src` and `src/a.ts`. It does not match
 `srcx/a.ts`, `xsrc/a.ts`, or `asrc`. Entry `src/a.ts` does not match `src/ab.ts`. Scope failure runs

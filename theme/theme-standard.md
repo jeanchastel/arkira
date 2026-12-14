@@ -177,6 +177,8 @@ sets the regular-weight floor at 12, and Material and Fluent set body at 14.
   disable zoom.
 - Native apps follow their platform's text styles (design-standard rule 1). Apple
   minimums are 11 on iOS and 10 on macOS.
+- The product renders at most 8 distinct font sizes, and adjacent sizes on the
+  scale are at least 2px apart. Count rendered sizes, not declared tokens.
 
 ## Motion Token Layer
 
@@ -213,6 +215,7 @@ Do not:
 - primary interactive targets meet `--target-min`
 - no text below 12px, except 11px for short semibold or uppercase labels; body text 14px or larger
 - mobile text inputs at 16px or larger
+- at most 8 distinct rendered font sizes, adjacent sizes at least 2px apart
 - layout reflows at 320px with no horizontal scroll
 - safe-area insets respected on a notched device
 - motion values come from semantic motion tokens
