@@ -62,6 +62,22 @@ New code follows the layout the repo already has.
 | Side effects at the edge | Keep pure logic apart from I/O, so the logic tests without mocks. |
 | No new layer without a user | Add a wrapper, factory, or abstraction only when two real call sites need it. |
 
+## Page load
+
+These rules cover TypeScript pages in Next.js and similar server-render apps. Existing code keeps its shape.
+
+| Rule | Detail |
+|---|---|
+| Parallel reads | Start independent reads together with `Promise.all`. Do not await them one after another. See `skills/react-best-practices` rules [`async-parallel`](../skills/react-best-practices/rules/async-parallel.md) and [`server-parallel-fetching`](../skills/react-best-practices/rules/server-parallel-fetching.md). |
+| Start early | A layout begins reads that do not need the auth result before it awaits auth. |
+| No chains in layouts | A layout or page does not chain more than two dependent reads. Move the chain into one database function or view. |
+| No await in a loop | Per-item work such as signed URLs or lookups runs as one batch call, or as `Promise.all` over the items. Check loops that hide a read inside a helper. |
+| Small first page | A list loads only what the first screen needs, 15 items or fewer, and loads more on demand. |
+| Loading state | A route with a slow read has `loading.tsx` or a `Suspense` boundary. |
+| Scope providers | Mount a heavy provider SDK (auth, analytics) only in the route groups that use it. Do not put it in the root layout. |
+| Barrel packages | A workspace package that re-exports many modules declares `sideEffects` in its `package.json`. Use `false` only when no module has side effects. Otherwise list the files that do, such as `["*.css"]`, or the bundler can drop them. |
+| Server-only stays server | A client component does not import a server-only library (schema validators, database clients). A new heavy client dependency states its size in the pull request. |
+
 ## Comments
 
 A comment records what the code cannot show.
@@ -84,6 +100,7 @@ A test earns its place only when it can fail for the right reason.
 | Failure path | Each success path has at least one failure case: bad input, a thrown error, or an empty result. |
 | Real unit under test | Mock the boundary (network, clock, third party), never the code under test. |
 | A test that can fail | A test that passes with the fix removed is a defect. |
+| Overlap is tested | A change that makes reads parallel has a test with deferred promises that shows both reads start before either resolves. A test that only checks the result cannot tell overlap from serial. |
 | No skipped tests | No `.skip`, `.only`, `xit`, or `fit` in a committed test. Fix the test or delete it. |
 | Names say the case | Write `it("rejects an expired token")`, not `it("works")`. |
 | No timing guesses | No `sleep` or fixed timeouts. Wait on a condition. A flaky test is a defect: fix it or delete it. |

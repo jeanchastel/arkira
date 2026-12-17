@@ -44,7 +44,7 @@ role_run_uses_executor_sandbox() {
 }
 
 role_run_write_identity_prompt() {
-  local role=$1 capability=$2 provider=$3 source=$4 target=$5 repo_root=${6:-} local_db=${7:-} harness_root
+  local role=$1 capability=$2 provider=$3 source=$4 target=$5 repo_root=${6:-} local_db_config=${7:-} harness_root
   # A prompt that is a single JSON document is a structured payload whose shape the
   # caller owns. Prepending prose to it corrupts the contract, so copy it verbatim.
   if jq -e -s 'length == 1' "$source" >/dev/null 2>&1; then
@@ -98,11 +98,11 @@ role_run_write_identity_prompt() {
       printf -- '- Never print secret values. Do not request escalation for setup or other commands.\n'
       printf -- '- If escalation is rejected, report the blocked command and the named prerequisite.\n\n'
     fi
-    if [[ "$role" == executor && "$local_db" == 1 && -n "$repo_root" ]]; then
-      cat <<'TEXT'
+    if [[ "$role" == executor && -n "$local_db_config" && -n "$repo_root" ]]; then
+      cat <<TEXT
 # Local Database
 
-This repository has a local Supabase stack. Read the [db] port from supabase/config.toml; if it
+This repository has a local Supabase stack. Read the [db] port from supabase/$local_db_config; if it
 is not set, use 54322. The database URL is
 postgresql://postgres:postgres@127.0.0.1:<port>/postgres.
 Docker and the supabase CLI do not work in your sandbox. Use psql. Apply a new migration with
@@ -231,7 +231,7 @@ role_run_main() {
   local effort_replacements=0
   local active_job active_blocked=0 lock_held=0
   local receipt_pre receipt_post receipt_metadata receipt_outcome sync_job_id typescript_emit_paths='[]'
-  local routing_pre local_db
+  local routing_pre local_db_config db_config
   local capability_help_stdin capability_help_stdout capability_help_stderr
   local -a command_args=() rewritten_args=() async_receipt_args=() async_workspace_args=() env_args=()
   unset ARKIRA_RECEIPT_IDENTITY_REPO_ARGUMENT ARKIRA_RECEIPT_IDENTITY_REPO \
@@ -386,13 +386,18 @@ role_run_main() {
   # Nothing in the piped prompt tells the receiving agent which role it is, so it
   # reads the repository dispatch rule as binding on itself and shells back out.
   identity_prompt="$temp/prompt"
-  local_db=''
-  if [[ "$role" == executor ]] && role_run_uses_executor_sandbox "$adapter" "$capability" &&
-    [[ -f "$repo/supabase/config.toml" ]]; then
-    local_db=1
+  # The Supabase config the Executor's database brief names, the first regular file of the three.
+  local_db_config=''
+  if [[ "$role" == executor ]] && role_run_uses_executor_sandbox "$adapter" "$capability"; then
+    for db_config in config.toml config.json config.jsonc; do
+      if [[ -f "$repo/supabase/$db_config" ]]; then
+        local_db_config=$db_config
+        break
+      fi
+    done
   fi
   role_run_write_identity_prompt "$role" "$capability" "$provider" "$prompt_file" "$identity_prompt" \
-    "$repo" "$local_db" || {
+    "$repo" "$local_db_config" || {
     rm -rf -- "$temp"
     return 1
   }

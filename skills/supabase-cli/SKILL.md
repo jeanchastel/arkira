@@ -5,6 +5,8 @@ paths:
   - "supabase/**"
   - "**/supabase/**"
   - "**/supabase/config.toml"
+  - "**/supabase/config.json"
+  - "**/supabase/config.jsonc"
 origin: arkira
 ---
 

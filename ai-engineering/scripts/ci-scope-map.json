@@ -38,7 +38,9 @@
       "**/next.config.*",
       "**/middleware.*",
       "**/proxy.*",
-      "**/supabase/config.toml"
+      "**/supabase/config.toml",
+      "**/supabase/config.json",
+      "**/supabase/config.jsonc"
     ],
     "classes": [
       {
@@ -136,6 +138,42 @@
         "groups": ["version-consistency", "shellcheck", "auth-reference", "runner-parity-backstop", "doc-links", "markdown-lint"]
       },
       {
+        "name": "candidate-gate",
+        "globs": [
+          "ai-engineering/runtime/candidate-gate.sh",
+          "ai-engineering/runtime/candidate-gate-fixtures.sh",
+          "ai-engineering/runtime/test-candidate-gate.sh",
+          "ai-engineering/runtime/test-candidate-gate-focused.sh"
+        ],
+        "groups": [
+          "version-consistency",
+          "doc-links",
+          "markdown-lint",
+          "hook-tests",
+          "shellcheck",
+          "runtime",
+          "orchestration-candidate-gate",
+          "orchestration-migration",
+          "orchestration-publication",
+          "orchestration-rest"
+        ]
+      },
+      {
+        "name": "hooks",
+        "globs": ["hooks/**"],
+        "groups": [
+          "version-consistency",
+          "doc-links",
+          "markdown-lint",
+          "hook-tests",
+          "shellcheck",
+          "orchestration-publication",
+          "orchestration-rest",
+          "manifests",
+          "runner-parity-backstop"
+        ]
+      },
+      {
         "name": "harness",
         "globs": [
           "ai-engineering/**",
@@ -184,7 +222,9 @@
       "**/next.config.*",
       "**/middleware.*",
       "**/proxy.*",
-      "**/supabase/config.toml"
+      "**/supabase/config.toml",
+      "**/supabase/config.json",
+      "**/supabase/config.jsonc"
     ],
     "classes": [
       {

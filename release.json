@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "4e8dbee8f777f9779228451a279dfd0610ff5447",
-  "version": "0.136.195",
+  "source_sha": "b8acad662a04e167af507b9dd4a758223cf4cce8",
+  "version": "0.136.200",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "2164dac38d9e20f3b2a018ad92b55230fd1670ae5f19cf68ead7a0c7524e16a8"
+      "sha256": "8892b828b3a0deeb2d33b2d7cfe95df74b02ae19255b673ae85986e7a1224a37"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "9e255b8afd3327698b0555a82f07a7ff574213bbb52a46df7e6dc4173dd9c652"
+      "sha256": "5f8785efa7fcbdcf155331d29469aa06ff99a94a757ec65d2aa2768a13918e42"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "d3bb3ef5726932b03e42217f960a3c225623b871615ed6986fea0559e8c72db4"
+      "sha256": "f6d4a7406fad81a7c0697a845fc00eafd3720b74beae97e25a93e511885c563e"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -352,7 +352,7 @@
     {
       "path": "ai-engineering/runtime/role-run.sh",
       "mode": "755",
-      "sha256": "caf95bda9db5923443a42ff3b18a123cf332f1ce7c72fa4a49d030023c7d5674"
+      "sha256": "04c94f3f21df6871e01992162cad7309bbde8929426b969ed2ed8a079652c13a"
     },
     {
       "path": "ai-engineering/runtime/role-runtime.sh",
@@ -412,7 +412,7 @@
     {
       "path": "ai-engineering/scripts/ci-scope-map.json",
       "mode": "644",
-      "sha256": "69e3d880f4f85cede0e1f2e2affced5588ccfa6d77996ad5b2d85c02075c5db1"
+      "sha256": "7dbabea673249f59a1e0e60dc646c43ad78f6048d0e97e19e96d9e75ea66bbfc"
     },
     {
       "path": "ai-engineering/scripts/cli-freshness-check.sh",
@@ -532,7 +532,7 @@
     {
       "path": "ai-engineering/scripts/security-checks.sh",
       "mode": "755",
-      "sha256": "08713b8f68c9888ec7d56152b1cf8ab8e24c933656bb0ae65eaa4fe69110419f"
+      "sha256": "9385415829deaaac12f727c68dd2c5d867ccf88de37a46f350d45cba06b60736"
     },
     {
       "path": "ai-engineering/scripts/session-handoff.sh",
@@ -672,7 +672,7 @@
     {
       "path": "governance/code-quality-standard.md",
       "mode": "644",
-      "sha256": "9fb6cf86437b1d8882cedf19c7e2a31636641e4f4b581bcf02f19c7e20d52d53"
+      "sha256": "a179e10350bce6e473ceb2642833389645dec519d6b6875ee2212b0ffc9d5c75"
     },
     {
       "path": "governance/design-standard.md",
@@ -727,7 +727,7 @@
     {
       "path": "governance/README.md",
       "mode": "644",
-      "sha256": "7a735df19345dedbd5f08d5e210bfd41f6f9df944b41c868ea9f2a70d3eb1ebb"
+      "sha256": "26798ee370f08c953b705028c5847444da63b10e2bdeea73f15379fac635a536"
     },
     {
       "path": "governance/role-contracts.md",
@@ -852,7 +852,7 @@
     {
       "path": "hooks/cbm-refresh.sh",
       "mode": "755",
-      "sha256": "d6a2124ab7e3be0df34b826be4bd0d0013f6b45db50839fa729d9db752593d12"
+      "sha256": "0851261e897249a0e2e17755ebf2d3d78f753b49c2bdf2d87ea897e8d7944bae"
     },
     {
       "path": "hooks/checkpoint-now.sh",
@@ -1757,7 +1757,7 @@
     {
       "path": "skills/supabase-cli/SKILL.md",
       "mode": "644",
-      "sha256": "71e7ec92d52abd67dc44ed13062d16f6193e7e13c3d3ebc8315c4384d5ee1042"
+      "sha256": "b8a62220b1eea8fcff6487dcbc6dd7ca0e5c7f49ba09fbf06f32d47d5984b2b1"
     },
     {
       "path": "skills/trust-safety-audit/references/account.md",
@@ -2035,5 +2035,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "b08e2c89105b98cc8809fb560bca263ba0341533006a27226ec743b7a847542c"
+  "content_digest": "55dd73b1692d3c0aeb38426dd977774c8b4ec28f0ea04cb56633a421fd7ab1b5"
 }

@@ -49,8 +49,11 @@
 #              database the lane migrated. rls-coverage.sql lists the tables
 #              with row level security off and the SECURITY DEFINER functions
 #              with no search_path setting, in the exposed schemas: public
-#              plus the [api] schemas in supabase/config.toml at HEAD, one
-#              row per function overload. Every object reports and an
+#              plus the [api] schemas in supabase/config.toml at HEAD, or
+#              .api.schemas in config.json or config.jsonc (whole-line //
+#              comments dropped), one row per function overload. A
+#              supabase/ directory with none of the three files fails the
+#              step. Every object reports and an
 #              ignored one prints as ignored. --save <file> writes the rows to
 #              <file> and reports nothing. --baseline <file> takes rows saved
 #              that way, from the base schema: in pr mode a row absent from
@@ -274,9 +277,15 @@ scan_deps() {
 }
 
 scan_rls() {
-  local schemas=public name
+  local schemas=public name config='' names
+  for name in config.toml config.json config.jsonc; do
+    if [[ "$(git cat-file -t "HEAD:supabase/$name" 2>/dev/null)" == blob ]]; then
+      config=$name
+      break
+    fi
+  done
   # The [api] schemas array, single or multi-line, from the candidate's config.
-  if git cat-file -e HEAD:supabase/config.toml 2>/dev/null; then
+  if [[ "$config" == config.toml ]]; then
     while IFS= read -r name; do
       [[ ",$schemas," == *",$name,"* ]] || schemas+=",$name"
     done < <(git show HEAD:supabase/config.toml | awk '
@@ -285,6 +294,16 @@ scan_rls() {
       /^[[:space:]]*\[/ { header = $0; gsub(/[[:space:]]/, "", header); api = (header == "[api]"); next }
       api && /^[[:space:]]*schemas[[:space:]]*=/ { sub(/^[^=]*=/, ""); print; if (!index($0, "]")) list = 1 }' \
       | grep -oE "\"[^\"]*\"|'[^']*'" | tr -d "\"'")
+  elif [[ -n "$config" ]]; then
+    # JSON or JSONC: whole-line // comments are dropped; any other comment
+    # makes jq fail, and the step fails rather than scan public only.
+    names="$(git show "HEAD:supabase/$config" | sed '/^[[:space:]]*\/\//d' | jq -r '.api.schemas // [] | .[]')" \
+      || die "cannot read .api.schemas from supabase/$config at HEAD"
+    while IFS= read -r name; do
+      [[ -z "$name" || ",$schemas," == *",$name,"* ]] || schemas+=",$name"
+    done <<< "$names"
+  elif git cat-file -e HEAD:supabase 2>/dev/null; then
+    die 'supabase/ has no config.toml, config.json, or config.jsonc at HEAD'
   fi
   if ! psql --no-psqlrc --quiet --no-align --tuples-only --field-separator=$'\t' -v ON_ERROR_STOP=1 \
     -v schemas="$schemas" --dbname "$db_url" --file "$rls_sql" > "$work/psql.out" 2> "$work/psql.log"; then
