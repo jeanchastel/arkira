@@ -90,8 +90,15 @@ documentation_shape() {
       A:000000:100644|M:100644:100644) ;;
       *) rm -f -- "$stream" "$content"; printf 'VALIDATION_SHAPE=complete\n'; return 0 ;;
     esac
+    # Agent instruction files change agent behavior, so they keep the full gate at any depth.
+    # The match ignores case because macOS loads claude.md as CLAUDE.md; bash 3.2 lacks ${var,,}.
+    case "$(printf '%s' "${path##*/}" | tr '[:upper:]' '[:lower:]')" in
+      agents.md|claude.md|codex.md|skill.md)
+        rm -f -- "$stream" "$content"; printf 'VALIDATION_SHAPE=complete\n'; return 0 ;;
+    esac
     case "$path" in
-      reports/*.md|docs/specs/*.md|docs/plans/*.md) ;;
+      # In a case pattern, * also matches /, so docs/*.md covers every depth under docs/.
+      reports/*.md|docs/*.md|BACKLOG.md|README.md|CHANGELOG.md) ;;
       *) rm -f -- "$stream" "$content"; printf 'VALIDATION_SHAPE=complete\n'; return 0 ;;
     esac
     [[ "$path" != */../* && "$path" != ../* && "$path" != */./* && "$path" != ./* ]] || {

@@ -69,10 +69,11 @@ Reports never leave the machine. The shared inbox is the delivery point; the har
 triages it directly. There is no submit command, issue tracker, or endpoint.
 
 Quick candidates whose exact trusted-base delta contains only regular non-executable
-Markdown additions or modifications under `reports/`, `docs/specs/`, and `docs/plans/` use the
-`report-only` validation shape. The shared dependency-free documentation gate runs locally and in
-remote CI. Elevated, mixed, deleted, renamed, non-Markdown, and unsafe-object candidates use the
-complete path.
+Markdown additions or modifications under `reports/` or `docs/` (any depth), or to a root
+`BACKLOG.md`, `README.md`, or `CHANGELOG.md`, use the `report-only` validation shape. The shared
+dependency-free documentation gate runs locally and in remote CI. Elevated, mixed, deleted,
+renamed, non-Markdown, and unsafe-object candidates use the complete path, and so does any agent
+instruction file (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `SKILL.md`) at any path.
 
 ## Task operator
 

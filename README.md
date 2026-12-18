@@ -156,7 +156,10 @@ touches product code checks out the pinned harness commit and verifies the relea
 
 A plan job resolves the trusted base and classifies the change into one shape:
 
-- `report-only` for documentation. It runs the documentation gate and nothing else.
+- `report-only` for documentation: added or modified Markdown under `reports/` or `docs/`, or a
+  root `BACKLOG.md`, `README.md`, or `CHANGELOG.md`. It runs the documentation gate and nothing
+  else. Agent instruction files (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `SKILL.md`) take the
+  full gate at any path.
 - `behavioral` for everything else.
 
 A behavioral change runs in one of two modes. Split mode needs a trusted `.arkira/ci.json`
