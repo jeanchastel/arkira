@@ -5,8 +5,8 @@ source of truth for a project's visual system: every styling decision traces
 back to a section here, and brand or theme changes are made as token changes,
 not component edits.
 
-Mode 1 (Generate) emits all nine sections in order, plus section 10 when one
-user's content or actions reach another user. Mode 2 (Audit) scores the
+Mode 1 (Generate) emits sections 1 to 9 and section 11 in order, plus section
+10 when one user's content or actions reach another user. Mode 2 (Audit) scores the
 codebase against them. A section is never left as a placeholder. If a decision
 has not been made, state the default chosen and why.
 
@@ -115,3 +115,19 @@ admitted, and each deviation from the standard with its reason and review date.
 
 Done when: every surface has a harms register row, and a reader can tell which
 size-based legal duties apply and whether the product admits users under 18.
+
+## 11. Personal data
+
+For every product. The Personal data section of `security/security-baseline.md`
+reads this section, and a privacy audit writes back confirmed answers here.
+
+Owns: each table, column, storage bucket, log, and vendor that holds personal
+data, why the product needs it, and how long it keeps it, including in backups
+and vendor copies. Each vendor entry names its data processing agreement. Also
+owns the privacy laws counsel confirmed for the product's markets, and, when the
+product verifies identity, the verification vendor and what the app stores from
+it.
+
+Done when: every field a feature collects appears in the list with a purpose and
+a retention period, and a reader can name every vendor that receives personal
+data.

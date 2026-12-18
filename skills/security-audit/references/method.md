@@ -18,7 +18,7 @@ Keep it short; it orders the review, it is not a deliverable of its own.
 
 ## 3. Code review by family
 
-Order by yield: `authz-rls.md` first, then `authn.md`, `input-api.md`, `secrets-supply.md`, and `ai.md` only when the product has an LLM feature. Each line in those files is one check; score it pass, fail with a finding, or not run with a reason.
+Order by yield: `authz-rls.md` first, then `authn.md`, `input-api.md`, `secrets-supply.md`, `platform.md` (the PLAT checks), and `ai.md` only when the product has an LLM feature. Each line in those files is one check; score it pass, fail with a finding, or not run with a reason.
 
 **The access evidence rule.** Before reading the code for a resource, write down what AUTHZ-02 gives each fixture identity for it, and what AUTHZ-05 lets each one read. Then find, for every path to that resource, the control that enforces that result on that path:
 

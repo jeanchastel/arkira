@@ -1329,6 +1329,10 @@ arkira_candidate_gate_review_prompt_contract() {
   printf 'Quick blocks only on P0. Elevated blocks on P0 and P1, or on a named separate blocking condition. Other findings are advisory and never cause a no-go. Missing UI or browser evidence alone is a P2 gap.\n\n'
   printf 'Review scope: what this candidate changes. Read unchanged code only for that: callers, newly reachable paths and permissions, and trusted-base forms. Report an unchanged-code defect only if the candidate introduces, exposes, or worsens it. Stop on a path once it is settled. An untouched pre-existing P0 is P2, summary starting "Pre-existing P0:".\n\n'
   printf 'Realistic failures only: one operator, private repos, own machines. Each finding names how it happens there. Needing a hostile insider, an unused config, or an input no caller sends is not a defect. Omit it, or report P3, summary starting "Known limit:".\n\n'
+  # Unset or unknown means product: only a trusted base with the plugin manifest is the harness.
+  if [[ "${ARKIRA_CANDIDATE_GATE_REPOSITORY_CLASS:-}" != standards ]]; then
+    printf '%s\n\n' "Product repository: its users are untrusted. Any anonymous or signed-in user can send a hand-built request to any route handler, server action, RPC, PostgREST table or view, or storage bucket, with any IDs and fields. The single-operator, hostile-insider, and hand-built-input limits above cover the build, CI, and operator tools only, never user requests. A change that lets one user read or change another user's or tenant's data, act without a valid identity, write a privileged field, read a private column, or reach a secret keeps its full severity. Missing authorization on a protected read or write is P0 (security/security-baseline.md, AUTHZ-02 and AUTHZ-09). Before you raise it, read the candidate's RLS policies, grants, and server checks for that path."
+  fi
   printf 'The Task contract objective and acceptance criteria are the core problem. A P0 or P1 must show the candidate fails that objective or breaks an ordinary workflow in normal use. A failure that needs an unusual sequence is at most a one-line P3 that the operator files as a new bug report: a rollout window with older-pin state, jobs failing in a chosen order, a hand-built input, another worktree or repo state. Raise each finding once. Once the objective is met, later rounds do not widen to new rare sequences. Real defects in added or changed lines keep their severity: wrong normal-path logic, missing error handling, dead or duplicated code, unclear names, a test that does not test its claim.\n\n'
   printf 'When a prior round is listed, report a finding only if it is new in what changed since then. Do not repeat a prior finding the candidate has addressed. If you disagree with a prior finding, say so in one line and do not block on it.\n\n'
   printf 'Over-build counts as a defect: unneeded added code is P2, summary starting "Ponytail:", naming what to delete: a guard with no realistic trigger, a speculative option or abstraction, a wrapper, logic duplicating a helper, dead code.\n\n'
@@ -1417,6 +1421,11 @@ arkira_candidate_gate_review_placeholder() {
   # Dynamic scope: the prompt contract reads it. Empty until the lineage is open, so the
   # overhead and the prompt contract digest never include it.
   local ARKIRA_CANDIDATE_GATE_PRIOR_BLOCK=''
+  # Dynamic scope as well. The class comes from the trusted base, never the candidate tree,
+  # by the manifest test arkira_repository_class in publication-harness.sh uses.
+  local ARKIRA_CANDIDATE_GATE_REPOSITORY_CLASS=product
+  [[ "$(git -C "$repo" cat-file -t "$base:.claude-plugin/plugin.json" 2>/dev/null)" == blob ]] &&
+    ARKIRA_CANDIDATE_GATE_REPOSITORY_CLASS=standards
   ARKIRA_CANDIDATE_GATE_REVIEW='null'
   ARKIRA_CANDIDATE_GATE_LINEAGE='null'
   ARKIRA_CANDIDATE_GATE_CONTRACT_BLOCK=''

@@ -11,7 +11,7 @@ Every standards path in this skill is relative to the Arkira harness root, which
 
 This skill asks whether an attacker can break the product itself: read or change another user's or tenant's data, act without a valid identity, inject into a query, page, fetch, or model, steal a secret, or poison the build. It judges one product per run against `security/security-baseline.md` and `security/auth-standard.md`, and every finding traces to a check ID and a section of one of them.
 
-Not for: one diff or PR before merge (use `/security-review`), production readiness across operations, data, and launch risk (use `production-audit`, whose security lens points here), or harm between users such as blocks, mutes, reports, and moderation (use `trust-safety-audit`). Enforcement of blocks, mutes, and restrictions, including their API and RLS evidence, belongs there; this skill cites those finding IDs.
+Not for: one diff or PR before merge (use `/security-review`), production readiness across operations, data, and launch risk (use `production-audit`, whose security lens points here), harm between users such as blocks, mutes, reports, and moderation (use `trust-safety-audit`), or what personal data the product holds and whether users can export and delete it (use `privacy-audit`). Enforcement of blocks, mutes, and restrictions, including their API and RLS evidence, belongs there; this skill cites those finding IDs.
 
 Each audit owns its checks. When another audit's report holds a problem with the same root cause, cite its finding ID; do not file it twice.
 
@@ -30,6 +30,7 @@ The rules live in the standards. This table names where; it copies no values. Pa
 | Input, API, caching, headers, logging | `security/security-baseline.md`, Input and output to Errors and logging | references/input-api.md |
 | Secrets, supply chain, framework currency | `security/security-baseline.md`, Framework currency to Supply chain | references/secrets-supply.md |
 | AI features | `security/security-baseline.md`, AI features | references/ai.md |
+| Backups, platform accounts, agents, email domains, card data | `security/security-baseline.md`, Platform and operations | references/platform.md |
 | Probes and rules of engagement | `security/security-baseline.md`, Testing and probes | references/probes.md |
 | Severity | `security/auth-standard.md`, Failure Conditions | Finding schema below |
 
@@ -38,7 +39,7 @@ This skill never restates access. It judges every access decision per AUTHZ-02, 
 ## Process
 
 1. **Inventory and threat model.** Run sections 1 and 2 of [references/method.md](references/method.md): every entry point with a file path, then assets, trust boundaries, STRIDE letters per boundary, and the attack tree.
-2. **Code review by family.** Run section 3 of [references/method.md](references/method.md) and score [references/authz-rls.md](references/authz-rls.md), [references/authn.md](references/authn.md), [references/input-api.md](references/input-api.md), [references/secrets-supply.md](references/secrets-supply.md), and [references/ai.md](references/ai.md) when the product has an LLM feature. Every access check needs the control that enforces AUTHZ-02 on each path, under the method's access evidence rule.
+2. **Code review by family.** Run section 3 of [references/method.md](references/method.md) and score [references/authz-rls.md](references/authz-rls.md), [references/authn.md](references/authn.md), [references/input-api.md](references/input-api.md), [references/secrets-supply.md](references/secrets-supply.md), [references/platform.md](references/platform.md), and [references/ai.md](references/ai.md) when the product has an LLM feature. Every access check needs the control that enforces AUTHZ-02 on each path, under the method's access evidence rule.
 3. **Isolation check.** For every target, local and preview, run section 4 of [references/method.md](references/method.md) from config alone. For a local target, record the redacted project identifier the running app loads; it passes only when that project is local or non-production and the operator confirms the credential scope in step 4. When that cannot be shown, the probes that reach the database are not run. When a preview fails or leaves doubt, its probes move to the local stack, and only after the local check passes.
 4. **The probe list, and the one stop.** Draft the list under section 5 of [references/method.md](references/method.md). Then stop once, in one round with the host's structured question tool, and ask the operator to approve the list for this run, to confirm the credential scope of the local project and of each provider the list names, to confirm the assets and roles in the threat model, to name known incidents, and to answer the dashboard settings the code cannot show. The operator may strike a probe or move it to local. This stop happens on every run, local or preview, and it is the only stop before the report.
 5. **Probes.** Run only the approved list, under [references/probes.md](references/probes.md), with the PROBE-01 sentinel read first when a preview is a target. Never add a probe after approval; a new idea goes to Open questions for the next run. If the operator declines, mark every probe `not run: not approved` and go on.
@@ -73,6 +74,7 @@ The report ends by grouping findings into fix candidates, as `ui-audit` does: ea
 | INPUT, API, caching, logging, HEADER checks | references/input-api.md |
 | SECRET, SUPPLY, framework currency | references/secrets-supply.md |
 | AI checks | references/ai.md |
+| PLAT checks | references/platform.md |
 | PROBE rules, fixture, and catalogue | references/probes.md |
 | Report structure and fix plan | references/report-template.md |
 

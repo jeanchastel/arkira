@@ -35,6 +35,10 @@ Tier selection follows [tier-routing.md](./tier-routing.md).
    Name the applicable sections of [governance/ux-standard.md](../../governance/ux-standard.md).
    When one user's content or actions reach another user, name the applicable sections of
    [governance/trust-safety-standard.md](../../governance/trust-safety-standard.md).
+   When the work adds an entry point, table, policy, role, upload, outbound fetch, LLM call, or
+   third-party integration, the spec holds the threat note that
+   [security/security-baseline.md](../../security/security-baseline.md) (Design and threat
+   modeling) describes.
    When presenting a mockup, use a self-contained HTML file opened in the operator's browser
    (`open <file>` on macOS), never ASCII or markdown in chat; keep it in scratch space outside the
    repository unless the operator asks to commit it.

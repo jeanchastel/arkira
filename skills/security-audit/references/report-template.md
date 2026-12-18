@@ -22,7 +22,7 @@ Target chosen for each probe group. For local: the Supabase URL source and wheth
 The probe list as approved, with the approval date and any probe the operator struck or moved. Then one line per probe: ID, target, identities, result, evidence record path, cleanup done. A probe not run says why, such as `not run: not approved`. State that no probe ran outside the approved list.
 
 ## 6. Conformance
-One line for every check in references/authz-rls.md, authn.md, input-api.md, secrets-supply.md, ai.md, and probes.md, grouped by file.
+One line for every check in references/authz-rls.md, authn.md, input-api.md, secrets-supply.md, platform.md, ai.md, and probes.md, grouped by file.
 Each line says `pass`, `fail` plus the finding ID, or `not run` plus a reason, such as no AI feature, a dashboard setting not confirmed, or a probe not approved.
 A check holding a volatile value states the installed version or setting, never the floor or window.
 

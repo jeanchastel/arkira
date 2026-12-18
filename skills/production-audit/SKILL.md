@@ -119,6 +119,8 @@ This skill copies none of its checks and runs no probes.
 - Is there a health check that proves dependencies are reachable?
 - Are deploy, rollback, and incident-owner paths documented?
 - Are logs useful without leaking secrets or personal data?
+- Are backups and point-in-time recovery on, and has a restore been tested (PLAT checks in
+  `security-audit`)?
 
 ### User Experience
 

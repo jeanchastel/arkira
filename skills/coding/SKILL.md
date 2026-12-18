@@ -19,6 +19,9 @@ Work that changes UI reads `skills/ui-audit/references/build.md` under the Arkir
 Work that changes flows or navigation also reads `skills/ux-audit/references/build.md` there.
 Work on social surfaces (profiles, posts, comments, DMs, groups, media) also reads
 `skills/trust-safety-audit/references/build.md` there.
+Work that stores personal data or verifies identity reads `skills/privacy-audit/references/build.md` there.
+Work that touches server entry points, data access, uploads, outbound fetches, or AI features
+follows `security/security-baseline.md` there.
 A full security review of one product (not one diff) uses `skills/security-audit/SKILL.md` there.
 Code quality rules are in `governance/code-quality-standard.md`; follow them on every change.
 Names of files, identifiers, branches, migrations, and tickets follow `governance/naming-standard.md`.

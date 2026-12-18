@@ -117,8 +117,9 @@ Size-based duties. Capture the data from launch, and switch each duty on at the 
 - Users see active sessions and can revoke them. A password change ends other sessions, and sensitive actions need reverification on client and server. `user-facing-security.md ACCT-20, ACCT-21, ACCT-23; Practitioner`
 - Profile fields beyond name and avatar default to private or connections only. RLS enforces each privacy setting on every read path. `user-facing-security.md ACCT-26, ACCT-27; EU and UK; all sizes; Standard`
 - Email and phone lookup is opt-in, and contact upload is opt-in with hashed identifiers only. `user-facing-security.md ACCT-29, ACCT-37; Research`
-- The server strips EXIF and GPS data from uploads. Location is off by default, and presence stays hidden from non-connections. `user-facing-security.md ACCT-35, ACCT-36, ACCT-38, abuse-patterns.md PRO-29; Practitioner`
-- Users export their data and delete their account in the app, within the data request response time LAW-33 cites. A `user.deleted` webhook clears Supabase rows and storage, except data under an active preservation hold. The deletion policy states what the product keeps and why. `user-facing-security.md ACCT-30, ACCT-31, ACCT-32, ACCT-33, LAW-33 (pending counsel review); EU and UK; all sizes; Standard`
+- Image metadata stripping, data export, and account deletion follow the [Personal data section of the security baseline](../security/security-baseline.md#personal-data).
+- Location is off by default, and presence stays hidden from non-connections. `user-facing-security.md ACCT-36, ACCT-38, abuse-patterns.md PRO-29; Practitioner`
+- Export and deletion meet the data request response time LAW-33 cites. Account deletion keeps data under an active preservation hold, and the deletion policy states what the product keeps for moderation and legal holds, and why. `user-facing-security.md ACCT-33, LAW-33 (pending counsel review); EU and UK; all sizes; Standard`
 
 ## Minors
 

@@ -32,6 +32,8 @@ Every tier:
    section and rule name. Do not block on a size number alone when the code reads clearly.
    Check new names against `governance/naming-standard.md` and cite the rule by name. A name
    that a named exception rule allows is not a finding.
+   Check changed server code, policies, grants, and AI features against
+   `security/security-baseline.md`. Missing authorization on a protected read or write is P0.
 5. When UI changed, inspect the rendered journey at relevant viewports and verify interaction,
    responsive behavior, accessibility, loading, empty, and error states. Use the applicable
    trigger-matched UI capability; do not impose UI ceremony on non-UI changes.

@@ -36,6 +36,8 @@ Use the callable `arkira:coding` skill from the resolved plugin for reuse, acces
   When it has Playwright tests, they include the axe pass from that standard's "Automated
   accessibility checks" section. Flows and navigation follow `governance/ux-standard.md`.
   Social features follow `governance/trust-safety-standard.md`.
+- Server code, data access, and AI features follow `security/security-baseline.md` and
+  `security/auth-standard.md`.
 - Customer-facing copy, including rendered UI, transactional email, and notifications, contains no em
   dashes. En dashes are allowed, for example in ranges. Documentation, plans, reports, and internal
   prose may use both.

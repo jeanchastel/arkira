@@ -72,6 +72,7 @@ role_run_write_identity_prompt() {
     printf -- '  their lock. The repository rule to load shared context is met by reading these\n'
     printf -- '  harness files directly, read-only:\n'
     printf -- '  %s/governance/\n' "$harness_root"
+    printf -- '  %s/security/\n' "$harness_root"
     printf -- '  %s/ai-engineering/workflows/\n' "$harness_root"
     printf -- '  %s/ai-engineering/runtime/\n\n' "$harness_root"
     if [[ "$role" == executor ]]; then

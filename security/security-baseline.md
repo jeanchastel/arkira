@@ -1,12 +1,12 @@
 # Security Baseline
 
-The harness app security standard. It covers attacks on the product itself: broken authorization, injection, token trust, leaked secrets, poisoned dependencies, and abuse of AI features. It targets the fleet stack of Next.js App Router, Clerk, Supabase Postgres with RLS, Vercel, and GitHub Actions. Harm between users belongs to the [trust and safety standard](../governance/trust-safety-standard.md). New work follows this standard at design time, and audits judge against it.
+The harness app security standard. It covers attacks on the product itself: broken authorization, injection, token trust, leaked secrets, poisoned dependencies, and abuse of AI features. It also covers the personal data and identity data a product holds, and the platform accounts it runs on. It targets the fleet stack of Next.js App Router, Clerk, Supabase Postgres with RLS, Vercel, and GitHub Actions. Harm between users belongs to the [trust and safety standard](../governance/trust-safety-standard.md). New work follows this standard at design time, and audits judge against it.
 
 ## Scope and sources
 
-Every rule ends with a tag: research file, check ID, and evidence grade. The research files sit in `governance/security-research/`: [frameworks](../governance/security-research/frameworks.md), [auth-clerk-supabase](../governance/security-research/auth-clerk-supabase.md), [web-and-api](../governance/security-research/web-and-api.md), [supply-chain-and-secrets](../governance/security-research/supply-chain-and-secrets.md), [red-team-methods](../governance/security-research/red-team-methods.md), and [ai-features](../governance/security-research/ai-features.md). Each check family has one number sequence across those files.
+Every rule ends with a tag: research file, check ID, and evidence grade. The research files sit in `governance/security-research/`: [frameworks](../governance/security-research/frameworks.md), [auth-clerk-supabase](../governance/security-research/auth-clerk-supabase.md), [web-and-api](../governance/security-research/web-and-api.md), [supply-chain-and-secrets](../governance/security-research/supply-chain-and-secrets.md), [red-team-methods](../governance/security-research/red-team-methods.md), [ai-features](../governance/security-research/ai-features.md), and [privacy-and-identity](../governance/security-research/privacy-and-identity.md). Each check family has one number sequence across those files.
 
-Grades: Standard (OWASP, NIST, CWE, SLSA, formal standards), Research, Industry framework, Practitioner. Audit severity follows the consequence, not the grade. A claim the research marks [unverified] never becomes a rule. The rules map to OWASP ASVS Level 2, the level OWASP sets for most applications. frameworks.md names the edition.
+Grades: Standard (OWASP, NIST, CWE, SLSA, formal standards), Research, Industry framework, Practitioner, and Program decision (an operator choice recorded in an approved spec). Audit severity follows the consequence, not the grade. A claim the research marks [unverified] never becomes a rule. The rules map to OWASP ASVS Level 2, the level OWASP sets for most applications. frameworks.md names the edition.
 
 This standard indexes volatile values instead of copying them. Patch floors, CVE IDs, version numbers, vendor plan limits, and time windows live only in the research files. A rule names the check that holds the value, and the reader takes the value from there.
 
@@ -89,6 +89,49 @@ AUTHZ-02 is the single access rule for every surface: tables, storage objects, A
 - A rotation runbook lists every credential class with its steps and owner. After a machine or CI job is compromised, rotate every credential it could reach, and do so before any history cleanup. `supply-chain-and-secrets.md SECRET-07; Practitioner`
 - Tokens are fine-grained and expiring. No long-lived npm write token sits on a developer machine. Workflows never echo secrets or upload `.env` or `.npmrc` as artifacts. `supply-chain-and-secrets.md SECRET-08, SECRET-09; Practitioner`
 - AI coding agents cannot read `.env*` files, secret stores, or credential files, and agent sessions never run with production credentials in the environment. `supply-chain-and-secrets.md SECRET-10; Practitioner`
+
+## Personal data
+
+These rules apply to every product. They name duties and their sources, never a legal value, and counsel confirms what applies before launch.
+
+- The product's `DESIGN.md` has a Personal data section that lists each table, column, bucket, log, and vendor holding personal data, why the product needs it, and how long it keeps it. Each vendor entry names its data processing agreement. A feature collects only fields that section lists. `privacy-and-identity.md PRIV-07; Standard`
+- A hashed, salted, or HMAC'd identifier counts as personal data, with the same access, retention, and deletion duties as the raw value. `privacy-and-identity.md PRIV-01; Standard`
+- Retention covers backups and vendor copies. A scheduled job deletes personal data past its retention period. The privacy notice states how long backups keep deleted data. `privacy-and-identity.md PRIV-09, PRIV-13; Standard`
+- Users export their data and delete their account in the app. Deletion removes the user's rows, removes their Storage objects explicitly (deleting a row does not remove them), and asks each vendor in the Personal data section to delete its copy. `privacy-and-identity.md PRIV-10, PRIV-15; Standard`
+- The product keeps a deletion log of user IDs, or their HMACs, and re-applies it after any backup or point-in-time restore. `privacy-and-identity.md PRIV-14; Standard`
+- The server decodes and re-encodes every uploaded image, which strips EXIF, GPS, and other metadata, before storage or display. Stored names are server-generated random IDs. `privacy-and-identity.md PRIV-19, PRIV-20; Standard`
+- The app stores phone numbers in E.164. Sign-up, sign-in, and reset responses never reveal whether an email or phone is registered: same message, same status code, comparable timing. `privacy-and-identity.md PRIV-21, PRIV-22; Standard`
+- Personal data never appears in URLs, query strings, analytics events, or tracker payloads. Analytics receives no contact details. `privacy-and-identity.md PRIV-08; Standard`
+- Sentry init sets `dataCollection` explicitly with `userInfo`, `cookies`, `httpHeaders`, `httpBodies`, `urlQueryParams`, `databaseQueryData`, `stackFrameVariables`, `genAI`, `graphQL`, `mcp`, and `queues` off (or `sendDefaultPii: false` on an SDK without `dataCollection`). Errors, stack traces, breadcrumbs, and performance data stay on. The app identifies a user to Sentry only by internal ID with `Sentry.setUser({ id })`, never by email or IP. An app that scrubs in `beforeSendTransaction` or a static `beforeSendSpan` sets `traceLifecycle: 'static'` and wraps `beforeSendSpan` with `withStaticSpan`, because the SDK 11 default skips both. `privacy-and-identity.md PRIV-17; Practitioner, Program decision`
+- Session replay masks every input. Sentry Replay keeps `maskAllText`, `maskAllInputs`, and `blockAllMedia` on, and each `unmask` selector carries a review note. PostHog replay sets `maskTextSelector: "*"` or marks personal-data regions `ph-no-capture`, and never sets `maskAllInputs: false`. `privacy-and-identity.md PRIV-16, PRIV-18; Practitioner`
+- Production personal data never leaves production. Local and preview databases hold seed data only. `privacy-and-identity.md PRIV-24; Program decision`
+- Where the law requires it, the product honors the Global Privacy Control signal as an opt-out and asks for consent before non-essential cookies. Counsel confirms which laws apply before launch, and the Personal data section records the answer. `privacy-and-identity.md PRIV-11, PRIV-25; Standard`
+- A written breach plan names who decides, who is told, what starts it, and who assesses notification duties. Alerts on auth failures, rate-limit hits, webhook failures, and admin actions feed it. `privacy-and-identity.md PRIV-12, PLAT-09; Standard`
+
+## Identity data
+
+These rules apply when a product verifies identity.
+
+- The verification vendor holds documents, photos, and selfies. The app stores only the vendor's verification ID, the result, the date, and the vendor name, and collects only the attributes the stated purpose needs. `privacy-and-identity.md IDV-01, IDV-04; Standard`
+- The app never stores a raw ID number. It stores an HMAC-SHA256 of the normalized `country:region:doctype:NUMBER` string and a `key_id`. The key is a server-only secret, never in the database. A plain or salted hash is not allowed, because an attacker can hash every possible ID number and match. A rotation plan covers the key. `privacy-and-identity.md IDV-11, PRIV-02, PRIV-03, PRIV-04; Standard`
+- The server computes the hash when the result arrives, from a verified webhook or a server call, and then drops the raw value. The raw value never reaches logs, error reports, analytics, AI prompts, vendor metadata, or the browser. `privacy-and-identity.md IDV-12; Standard`
+- One server module talks to the vendor, with a vendor-scoped restricted key that expands only the fields it needs. A vendor change touches only that module, and the hash format stays the same. `privacy-and-identity.md IDV-05; Practitioner`
+- Deletion covers both sides: the app's rows, and a vendor redact or delete request on account deletion and at the end of the retention period, confirmed by webhook or status. `privacy-and-identity.md IDV-03, IDV-06, IDV-07; Practitioner`
+- A vendor qualifies only with a deletion API, a signed webhook, a stated retention period, a data processing agreement, and biometric consent in its flow. `privacy-and-identity.md IDV-13; Program decision`
+- Biometric capture follows a public use statement and explicit consent recorded on the account. Biometric data is never sold or shared for profit. Before launch, counsel confirms which biometric statutes apply, the breach notice duties for ID numbers, and the privacy notice. `privacy-and-identity.md IDV-02, IDV-08, IDV-09, IDV-10, PRIV-05; Standard`
+
+## Platform and operations
+
+These rules apply to every product.
+
+- Production has backups and point-in-time recovery on, and the operator tests a restore to a new project on a schedule. `privacy-and-identity.md PLAT-12; Practitioner`
+- GitHub, Vercel, Supabase, Clerk, and Stripe accounts use MFA and least-privilege roles, with enforcement on where the platform offers it. The operator reviews members and tokens on the interval in PLAT-06, because enforcement leaves some members and tokens in place. `privacy-and-identity.md PLAT-05, PLAT-06, PLAT-13; Practitioner`
+- A leaver loses access the same day. An offboarding checklist removes them from every platform account and revokes their tokens and keys. `privacy-and-identity.md PLAT-07; Standard`
+- AI agents and MCP servers never connect to a production database without operator approval for that session, and then read-only, scoped to one project, with a minimal tool set. Agent writes and deploys need human approval. `privacy-and-identity.md PLAT-03, PLAT-04; Standard`
+- Every sending domain has SPF, DKIM, and a DMARC record that passes with From: alignment. `privacy-and-identity.md PLAT-01; Standard`
+- Card data stays on the payment provider's hosted page or elements. The app never receives a card number, and payment pages meet the CSP rule in Headers (HEADER-01). `privacy-and-identity.md PRIV-23, PLAT-02; Standard`
+- Serious security events alert a named owner, and each product has an incident response plan tested on a schedule. `privacy-and-identity.md PLAT-09, PLAT-11; Standard`
+- A product that verifies identity or handles money gets an outside penetration test before launch. `privacy-and-identity.md PLAT-14; Program decision`
 
 ## Supply chain
 

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "b8acad662a04e167af507b9dd4a758223cf4cce8",
-  "version": "0.136.200",
+  "source_sha": "9051383b68094425d982a625de61acb0cf4d40da",
+  "version": "0.136.203",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "8892b828b3a0deeb2d33b2d7cfe95df74b02ae19255b673ae85986e7a1224a37"
+      "sha256": "1c8499c5cfb9ecc62cd3df2a53f0984e36fd1f958ce775f62a2137eb39ef5ff9"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "5f8785efa7fcbdcf155331d29469aa06ff99a94a757ec65d2aa2768a13918e42"
+      "sha256": "4181aa9ad03dbe0030a47a36f8ca0c6caf640cdb36cbc8a8aad7cc664ecec35b"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "f6d4a7406fad81a7c0697a845fc00eafd3720b74beae97e25a93e511885c563e"
+      "sha256": "67b7cf6108767b47a59fc15818ee23ccb8f30d0df20eb88113b58251b92d9924"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -272,7 +272,7 @@
     {
       "path": "ai-engineering/runtime/candidate-gate.sh",
       "mode": "755",
-      "sha256": "7f1c7d13cab5337ed22c8d43f9e86025a850ef62f3ec4f32dd4631671c67bf46"
+      "sha256": "4f0f8ab38e533a384a05dd53488ac546b16c80b221a8daad8bc825d233d35bed"
     },
     {
       "path": "ai-engineering/runtime/delivery-run.sh",
@@ -352,7 +352,7 @@
     {
       "path": "ai-engineering/runtime/role-run.sh",
       "mode": "755",
-      "sha256": "04c94f3f21df6871e01992162cad7309bbde8929426b969ed2ed8a079652c13a"
+      "sha256": "82cca3c9c56c038c4155cb39fb5ea33e11c43d1fe4ee08deb1bb774c121c7648"
     },
     {
       "path": "ai-engineering/runtime/role-runtime.sh",
@@ -552,7 +552,7 @@
     {
       "path": "ai-engineering/workflows/design-pass.md",
       "mode": "644",
-      "sha256": "6021ec7bd163b26c524684124177c5c1522ad21a624cb59a6361f90c1104a890"
+      "sha256": "d1450305f7899a6a560677dd46d096823ffe18d8e1faeebfb3e040eb2206093b"
     },
     {
       "path": "ai-engineering/workflows/evals/review-pass-rubric.json",
@@ -567,7 +567,7 @@
     {
       "path": "ai-engineering/workflows/feature-pass.md",
       "mode": "644",
-      "sha256": "8b2540f946f6a16c51bec6512e6c8400c92ad545f2c1911ddc05454ce8649b3a"
+      "sha256": "b0cfb1a8910da09e16fed04ecbe6f9f29ff60749e37c7d953d5ca8b02a0ab8e3"
     },
     {
       "path": "ai-engineering/workflows/remediation-pass.md",
@@ -577,7 +577,7 @@
     {
       "path": "ai-engineering/workflows/review-pass.md",
       "mode": "644",
-      "sha256": "68f41b52f6f9de423e08809e089b40243b321682b236d6480e1989e70ba6617f"
+      "sha256": "048c9c5da3ad5da1b4150b52cb73e79bba737bd54e95e18489dc9c78ffdf6307"
     },
     {
       "path": "ai-engineering/workflows/tier-routing.md",
@@ -760,6 +760,11 @@
       "sha256": "e6d11cf10a349fb727816dd6c34c1d9fa0e8098a5b267520ed3224aa2a10b67a"
     },
     {
+      "path": "governance/security-research/privacy-and-identity.md",
+      "mode": "644",
+      "sha256": "29d036313e06929908922b62a80761f422dd6df0190d2c3e37be5b5ba6cbf160"
+    },
+    {
       "path": "governance/security-research/red-team-methods.md",
       "mode": "644",
       "sha256": "4e6171532a8b44541335bfd9d6f15601551f384fa754165ba29d6c539a1361d1"
@@ -817,7 +822,7 @@
     {
       "path": "governance/trust-safety-standard.md",
       "mode": "644",
-      "sha256": "8bfba3a2263029379f59d796689bdd3da26fd35f5a169f33939b03e96d45228c"
+      "sha256": "0c2cc13c3752dc105a0a375a603cb4f37bc250f9e8cd4c5212a2d98b0e32f660"
     },
     {
       "path": "governance/ux-research/look-type-colour.md",
@@ -1057,7 +1062,7 @@
     {
       "path": "security/security-baseline.md",
       "mode": "644",
-      "sha256": "2fbc85948b2cf9422365eb857ae7a0a35c9658e6372a92681c65280f0f7a8d3d"
+      "sha256": "86bc8ffe85f2d6ac5afe7bdf59d7e86d51eeba7e0c02ee0092848e8c16f4fb1a"
     },
     {
       "path": "security/switches-reference.md",
@@ -1102,7 +1107,7 @@
     {
       "path": "skills/coding/SKILL.md",
       "mode": "644",
-      "sha256": "6f444f6824ec5c8696ff76610c64bdb7f9fd2210588177a03b750439360577f1"
+      "sha256": "49061c5bdae890db5bc716533636122fdf8d00b8f8678c72647dceea8bb7b35f"
     },
     {
       "path": "skills/composition-patterns/rules/_sections.md",
@@ -1182,7 +1187,7 @@
     {
       "path": "skills/design-system/references/design-md-schema.md",
       "mode": "644",
-      "sha256": "1e76bd73438d0e554ab9e066f59cb833d3600655674490c07bc57370d91f4d2d"
+      "sha256": "d56214c5b9eeb2f004f6d4faf3871fc2bf05998a030ecac392069a9ac0b33bf2"
     },
     {
       "path": "skills/design-system/SKILL.md",
@@ -1290,9 +1295,39 @@
       "sha256": "2fa9f48223ef0698e5f3f487a8140cd867e7c1049c3b4a6606cf19072362da76"
     },
     {
+      "path": "skills/privacy-audit/references/build.md",
+      "mode": "644",
+      "sha256": "25053669081a88d1d46cc5769c9caef6cb70b4f54ee28d0f72856fc91b47382e"
+    },
+    {
+      "path": "skills/privacy-audit/references/data.md",
+      "mode": "644",
+      "sha256": "507c848e70fcd649ce2ad07bd2db56bde423582d34a700fdbb16a2a7e40180fa"
+    },
+    {
+      "path": "skills/privacy-audit/references/identity.md",
+      "mode": "644",
+      "sha256": "7e0e50eb6b8989e56f0414c4ad2e129995e734783527e2b33c095cf33d7460a1"
+    },
+    {
+      "path": "skills/privacy-audit/references/method.md",
+      "mode": "644",
+      "sha256": "d1b94ea5b683e206612dcb41624af03a99861ff18510b04571e23929828f09ea"
+    },
+    {
+      "path": "skills/privacy-audit/references/report-template.md",
+      "mode": "644",
+      "sha256": "63c544f6ab51ecf18f1767c5f82630cb2c79d6a3d5a8b34fd8031fa693587dcf"
+    },
+    {
+      "path": "skills/privacy-audit/SKILL.md",
+      "mode": "644",
+      "sha256": "038eba7eaa176c3d4fd1a12923d14b2acb76d7a4992548cd73f438a0577bdda8"
+    },
+    {
       "path": "skills/production-audit/SKILL.md",
       "mode": "644",
-      "sha256": "8cc4369b2ca53a45094bd9f0c8dd71d3e2099e5aa8cf2dbe1fc312e606fb6462"
+      "sha256": "282acdcb474e74d4d7b3e72510abc8fac43bae76724e47107beaf2717c990a32"
     },
     {
       "path": "skills/react-best-practices/rules/_sections.md",
@@ -1712,7 +1747,12 @@
     {
       "path": "skills/security-audit/references/method.md",
       "mode": "644",
-      "sha256": "82a83f3933ee8892d3da4e67f2b4d9070944817a208136097451e412c0221e48"
+      "sha256": "029a7965ee4384af8c3d83012450053701181d5580672cf672fab334f7da3ae8"
+    },
+    {
+      "path": "skills/security-audit/references/platform.md",
+      "mode": "644",
+      "sha256": "309911dad7afda58f4b3b6b0436da8cd9c846d65dc644bacb024575ff41f36fc"
     },
     {
       "path": "skills/security-audit/references/probes.md",
@@ -1722,7 +1762,7 @@
     {
       "path": "skills/security-audit/references/report-template.md",
       "mode": "644",
-      "sha256": "febfb586d36c808b000bbed7f07ff5d880450f28670335e414a9be246f897b6a"
+      "sha256": "1bdbec4b7fc576122bc7dbd5b58bbc00c8dff93d633970e2222282420f147cb3"
     },
     {
       "path": "skills/security-audit/references/secrets-supply.md",
@@ -1732,7 +1772,7 @@
     {
       "path": "skills/security-audit/SKILL.md",
       "mode": "644",
-      "sha256": "39f4b05084f45dddda8d002562bad871a25544ef2763d95b2bc769bb364e1029"
+      "sha256": "482686959b9d2807645cd0b449fefa6f81ba7bd530a14d7510ffd704641ff977"
     },
     {
       "path": "skills/seo/SKILL.md",
@@ -2035,5 +2075,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "55dd73b1692d3c0aeb38426dd977774c8b4ec28f0ea04cb56633a421fd7ab1b5"
+  "content_digest": "7a5796fea53a5fd80ee918c899c510e30a9ee66d839452a94d2031764e7b030c"
 }
