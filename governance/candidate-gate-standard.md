@@ -177,7 +177,8 @@ cover the candidate delta. The newest declaring receipt governs, selected by hig
 `created_epoch` with `receipt_id` as the deterministic tie-break. The gate loads and verifies that
 exact stored contract. No digest preserves the ungoverned path. A missing or corrupt governing
 record fails closed. The governing contract sets the objective, verification tier, and focused
-check. The gate does not combine scope from older contracts.
+check. The gate does not combine scope from older contracts. The Verifier prompt lists the objective
+of each older declaring contract as context only, oldest first, before the governing contract block.
 
 Dispatch is the one place a job's edits are checked against its own contract. A governed Executor
 job checks every path it changed against the contract that dispatched it, before it writes its

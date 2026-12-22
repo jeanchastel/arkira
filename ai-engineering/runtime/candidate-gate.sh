@@ -625,7 +625,7 @@ ARKIRA_CANDIDATE_GATE_DIFF_ENTRIES_JQ='
 '
 
 # scoped_paths lists the candidate paths checked against scope.allowed; protected
-# entries apply to every path in paths.
+# entries apply to every path in paths. earlier lists the other declaring digests, oldest first.
 arkira_candidate_gate_governing_contract() {
   local repo=$1 records=$2 paths=$3 scoped_paths=$4 candidates declared_count governing digest contract
   candidates="$(jq -c --argjson surfaces "$ARKIRA_CANDIDATE_GATE_VERSION_SURFACES" "$ARKIRA_CANDIDATE_GATE_ELECTING_JQ"'
@@ -644,7 +644,8 @@ arkira_candidate_gate_governing_contract() {
     return 1
   fi
   arkira_candidate_gate_scope_authorized "$contract" "$paths" "$digest" "$scoped_paths" || return 1
-  jq -cn --arg digest "$digest" --argjson contract "$contract" '{digest:$digest,contract:$contract}'
+  jq -cn --arg digest "$digest" --argjson contract "$contract" --argjson candidates "$candidates" \
+    '{digest:$digest,contract:$contract,earlier:($candidates[1:] | map(.contract_digest) | reverse)}'
 }
 
 arkira_candidate_gate_scope_authorized() {
@@ -1364,9 +1365,12 @@ arkira_candidate_gate_review_prompt_contract() {
 }
 
 # The trusted Task contract block, read only from the runtime contract store and re-hashed
-# against the governing digest. Never from the candidate tree.
+# against the governing digest. Never from the candidate tree. earlier_digests, one per line
+# and oldest first, add context-only objectives, filled newest first while they fit the limit.
+# An unreadable earlier contract is skipped; only the governing one fails closed.
 arkira_candidate_gate_review_contract_block() {
-  local repo=$1 digest=$2 contract block bytes
+  local repo=$1 digest=$2 earlier_digests=${3:-} contract block bytes framing line line_bytes context='' index
+  local -a earlier=()
   contract="$(arkira_task_contract_load "$repo" "$digest" 2>/dev/null)" || {
     arkira_candidate_gate_error "bound task contract is missing or corrupt for digest: $digest"; return 1; }
   block="$(jq -r '
@@ -1381,6 +1385,18 @@ arkira_candidate_gate_review_contract_block() {
     arkira_candidate_gate_error "Task contract block is $bytes bytes, over the 8000-byte Verifier limit; shorten the contract objective, acceptance, or non-goals and prepare again"
     return 1
   fi
+  while IFS= read -r line; do [[ -z "$line" ]] || earlier+=("$line"); done <<< "$earlier_digests"
+  framing='Earlier Task contracts on this branch, oldest first. Each earlier objective is context for the edits its receipts cover. The newest objective, acceptance, and non-goals below apply to the newest follow-up edits. Do not treat an earlier objective as a requirement that the whole tree must meet.'
+  bytes=$(( bytes + $(printf '%s\n' "$framing" | wc -c) ))
+  for (( index = ${#earlier[@]} - 1; index >= 0; index-- )); do
+    contract="$(arkira_task_contract_load "$repo" "${earlier[$index]}" 2>/dev/null)" || continue
+    line="$(jq -r '"Earlier objective: \(.objective[:300] | tojson)"' <<< "$contract" 2>/dev/null)" || continue
+    line_bytes=$(printf '%s\n' "$line" | wc -c)
+    (( bytes + line_bytes <= 8000 )) || break
+    bytes=$(( bytes + line_bytes ))
+    context="$line"$'\n'"$context"
+  done
+  [[ -z "$context" ]] || block="$framing"$'\n'"$context$block"
   printf '%s' "$block"
 }
 
@@ -1414,7 +1430,7 @@ arkira_candidate_gate_author_collides() {
 }
 
 arkira_candidate_gate_review_placeholder() {
-  local repo=$1 base=$2 tree=$3 tier=$4 patch=$5 covering_records_file=${6:-/dev/null} excluded_count=${7:-0} harness_sha=${8:-} governing_digest=${9:-}
+  local repo=$1 base=$2 tree=$3 tier=$4 patch=$5 covering_records_file=${6:-/dev/null} excluded_count=${7:-0} harness_sha=${8:-} governing_digest=${9:-} earlier_digests=${10:-}
   local provider model adapter label alternate='' effort='' schema schema_digest prompt_contract_digest prompt verdict_file output result detail verdict findings lineage target document dispatches grants maximum identity attestation_target started duration_seconds review_record status=0
   local budget end_marker overhead sections chunk_dir='' chunk_count=1 chunk chunk_patch chunk_tag chunk_records='[]' all_findings='[]' total_seconds=0 advisory_no_go=false
   local -a dispatch_options=()
@@ -1431,7 +1447,7 @@ arkira_candidate_gate_review_placeholder() {
   ARKIRA_CANDIDATE_GATE_CONTRACT_BLOCK=''
   [[ "$tier" == report-only ]] && return 0
   if [[ -n "$governing_digest" ]]; then
-    ARKIRA_CANDIDATE_GATE_CONTRACT_BLOCK="$(arkira_candidate_gate_review_contract_block "$repo" "$governing_digest")" || return 1
+    ARKIRA_CANDIDATE_GATE_CONTRACT_BLOCK="$(arkira_candidate_gate_review_contract_block "$repo" "$governing_digest" "$earlier_digests")" || return 1
     ARKIRA_CANDIDATE_GATE_CONTRACT_BLOCK+=$'\n\n'
   fi
   provider="$(ARKIRA_REPO_ROOT="$repo" arkira_resolve_role verifier provider)" || {
@@ -1956,7 +1972,7 @@ arkira_candidate_gate_certify() (
   local scoped_paths dispatch_scoped
   local records_ndjson records final_trigger routing_receipt floor=quick floor_source='preliminary intent'
   local uncovered_index base_executor_required candidate_executor_required executor_required=false provenance_summary
-  local governing='' contract='' contract_digest='' contract_tier='' contract_evidence='null'
+  local governing='' contract='' contract_digest='' earlier_digests='' contract_tier='' contract_evidence='null'
   local report_only=false review_tier classification_status proven verified_paths exclusions excluded_count=0
   local surface_proof=not-applicable
   local review_scope='null' review_harness_sha='' candidate_path proven_path path_is_proven excluded_paths_json document
@@ -2029,6 +2045,7 @@ arkira_candidate_gate_certify() (
   if [[ -n "$governing" ]]; then
     contract_digest="$(jq -r '.digest' <<< "$governing")" || return 1
     contract="$(jq -c '.contract' <<< "$governing")" || return 1
+    earlier_digests="$(jq -r '.earlier[]' <<< "$governing")" || return 1
     contract_tier="$(jq -r '.verification.tier' <<< "$contract")" || return 1
     if [[ "$contract_tier" == normal ]]; then
       printf 'candidate gate: task contract verification tier normal is retired; routing as quick\n' >&2
@@ -2109,7 +2126,7 @@ arkira_candidate_gate_certify() (
   ARKIRA_CANDIDATE_GATE_REVIEW_SURFACE_CHECK="$ARKIRA_CANDIDATE_GATE_VALIDATION_SURFACE_CHECK"
   review_tier=$final
   ! "$report_only" || review_tier=report-only
-  arkira_candidate_gate_review_placeholder "$repo" "$base" "$tree" "$review_tier" "$review" "$records" "$excluded_count" "$review_harness_sha" "$contract_digest" || return 1
+  arkira_candidate_gate_review_placeholder "$repo" "$base" "$tree" "$review_tier" "$review" "$records" "$excluded_count" "$review_harness_sha" "$contract_digest" "$earlier_digests" || return 1
   arkira_candidate_gate_test_window "$repo" || { arkira_candidate_gate_error 'certification test window failed'; return 1; }
   arkira_candidate_gate_still_current "$repo" "$selected_branch" 'before attestation' || return 1
   local directory target

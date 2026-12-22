@@ -76,6 +76,8 @@ Before invoking a generator, enforce `governance/file-management-standard.md`:
 
 `--no-agents-md` and `--disable-git` keep the generator from writing its own
 `AGENTS.md`/`CLAUDE.md` or initializing git, so Arkira owns both.
+The flag covers the generator only: `next dev` still writes a marker block into `AGENTS.md`.
+A Next project sets `agentRules: false` in `next.config.*` to stop it (Step 3, item 7).
 
 ### Step 3: Arkira overlay (reuse only, in order)
 
@@ -112,6 +114,7 @@ Before invoking a generator, enforce `governance/file-management-standard.md`:
 6. Run the `intent-layer` skill to add warranted child `AGENTS.md` nodes and
    refine the user-owned root context outside the managed region. This is the
    greenfield substitute for `onboarding`, which needs existing code.
+7. Next.js: set `agentRules: false` in `next.config.*`, so `next dev` leaves `AGENTS.md` clean.
 
 ### Step 4: Provision, verify, then publish at preview scope
 

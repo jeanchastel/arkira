@@ -6,6 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 const shaPattern = /^[a-f0-9]{40}$/;
 const safePathPattern = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._/-]+(?:\/\*\*)?$/;
+// Turbopack under pnpm links .next/node_modules/<name> to a package it cannot
+// resolve from the build output. That one shape travels in the manifest.
+const packageLinkPathPattern = /^node_modules\/(?!\.\.?$)[A-Za-z0-9._@+-]+$/;
+const packageLinkTargetPattern = /^node_modules(?:\/(?!\.\.?(?:\/|$))[A-Za-z0-9._@+-]+)+$/;
 
 function fail(message) {
   throw new Error(message);
@@ -42,26 +46,44 @@ function packageMetadata(repo, buildScript) {
     lockfile: locks[0], lockfileDigest: sha256(lockBytes) };
 }
 
-function walkFiles(root) {
+function packageLinkTarget(repo, link, label) {
+  let real;
+  try {
+    real = fs.realpathSync(link);
+  } catch {
+    fail(`symbolic link target is missing: ${label}`);
+  }
+  const target = path.relative(repo, real).split(path.sep).join('/');
+  if (!packageLinkTargetPattern.test(target) || !fs.statSync(real).isDirectory()) {
+    fail(`symbolic link must point to a package directory inside node_modules: ${label}`);
+  }
+  return target;
+}
+
+// With a repo, accepts package links and returns them apart from the files.
+function walkFiles(root, repo) {
   const files = [];
+  const symlinks = [];
   const visit = (directory, relative = '') => {
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })
       .sort((a, b) => a.name.localeCompare(b.name))) {
       const absolute = path.join(directory, entry.name);
       const child = relative ? `${relative}/${entry.name}` : entry.name;
       const stat = fs.lstatSync(absolute);
-      if (stat.isSymbolicLink()) fail(`build artifacts may not contain symbolic links: ${child}`);
-      if (stat.isDirectory()) visit(absolute, child);
+      if (stat.isSymbolicLink()) {
+        if (!repo || !packageLinkPathPattern.test(child)) fail(`build artifacts may not contain symbolic links: ${child}`);
+        symlinks.push({ path: child, target: packageLinkTarget(repo, absolute, child) });
+      } else if (stat.isDirectory()) visit(absolute, child);
       else if (stat.isFile()) files.push({ absolute, relative: child, mode: stat.mode & 0o777, size: stat.size });
       else fail(`build artifact contains an unsupported file: ${child}`);
     }
   };
   visit(root);
-  return files;
+  return { files, symlinks };
 }
 
-function treeDigest(root, maxBytes) {
-  const files = walkFiles(root);
+function treeDigest(root, maxBytes, symlinks) {
+  const { files } = walkFiles(root);
   const size = files.reduce((total, file) => total + file.size, 0);
   if (size > maxBytes) fail(`build artifact exceeds maximum size of ${maxBytes} bytes`);
   const digest = createHash('sha256');
@@ -73,6 +95,7 @@ function treeDigest(root, maxBytes) {
     digest.update(`${file.relative}\0${file.size}\0`);
     digest.update(fs.readFileSync(file.absolute));
   }
+  for (const link of symlinks) digest.update(`symlink\0${link.path}\0${link.target}\0`);
   return { digest: digest.digest('hex'), size, fileCount: files.length };
 }
 
@@ -121,7 +144,8 @@ export function prepareProductBuildArtifact(rawOptions) {
   if (!fs.existsSync(source) || !fs.lstatSync(source).isDirectory()) {
     fail(`${options.buildDirectory} build output is missing or unsafe`);
   }
-  walkFiles(source);
+  const { symlinks } = walkFiles(source, options.repo);
+  const linkPaths = new Set(symlinks.map(link => link.path));
   fs.rmSync(options.artifactRoot, { recursive: true, force: true });
   const payload = path.join(options.artifactRoot, 'payload/.next');
   fs.mkdirSync(path.dirname(payload), { recursive: true });
@@ -130,16 +154,17 @@ export function prepareProductBuildArtifact(rawOptions) {
     filter: name => {
       const relative = path.relative(source, name).split(path.sep).join('/');
       return relative !== 'cache' && !relative.startsWith('cache/') &&
-        relative !== 'dev' && !relative.startsWith('dev/');
+        relative !== 'dev' && !relative.startsWith('dev/') && !linkPaths.has(relative);
     },
   });
-  const tree = treeDigest(path.join(options.artifactRoot, 'payload'), options.maxBytes);
+  const tree = treeDigest(path.join(options.artifactRoot, 'payload'), options.maxBytes, symlinks);
   const manifest = {
     schema_version: 1,
     ...expectedIdentity(options),
     payload_sha256: tree.digest,
     payload_bytes: tree.size,
     payload_files: tree.fileCount,
+    symlinks,
   };
   fs.writeFileSync(path.join(options.artifactRoot, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n',
     { mode: 0o644, flag: 'wx' });
@@ -162,7 +187,12 @@ export function verifyProductBuildArtifact(rawOptions) {
   }
   const payload = path.join(options.artifactRoot, 'payload');
   if (!fs.existsSync(payload) || !fs.lstatSync(payload).isDirectory()) fail('artifact payload is missing or unsafe');
-  const tree = treeDigest(payload, options.maxBytes);
+  const symlinks = manifest.symlinks ?? [];
+  if (!Array.isArray(symlinks) || !symlinks.every(link =>
+    packageLinkPathPattern.test(link?.path) && packageLinkTargetPattern.test(link?.target))) {
+    fail('artifact symlinks are invalid');
+  }
+  const tree = treeDigest(payload, options.maxBytes, symlinks);
   if (manifest.payload_sha256 !== tree.digest || manifest.payload_bytes !== tree.size ||
       manifest.payload_files !== tree.fileCount) fail('artifact digest mismatch');
   return manifest;
@@ -175,8 +205,15 @@ export function restoreProductBuildArtifact(rawOptions) {
   if (fs.existsSync(target) && fs.lstatSync(target).isSymbolicLink()) {
     fail(`refusing to replace a symbolic ${options.buildDirectory} path`);
   }
+  const symlinks = manifest.symlinks ?? [];
+  for (const link of symlinks) packageLinkTarget(options.repo, path.join(options.repo, link.target), link.path);
   fs.rmSync(target, { recursive: true, force: true });
   fs.cpSync(path.join(options.artifactRoot, 'payload/.next'), target, { recursive: true });
+  for (const link of symlinks) {
+    const linkPath = path.join(target, link.path);
+    fs.mkdirSync(path.dirname(linkPath), { recursive: true });
+    fs.symlinkSync(path.relative(path.dirname(linkPath), path.join(options.repo, link.target)), linkPath, 'dir');
+  }
   return manifest;
 }
 

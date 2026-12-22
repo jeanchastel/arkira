@@ -61,6 +61,7 @@ New code follows the layout the repo already has.
 | Reuse before adding | Look for an existing helper first (`skills/coding/SKILL.md`). A second copy of a helper is a defect. |
 | Side effects at the edge | Keep pure logic apart from I/O, so the logic tests without mocks. |
 | No new layer without a user | Add a wrapper, factory, or abstraction only when two real call sites need it. |
+| Next keeps `AGENTS.md` clean | A Next 16 product sets `agentRules: false` in `next.config.*`. A dirty `AGENTS.md` after `next dev` is a defect. |
 
 ## Page load
 
