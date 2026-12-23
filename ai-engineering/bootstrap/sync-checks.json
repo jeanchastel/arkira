@@ -378,6 +378,12 @@
     "scope": "install"
   },
   {
+    "source": "governance/engineering-vocabulary-standard.md",
+    "target": "governance/engineering-vocabulary-standard.md",
+    "profile": "*",
+    "scope": "install"
+  },
+  {
     "source": "governance/design-standard.md",
     "target": "governance/design-standard.md",
     "profile": "*",

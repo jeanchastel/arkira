@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "67756c77e93cb1da18d71ce69dee55b6fdfc4e65",
-  "version": "0.136.207",
+  "source_sha": "455eeb06327c809d34686a9236005b94fc3c72bf",
+  "version": "0.136.209",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "2acff3f06dba7583f23467d4b685475d209ce3674cd60cbbc4fd998aa5d3057f"
+      "sha256": "9637d62234461233f620532771f3241001da3ff58c110eee02ce1fc4376f04ca"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "4ee2304bd6ff7a5fde4caa317fa77fc5784ef187e5d1ffd68a385e179bb949ba"
+      "sha256": "b7e58a81b492bcda2ac5e48a51bb6915d0c390959d56845abc339601ce50f912"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "c7eade49bdfc560cef47e4850eaf05c244c2c6dcf162e2a8c16ba167f0af92ef"
+      "sha256": "1fd856d5c92d82cc92b68a5db00e3765b513206f441f6d96b3a1c96012ef9731"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -122,7 +122,7 @@
     {
       "path": "ai-engineering/bootstrap/sync-checks.json",
       "mode": "644",
-      "sha256": "e4cab33298cd687fc4fb1f39403c6c57115f047986a3b013eec8b8ca5b9b70fe"
+      "sha256": "d1da7e81d226af32a22d430b7074d49cdd3b31a7de35c1f0e22b9b183bb8c04f"
     },
     {
       "path": "ai-engineering/bootstrap/validate-switches.sh",
@@ -552,7 +552,7 @@
     {
       "path": "ai-engineering/workflows/design-pass.md",
       "mode": "644",
-      "sha256": "d1450305f7899a6a560677dd46d096823ffe18d8e1faeebfb3e040eb2206093b"
+      "sha256": "27cd62ad41ceca05941a9d75ad3fde2c243cc6da00362795f5c6c75f4c2d3cd8"
     },
     {
       "path": "ai-engineering/workflows/evals/review-pass-rubric.json",
@@ -577,7 +577,7 @@
     {
       "path": "ai-engineering/workflows/review-pass.md",
       "mode": "644",
-      "sha256": "048c9c5da3ad5da1b4150b52cb73e79bba737bd54e95e18489dc9c78ffdf6307"
+      "sha256": "928147f30635964ee099c99672e7bea6e0c41872ce5708838b37424744eb8ec3"
     },
     {
       "path": "ai-engineering/workflows/tier-routing.md",
@@ -680,6 +680,11 @@
       "sha256": "214176431f55814db8b853af329f53ae0b1b3117e3e062a2b6387eb0053654d6"
     },
     {
+      "path": "governance/engineering-vocabulary-standard.md",
+      "mode": "644",
+      "sha256": "3907ea50064c722592b090776d8719200b498ce928b09f746faa2920db89e9c8"
+    },
+    {
       "path": "governance/eval-standard.md",
       "mode": "644",
       "sha256": "c7755a55f4eed4ad4a628967649a67872ed457193687d6cced84089535d48b1f"
@@ -727,7 +732,7 @@
     {
       "path": "governance/README.md",
       "mode": "644",
-      "sha256": "26798ee370f08c953b705028c5847444da63b10e2bdeea73f15379fac635a536"
+      "sha256": "61144322cac78c22790f21fd0a652c0336b7e336e7e4403410dcf85cf7a21384"
     },
     {
       "path": "governance/role-contracts.md",
@@ -2075,5 +2080,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "30ce3f1b598569931a010dfd0006deb87cfdd04272ac46a0fcb7aa070d862d2a"
+  "content_digest": "43cd6b25dd9bc26d6f46f46907bc8fd269b20685988d264798c83a42fa94723c"
 }

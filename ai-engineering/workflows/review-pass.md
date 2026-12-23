@@ -32,6 +32,7 @@ Every tier:
    section and rule name. Do not block on a size number alone when the code reads clearly.
    Check new names against `governance/naming-standard.md` and cite the rule by name. A name
    that a named exception rule allows is not a finding.
+   A spec the diff adds under `docs/specs/`, dated 2026-12-22 or later, has the five slot headings in `governance/engineering-vocabulary-standard.md`; a missing heading is P2, and older specs are exempt.
    Check changed server code, policies, grants, and AI features against
    `security/security-baseline.md`. Missing authorization on a protected read or write is P0.
 5. When UI changed, inspect the rendered journey at relevant viewports and verify interaction,

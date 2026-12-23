@@ -29,7 +29,10 @@ Tier selection follows [tier-routing.md](./tier-routing.md).
    subsystem; do not create reports for trivial lookup.
 4. Resolve material unknowns and present tradeoffs with one recommendation.
 5. Write `docs/specs/YYYY-MM-DD-<topic>.md` with concrete acceptance criteria, exclusions, and
-   approval-gated surfaces. For user-facing work, define the intended journey and the relevant
+   approval-gated surfaces. The spec has the five slot headings (Scope, Acceptance criteria,
+   Invariants, Non-goals, Failure modes) and uses the terms in
+   [governance/engineering-vocabulary-standard.md](../../governance/engineering-vocabulary-standard.md).
+   For user-facing work, define the intended journey and the relevant
    responsive, accessibility, interaction, loading, empty, and error states, and name the
    applicable rows of [governance/design-standard.md](../../governance/design-standard.md).
    Name the applicable sections of [governance/ux-standard.md](../../governance/ux-standard.md).
