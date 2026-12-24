@@ -317,6 +317,7 @@ job_worker() {
   local started started_epoch child timer status timeout_marker terminate_marker finalization_marker
   local start_marker supervisor receipt_post receipt_metadata active_job attempts=0 worker_lock_held=0
   local receipt_failed=0 typescript_emit_failed=0 typescript_emit_paths='[]' receipt_file="" scope_error=""
+  local job_control=+m
   started="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
   started_epoch="$(date '+%s')"
   supervisor=$$
@@ -473,6 +474,10 @@ job_worker() {
   job_remove_marker "$start_marker"
   # The isolated process group waits here until the running record is durable.
   # This keeps provider liveness and recorded ownership from diverging.
+  # Under set -m the job leads its own group, so util-linux setsid forks and exits
+  # and $! names a dead PID (issue #463). Job control stays off until $! is read.
+  [[ $- == *m* ]] && job_control=-m
+  set +m
   if type -P setsid >/dev/null 2>&1; then
     command setsid /bin/bash -c '
       supervisor=$1
@@ -503,9 +508,11 @@ job_worker() {
     job_atomic_record "$job_id" failed 0 "$provider" "$started" "$started_epoch" \
       "$timeout" "$output" "$error" 13 "$supervisor" "$execution"
     job_worker_release_lock
+    set "$job_control"
     return 13
   fi
   child=$!
+  set "$job_control"
   if ! job_atomic_record "$job_id" running "$child" "$provider" "$started" "$started_epoch" \
     "$timeout" "$output" "$error" null "$supervisor" "$execution"; then
     kill -TERM "-$child" 2>/dev/null || true

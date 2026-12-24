@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "455eeb06327c809d34686a9236005b94fc3c72bf",
-  "version": "0.136.209",
+  "source_sha": "05b9ef4ed208e6a02c7661ad34bb9c8d60f3a0c8",
+  "version": "0.136.213",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "9637d62234461233f620532771f3241001da3ff58c110eee02ce1fc4376f04ca"
+      "sha256": "12f996c5855509d0b58be7fad95f6ff6ad788906e230fbf3f2d1303eb7c6fcb2"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "b7e58a81b492bcda2ac5e48a51bb6915d0c390959d56845abc339601ce50f912"
+      "sha256": "8f70c5388ee2d5d147e103c29c5d1d03cb0dd06cfbf7cdfc1d9bd7d5477ceb5c"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "1fd856d5c92d82cc92b68a5db00e3765b513206f441f6d96b3a1c96012ef9731"
+      "sha256": "ed9ff53f40a97635d64413358872d243e108aac4b9c8b59b1ecfe3afbef9e40f"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -302,7 +302,7 @@
     {
       "path": "ai-engineering/runtime/job-control.sh",
       "mode": "755",
-      "sha256": "3485ccc50cc9a17c4a265e618d754f1bb8ac21024d88584915ae909f3a31af46"
+      "sha256": "9dbf05a960ab3fd58b838de92b9cb990b7b991e6e6f653e33d436263055f30e4"
     },
     {
       "path": "ai-engineering/runtime/model-catalog.json",
@@ -357,7 +357,7 @@
     {
       "path": "ai-engineering/runtime/role-runtime.sh",
       "mode": "755",
-      "sha256": "4e03abfe1aabb748571b80e3e20c3b7ad40e06c83dea6004205ed088c1682a80"
+      "sha256": "df3e65d7aab1f4a6ba1bcbf16cc43bfc60ad21c1d9e343946ea96284ebd417af"
     },
     {
       "path": "ai-engineering/runtime/schemas/risk-paths.json",
@@ -367,7 +367,7 @@
     {
       "path": "ai-engineering/runtime/schemas/task-contract.json",
       "mode": "644",
-      "sha256": "80a33a7f7f3062f239a9f2618bae0f5bc09ed49975580ba22b183c8fe0ae295a"
+      "sha256": "ae67b3dca373f2fe9ed698946317db060bcbb2499e0398ede9733a96db27a790"
     },
     {
       "path": "ai-engineering/runtime/schemas/verifier-verdict.json",
@@ -433,6 +433,11 @@
       "path": "ai-engineering/scripts/export-product-environment.sh",
       "mode": "755",
       "sha256": "e0c29103201013e0dbb6cbc2bda116d838e76baa6fc75a1d374c88b01e60ba85"
+    },
+    {
+      "path": "ai-engineering/scripts/fleet.sh",
+      "mode": "644",
+      "sha256": "1353546db99fd7c787c7cf723aba0a1da4f709e536587f303ab885b647a31f94"
     },
     {
       "path": "ai-engineering/scripts/install-playwright-browsers.sh",
@@ -545,6 +550,11 @@
       "sha256": "6791c24127df3215883b24bc50963a775adabf1f65f8c2f7bff915bf2fcb230a"
     },
     {
+      "path": "ai-engineering/scripts/test-fleet.sh",
+      "mode": "644",
+      "sha256": "ebb58bdca769dc2534e4ce693400e37acd69d2ec49967e3c68dae71fcc50694e"
+    },
+    {
       "path": "ai-engineering/scripts/test-local-db-audit.sh",
       "mode": "755",
       "sha256": "076056cce49a864ad6c64127c84cb622859b872a210264f6b433ccfb247db529"
@@ -587,7 +597,7 @@
     {
       "path": "bin/arkira",
       "mode": "755",
-      "sha256": "3e6df34d2ca52c35168be50f70323a2ac7deef6f8503ba8aed701dbe3c5f4193"
+      "sha256": "c6b9b7073b131fe3f89ab7ea73361c043fe7eb39e608c8a1d6fd9273674d784c"
     },
     {
       "path": "commands/arkira-init-web.md",
@@ -627,7 +637,7 @@
     {
       "path": "commands/goal.md",
       "mode": "644",
-      "sha256": "5d195f114f5b2289dc6127b53bfd4a71f7d88812b049b55949c7f09b95e20841"
+      "sha256": "5aa533a369add2fba1431fffd2e9cc718bce07eda8b4c5dd332f259a60847e2e"
     },
     {
       "path": "commands/intake.md",
@@ -1032,7 +1042,7 @@
     {
       "path": "README.md",
       "mode": "644",
-      "sha256": "a88dcaa92b6ff8d9709d2599846d73c6037050f43431d5d2e444608003bc1248"
+      "sha256": "31f6e6495baac43a7c2067af8eeb91f690a3f9a7a0b947ec91ec924736a72ceb"
     },
     {
       "path": "scripts/run-all-tests.sh",
@@ -2080,5 +2090,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "43cd6b25dd9bc26d6f46f46907bc8fd269b20685988d264798c83a42fa94723c"
+  "content_digest": "c9f66555d4ab906ee4ed23626e8950f80d0960b5c4aae3e4f95a0a4e75fc7150"
 }

@@ -20,8 +20,9 @@ Do not force a code-only task through publication or deployment.
 3. Create one schema-version-2 Task contract. Include the verification tier,
    one exact focused check, structured UI policy, immutable harness content
    digest, and explicit model and effort. Unless the operator chose otherwise,
-   the default is `claude-opus-5-5` at medium effort for quick and normal tiers
-   and at high effort for elevated and high-assurance tiers. An explicit operator
+   the default is `claude-opus-5-5` at medium effort for the quick tier
+   and at high effort for the elevated tier. The gate does not support the
+   high-assurance tier yet. An explicit operator
    choice is authoritative. `prepare` rejects a digest that does
    not equal the active snapshot; in a development snapshot that snapshot
    requires `ARKIRA_HOME_DEV=<repo>`, so resolve it with `bin/arkira harness

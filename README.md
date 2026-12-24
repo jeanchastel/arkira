@@ -97,6 +97,20 @@ the pull request through the existing acceptance gate. Migration does not deploy
 To move an onboarded repository to the current release later, run `arkira repin <repo>`. It
 applies the migration in a fresh clone, certifies it, and opens a pull request.
 
+### Fleet list
+
+`arkira fleet` and `arkira repin --fleet` read a local JSON list of your repositories. Keep it
+out of Git. The launcher reads the first file it finds: the path in `ARKIRA_FLEET_FILE`, then
+`$HOME/.arkira/fleet.json`, then `portfolio/fleet.json` next to the launcher. The file holds
+`schema_version` 1 and a `repos` array. Each entry has `name`, `github`, `workspace_path`
+(relative to `ARKIRA_WORKSPACE_ROOT`, default `$HOME/Workspace`), and `package_manager` (`pnpm` or
+`npm`). With no file, the command exits 2 and names the three places it searched.
+
+`arkira fleet audit` fetches each repository's `package.json` and lockfile from its default
+branch into a temporary directory and runs the package manager's audit there. It installs
+nothing. `arkira repin --fleet` runs `arkira repin` on each repository in turn and waits for its
+pull request to merge or close before it starts the next.
+
 Verify the required check names on the first migration pull request. The caller publishes a
 check named `validate`. The auto merge guard publishes `arkira-delivery-authorization`. Do
 not disable product checks to merge.
@@ -135,6 +149,8 @@ A command with missing arguments prints its usage.
 | `arkira migrate <repo> [--apply]` | Preview, then apply, onboarding |
 | `arkira rollback-migration <repo> <receipt>` | Undo a migration from its private receipt |
 | `arkira repin <repo>` | Open a pull request that moves the repository to the current release |
+| `arkira repin --fleet` | Repin every repository in the fleet list, one at a time, and print a result per repository |
+| `arkira fleet list\|audit [--json]` | Print the fleet list, or report critical and high advisories per repository |
 | `arkira task <repo> dispatch\|status\|recover\|watch` | Run and track one unit of work |
 | `arkira task <repo> checks [<pr>] [--watch]` | Report pull request check state, read-only |
 | `arkira goal\|swarm\|preview <repo> <command>` | Run the larger delivery operators |

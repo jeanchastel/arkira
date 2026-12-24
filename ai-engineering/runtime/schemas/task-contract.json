@@ -80,6 +80,7 @@
       "properties": {
         "tier": {
           "type": "string",
+          "description": "Use quick or elevated. high-assurance is not supported by the gate yet. normal is accepted only so old contracts still validate, and is routed as quick.",
           "enum": ["quick", "normal", "elevated", "high-assurance"]
         },
         "focused_check": {

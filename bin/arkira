@@ -18,8 +18,15 @@ case "${1:-}" in
     exec node "$launcher_root/ai-engineering/distribution/migration.mjs" migrate "$@"
     ;;
   repin)
-    [[ $# -eq 2 ]] || die 'usage: arkira repin <repo>'
+    [[ $# -eq 2 ]] || die 'usage: arkira repin <repo> | arkira repin --fleet'
+    [[ "$2" == --fleet ]] && exec bash "$launcher_root/ai-engineering/scripts/fleet.sh" repin
     exec bash "$launcher_root/ai-engineering/scripts/repin.sh" "$2"
+    ;;
+  fleet)
+    [[ $# -ge 2 && $# -le 3 && "$2" =~ ^(list|audit)$ && "${3:---json}" == --json ]] \
+      || die 'usage: arkira fleet <list|audit> [--json]'
+    shift
+    exec bash "$launcher_root/ai-engineering/scripts/fleet.sh" "$@"
     ;;
   rollback-migration)
     [[ $# -eq 3 ]] || die 'usage: arkira rollback-migration <repo> <private-receipt>'

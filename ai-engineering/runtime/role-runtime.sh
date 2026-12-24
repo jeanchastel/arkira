@@ -638,10 +638,14 @@ PERL
 
 arkira_run_with_timeout() {
   local stdout_path=$1 stderr_path=$2 timeout_seconds=$3 stdin_path=$4 pid watcher status marker owner program
-  local attempts=0
+  local attempts=0 job_control=+m
   shift 4
   marker="$(mktemp "${TMPDIR:-/tmp}/arkira-timeout.XXXXXX")" || return 1
   rm -f -- "$marker"
+  # Under set -m the job leads its own group, so util-linux setsid forks and exits
+  # and $! names a dead PID (issue #463). Job control stays off until $! is read.
+  [[ $- == *m* ]] && job_control=-m
+  set +m
   if type -P setsid >/dev/null 2>&1; then
     command setsid "$@" < "$stdin_path" > "$stdout_path" 2> "$stderr_path" &
   elif command -v perl >/dev/null 2>&1; then
@@ -649,9 +653,11 @@ arkira_run_with_timeout() {
       "$@" < "$stdin_path" > "$stdout_path" 2> "$stderr_path" &
   else
     printf 'Arkira error 13: setsid or perl is required for process isolation\n' >&2
+    set "$job_control"
     return 13
   fi
   pid=$!
+  set "$job_control"
   ARKIRA_ACTIVE_PGID=$pid
   # Bash 3.2 has no BASHPID. exec avoids a second fork that could report the ephemeral
   # command-substitution shell instead of the owning shell.
