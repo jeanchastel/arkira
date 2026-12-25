@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "8f9cbe208b8cb38d2f5e9a30135d7675dc1663a5",
-  "version": "0.136.216",
+  "source_sha": "91ef2f41914a9833637015eff14428f6cac1460f",
+  "version": "0.136.218",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "4d73fa386e066bcfd76707b8d058a2e8de4b206f01e5fd49ab4b26f9a87132cc"
+      "sha256": "d5c1244a01eb7a2480a6a94314ec3c0d421f6319d70420cb900d97239c5f50d5"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "59645bb60853ec54b73f6074763f1f38ed057b9e382cac14b1d37fea1b9b1cd5"
+      "sha256": "0b7c5957a4001a7463e6ae116f831065ec8737db8bb68d6f791604262555ffc0"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "a69865c84e6472d9bb4d8d2b565a6b96ec49b01dcaae43520373457b771962c2"
+      "sha256": "f6df9a773787317778e82ce2a00d8cdd60838388b8e1da293b045d9c16c20d8b"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -247,7 +247,7 @@
     {
       "path": "ai-engineering/root/AGENTS.md",
       "mode": "644",
-      "sha256": "0aadfdd371e8a73b4bca1b8eceaca254b6bb4dbd9fd60bb0ec024c3a9562ea37"
+      "sha256": "a9f079ce718ca4d9a9954c157d3a5e44ad37e3bcdd5edb59388988c38d5b1c3e"
     },
     {
       "path": "ai-engineering/root/arkira-dir.gitignore",
@@ -352,7 +352,7 @@
     {
       "path": "ai-engineering/runtime/role-run.sh",
       "mode": "755",
-      "sha256": "82cca3c9c56c038c4155cb39fb5ea33e11c43d1fe4ee08deb1bb774c121c7648"
+      "sha256": "c353833fe1cb63dd06fd73768e6ab66cb679df9399906824869a5097b6655b1b"
     },
     {
       "path": "ai-engineering/runtime/role-runtime.sh",
@@ -2090,5 +2090,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "1d2787a110afdaefc945189de9f7513ca6a5240dd1ca5fad9b0d4b216771ea94"
+  "content_digest": "9666cb633292fdfc50df791022128bbfd60f2322c0efb1bd63795508a0cdb78a"
 }

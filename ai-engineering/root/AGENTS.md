@@ -12,7 +12,7 @@ Complete the accepted outcome with the least operator intervention. Make the sma
 Use one focused red and one focused green for changed behavior. Reuse terminal evidence until its inputs change. Quick and Elevated local certification do not duplicate the broad pull request CI inventory. Run a full local inventory only when the operator explicitly requests it. See `governance/operating-directive.md`.
 <!-- ARKIRA:MANAGED END id=operating-directive -->
 
-<!-- ARKIRA:MANAGED START id=governance-summary v=9 sha=e33b5b94400e808b23915bd990d4ebdcd62eb4cbf93d57f09b2cec0391af9397 -->
+<!-- ARKIRA:MANAGED START id=governance-summary v=10 sha=71d613ea2a9215f5047ce30d64e6bbdb1d6b2e3a9a2b1ed34c2c4b79e024d48b -->
 ## Universal Rules
 
 - Treat `/reports` as the source of record for audit context and remediation priority.
@@ -21,7 +21,7 @@ Use one focused red and one focused green for changed behavior. Reuse terminal e
 - Preserve existing user changes. If the worktree is dirty, inspect the relevant files before editing and avoid unrelated cleanup.
 - Keep changes small, reviewable, and tied to a stated issue, report, or user request.
 - Do not use em dashes in customer-facing product copy, including rendered UI, transactional email, and notifications. En dashes are allowed, for example in ranges. Both are permitted in documentation, plans, reports, and internal prose.
-- When a task starts Docker containers for this repository, for example `supabase start`, pause them with `docker pause` when the task is idle and unpause them on next use. Stop them before the session ends. An Executor dispatch counts as use, so do not pause during one. Before you report a database failure, check whether the containers are paused, unpause them, and retry once.
+- When a task starts Docker containers for this repository, for example `supabase start`, stop them when the task is idle and start them on next use. `supabase stop` keeps the data; never pass `--no-backup`. An Executor dispatch counts as use, so do not stop them during one. Before you report a database or port failure, check every Docker context: run `docker context ls`, then `docker --context <name> ps -a` for each. If a stack of this repository holds the ports, stop it and retry once.
 - If a Claude in Chrome tool (`mcp__claude-in-chrome__*`) reports no connection to the extension or browser, run `open -a "Google Chrome"` on macOS, wait a few seconds, and retry once. If it still fails, ask the operator.
 - A skill is guidance; an agent is delegated isolated-context execution; a skill wires at most one agent.
 - The host plans, dispatches, runs host-only checks, certifies, and publishes. It never authors code paths; the Executor writes all code.

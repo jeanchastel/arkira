@@ -110,7 +110,7 @@ Docker and the supabase CLI do not work in your sandbox. Use psql. Apply a new m
 psql --dbname <url> -v ON_ERROR_STOP=1 -f <file>
 before you run the repository's SQL tests, and pass the same URL to them. If a database command
 cannot connect or hangs, do not retry it. Stop and report "local database unreachable" so the
-host can unpause the stack and dispatch again.
+host can start the stack and dispatch again.
 
 TEXT
     fi
