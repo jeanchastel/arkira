@@ -624,10 +624,10 @@ ARKIRA_CANDIDATE_GATE_DIFF_ENTRIES_JQ='
        mode:(if $metadata[4] == "D" then "deleted" else $metadata[1] end)}];
 '
 
-# scoped_paths lists the candidate paths checked against scope.allowed; protected
-# entries apply to every path in paths. earlier lists the other declaring digests, oldest first.
+# scoped_paths lists the candidate paths checked against scope.allowed and scope.protected.
+# earlier lists the other declaring digests, oldest first.
 arkira_candidate_gate_governing_contract() {
-  local repo=$1 records=$2 paths=$3 scoped_paths=$4 candidates declared_count governing digest contract
+  local repo=$1 records=$2 scoped_paths=$3 candidates declared_count governing digest contract
   candidates="$(jq -c --argjson surfaces "$ARKIRA_CANDIDATE_GATE_VERSION_SURFACES" "$ARKIRA_CANDIDATE_GATE_ELECTING_JQ"'
     [.[] | electing | .covering_receipts[]? | select(.contract_digest != null)] |
     unique_by(.receipt_id) |
@@ -643,13 +643,13 @@ arkira_candidate_gate_governing_contract() {
     arkira_candidate_gate_error "bound task contract is missing or corrupt for digest: $digest"
     return 1
   fi
-  arkira_candidate_gate_scope_authorized "$contract" "$paths" "$digest" "$scoped_paths" || return 1
+  arkira_candidate_gate_scope_authorized "$contract" "$scoped_paths" "$digest" || return 1
   jq -cn --arg digest "$digest" --argjson contract "$contract" --argjson candidates "$candidates" \
     '{digest:$digest,contract:$contract,earlier:($candidates[1:] | map(.contract_digest) | reverse)}'
 }
 
 arkira_candidate_gate_scope_authorized() {
-  local contract=$1 paths=$2 digest=${3:-} scoped_paths=${4:-$2} path entry matched
+  local contract=$1 paths=$2 digest=${3:-} path entry matched
   local -a protected=() allowed=()
   while IFS= read -r entry; do protected+=("$entry"); done < <(jq -r '.scope.protected[]' <<< "$contract")
   while IFS= read -r entry; do allowed+=("$entry"); done < <(jq -r '.scope.allowed[]' <<< "$contract")
@@ -685,7 +685,7 @@ arkira_candidate_gate_scope_authorized() {
       fi
       return 1
     }
-  done < "$scoped_paths"
+  done < "$paths"
 }
 
 # Private per-repository directory <runtime>/<collection>/<identity>.
@@ -2041,7 +2041,7 @@ arkira_candidate_gate_certify() (
   jq -r '[.[].covering_receipts[] | select(has("outcome"))] | unique_by(.receipt_id)[] |
     "candidate gate: covering receipt \(.receipt_id) is from a \(.outcome) job" +
       (if .exit_code == null then "" else " (exit \(.exit_code))" end)' "$records" >&2 || return 1
-  governing="$(arkira_candidate_gate_governing_contract "$repo" "$records" "$paths" "$scoped_paths")" || return 1
+  governing="$(arkira_candidate_gate_governing_contract "$repo" "$records" "$scoped_paths")" || return 1
   if [[ -n "$governing" ]]; then
     contract_digest="$(jq -r '.digest' <<< "$governing")" || return 1
     contract="$(jq -c '.contract' <<< "$governing")" || return 1

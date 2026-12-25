@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "05b9ef4ed208e6a02c7661ad34bb9c8d60f3a0c8",
-  "version": "0.136.213",
+  "source_sha": "8f9cbe208b8cb38d2f5e9a30135d7675dc1663a5",
+  "version": "0.136.216",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "12f996c5855509d0b58be7fad95f6ff6ad788906e230fbf3f2d1303eb7c6fcb2"
+      "sha256": "4d73fa386e066bcfd76707b8d058a2e8de4b206f01e5fd49ab4b26f9a87132cc"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "8f70c5388ee2d5d147e103c29c5d1d03cb0dd06cfbf7cdfc1d9bd7d5477ceb5c"
+      "sha256": "59645bb60853ec54b73f6074763f1f38ed057b9e382cac14b1d37fea1b9b1cd5"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "ed9ff53f40a97635d64413358872d243e108aac4b9c8b59b1ecfe3afbef9e40f"
+      "sha256": "a69865c84e6472d9bb4d8d2b565a6b96ec49b01dcaae43520373457b771962c2"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -247,7 +247,7 @@
     {
       "path": "ai-engineering/root/AGENTS.md",
       "mode": "644",
-      "sha256": "384ee4090416a22d40466affbdf2959ba60b77d8edf55e9f0044c8416327aef1"
+      "sha256": "0aadfdd371e8a73b4bca1b8eceaca254b6bb4dbd9fd60bb0ec024c3a9562ea37"
     },
     {
       "path": "ai-engineering/root/arkira-dir.gitignore",
@@ -272,7 +272,7 @@
     {
       "path": "ai-engineering/runtime/candidate-gate.sh",
       "mode": "755",
-      "sha256": "f23ce132994ae893608379c35d7b284f19c27400f7869f1c9160829e5204992a"
+      "sha256": "382f92202628e6d6919014cd7b9b00740faf6ac6c6cd91c11aced675e259425f"
     },
     {
       "path": "ai-engineering/runtime/delivery-run.sh",
@@ -592,7 +592,7 @@
     {
       "path": "ai-engineering/workflows/tier-routing.md",
       "mode": "644",
-      "sha256": "edc74b574103e6a54c2fdc8cdf40d3ff0174b9e01ffdd60d4c89441dd93b26e2"
+      "sha256": "da777238b491df4100a69cc6d1173f4fb1e882947128b9c54b053d786b7a7db3"
     },
     {
       "path": "bin/arkira",
@@ -672,7 +672,7 @@
     {
       "path": "governance/candidate-gate-standard.md",
       "mode": "644",
-      "sha256": "2a09fbe37b8d0832edfb1e9efa27547c1753881215b9f81470075162f2d02526"
+      "sha256": "f51f8fd71a04cf352c449990adb1d29c2cb72fb755796f9f57f7249eb7722ed2"
     },
     {
       "path": "governance/checkpoint-standard.md",
@@ -2090,5 +2090,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "c9f66555d4ab906ee4ed23626e8950f80d0960b5c4aae3e4f95a0a4e75fc7150"
+  "content_digest": "1d2787a110afdaefc945189de9f7513ca6a5240dd1ca5fad9b0d4b216771ea94"
 }

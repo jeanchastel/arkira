@@ -191,14 +191,14 @@ After a nonzero exit or a timeout, both keep that outcome and exit code. The sto
 exit nonzero. They still do after a later dispatch moves the workspace pointer. `task recover` reads
 only the current pointer. `task status` and `task recover` map an exit code above 125 to 1.
 
-Certify checks each delta path against the governing contract's `scope.protected`. It checks a delta
-path against the governing contract's `scope.allowed` unless a covering receipt for that path has
-outcome `succeeded` and a contract digest. Dispatch already authorized that edit against the
-contract that wrote it, so a narrow follow-up contract on the same branch certifies. Certify checks
-every other path against `scope.allowed`: a path covered only by `failed` or `timed_out` receipts,
-by receipts with no `outcome` field, or by ungoverned receipts, and a host-authored path with no
+Certify checks a delta path against the governing contract's `scope.allowed` and `scope.protected`
+unless a covering receipt for that path has outcome `succeeded` and a contract digest. Dispatch
+already authorized that edit against the contract that wrote it. So a narrow follow-up contract on
+the same branch certifies, even when it protects a path an earlier job changed. Certify checks
+every other path against both lists: a path covered only by `failed` or `timed_out` receipts, by
+receipts with no `outcome` field, or by ungoverned receipts, and a host-authored path with no
 receipt. The version surfaces get no exemption: sibling branches write identical version bumps and
-share receipts, so certify always checks those paths against `scope.allowed`.
+share receipts, so certify always checks those paths against the governing contract.
 
 Design decision: the certify exemption trusts a succeeded governed receipt as already scope-checked.
 It does not distinguish receipts that pins before 0.136.193 wrote, before dispatch checked scope.
@@ -249,10 +249,11 @@ which tarball is fetched, all of which CI executes rather than guards against.
 ## Scope from the delta
 
 Contract scope is enforced against the exact trusted-base-to-candidate-tree delta, including added,
-modified, and deleted paths. Protected scope is evaluated first, applies to every delta path, and
-always wins. Planner Markdown under `docs/specs/`, `docs/plans/`, or `reports/` is exempt from
-allowed scope, but never from protected scope. Allowed scope applies to every other delta path
-except one that a succeeded governed receipt covers, as set out in Task contract binding.
+modified, and deleted paths. Protected scope is evaluated first and wins over allowed scope.
+Planner Markdown under `docs/specs/`, `docs/plans/`, or `reports/` skips only the allowed check;
+the protected check still applies. A path that a succeeded governed receipt covers skips both
+checks, planner Markdown included, unless it is a version surface. Version surfaces always get both
+checks, as set out in Task contract binding.
 
 Matching is literal exact-or-subtree. Entry `src` matches `src` and `src/a.ts`. It does not match
 `srcx/a.ts`, `xsrc/a.ts`, or `asrc`. Entry `src/a.ts` does not match `src/ab.ts`. Scope failure runs

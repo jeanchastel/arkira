@@ -12,7 +12,7 @@ Complete the accepted outcome with the least operator intervention. Make the sma
 Use one focused red and one focused green for changed behavior. Reuse terminal evidence until its inputs change. Quick and Elevated local certification do not duplicate the broad pull request CI inventory. Run a full local inventory only when the operator explicitly requests it. See `governance/operating-directive.md`.
 <!-- ARKIRA:MANAGED END id=operating-directive -->
 
-<!-- ARKIRA:MANAGED START id=governance-summary v=7 sha=93334c705ebbcafa44623b419c52b21b6b5c83d735b8d234578a45aeea9d8a28 -->
+<!-- ARKIRA:MANAGED START id=governance-summary v=9 sha=e33b5b94400e808b23915bd990d4ebdcd62eb4cbf93d57f09b2cec0391af9397 -->
 ## Universal Rules
 
 - Treat `/reports` as the source of record for audit context and remediation priority.
@@ -22,6 +22,7 @@ Use one focused red and one focused green for changed behavior. Reuse terminal e
 - Keep changes small, reviewable, and tied to a stated issue, report, or user request.
 - Do not use em dashes in customer-facing product copy, including rendered UI, transactional email, and notifications. En dashes are allowed, for example in ranges. Both are permitted in documentation, plans, reports, and internal prose.
 - When a task starts Docker containers for this repository, for example `supabase start`, pause them with `docker pause` when the task is idle and unpause them on next use. Stop them before the session ends. An Executor dispatch counts as use, so do not pause during one. Before you report a database failure, check whether the containers are paused, unpause them, and retry once.
+- If a Claude in Chrome tool (`mcp__claude-in-chrome__*`) reports no connection to the extension or browser, run `open -a "Google Chrome"` on macOS, wait a few seconds, and retry once. If it still fails, ask the operator.
 - A skill is guidance; an agent is delegated isolated-context execution; a skill wires at most one agent.
 - The host plans, dispatches, runs host-only checks, certifies, and publishes. It never authors code paths; the Executor writes all code.
 - A dispatched Executor owns only the scope that the active host delegates.
@@ -32,6 +33,7 @@ Use one focused red and one focused green for changed behavior. Reuse terminal e
 - Stage the intended candidate before publication. Run `bin/arkira gate <repo> certify` for that exact tree.
 - A certified candidate has standing host authority to create its `arkira/<workflow>-<unit>` branch, commit, push, create a GitHub pull request, and arm native squash auto-merge. This applies to Quick and Elevated only after exact-tree validation and tier-proportionate review per `workflows/review-pass.md`.
 - Never push directly to `main`. A changed PR head, merge conflict, base drift, missing GitHub permission, failed check, or no-go leaves the PR open and is reported. Do not auto-fix or retry.
+- Never add the `full-ci` label to a pull request; only the operator does. If the pull request browser lane does not prove your change, run the affected browser tests locally.
 <!-- ARKIRA:MANAGED END id=governance-summary -->
 
 ## Roles And Tooling
