@@ -25,7 +25,7 @@ Use these commands as the default. They cover the large majority of agentic oper
 | List env vars | `vercel env ls` |
 | Add an env var | `vercel env add <name> <env>` |
 | Remove an env var | `vercel env rm <name> <env>` |
-| Preview deploy | `vercel` (no args) |
+| Preview deploy, only on operator request (see [Previews](#previews)) | `vercel deploy` |
 | Production deploy | `vercel --prod` |
 | Build locally with Vercel config | `vercel build` |
 | Deploy a prebuilt output | `vercel deploy --prebuilt` |
@@ -49,6 +49,22 @@ Installed CLI 59.10.0 exposes it as beta. The delivery observer's exact
 `/v6/deployments` GET was exercised successfully for preview and production,
 filtered by project, team, Git revision and target. Use explicit scope in the
 request; do not infer production success from an unrelated READY deployment.
+
+## Previews
+
+Vercel Git previews are off. Each product `vercel.json` sets:
+
+```json
+"git": { "deploymentEnabled": { "**": false, "main": true } }
+```
+
+A branch push makes no deployment. Only `main` deploys. `arkira migrate` writes the block, and the
+product `fast` CI job fails when `vercel.json` is missing or lacks it.
+
+A preview is for a major change to an app that has users. This is rare. An agent makes one only
+when the operator asks, with `vercel deploy`, never `--prod`. It never suggests one, and there is
+no preview command. Some previews use production data: today `rmh`, `stageplotvision`, and
+`mailroom`. Before an agent makes a preview that uses production data, it says so.
 
 ## Fallback order
 
@@ -126,6 +142,7 @@ Agents operating inside an Arkira product repo must:
 3. Never embed `VERCEL_TOKEN` in code. Use repo secrets in CI and `vercel login` locally.
 4. Use `vercel env pull` to sync envs to disk. Never paste env values back into the dashboard manually.
 5. Verify deploys with `vercel inspect` or `vercel logs --follow` before reporting success.
+6. Make a preview only when the operator asks. See [Previews](#previews).
 
 ## Related
 

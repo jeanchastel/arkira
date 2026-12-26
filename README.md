@@ -229,15 +229,17 @@ prerenders still bakes the value into the uploaded build, so read secrets at req
 
 The plan job runs the CI scope planner, `plan-ci-scope.mjs`, against the change. It diffs the merge
 base against the head and maps each path to the `fast`, `database`, and `browser` lanes through
-`ci-scope-map.json`. App source and non-browser tests select every lane. Styles, assets, and
-`e2e/` tests skip the database lane. Documentation selects none. The fast lane always runs. In
-split mode the database and browser lanes follow the `risk_paths` rule above. Legacy mode runs only
-the fast lane. The plan writes its reason, selection, and skips to the job summary.
+`ci-scope-map.json`. Documentation (`docs/` and Markdown) selects none. The fast lane always runs.
+In split mode the database and browser lanes follow the `risk_paths` rule above. Legacy mode runs
+only the fast lane. The plan writes its reason, selection, and skips to the job summary.
 
 The plan is full, and in split mode runs every lane, in these cases:
 
-- A push to `main`. The caller also runs on pushes to `main`, so anything a pull request skipped
-  runs after merge. Push runs are never cancelled.
+- A pull request that changes a path that is not documentation. The browser lane runs
+  `browser.package_script` on every shard. `browser.basic_script` runs on one shard only for a
+  documentation-only pull request that a browser risk path or scope rule selects.
+- A push to `main`, unless the merged pull request already tested the same tree. The caller also
+  runs on pushes to `main`. Push runs are never cancelled.
 - The `full-ci` label on the pull request. The plan reads labels from the GitHub API when it runs,
   so adding a label starts no run; push again or re-run the workflow. `full-ci` is a manual
   override, applied by hand.
@@ -246,6 +248,18 @@ The plan is full, and in split mode runs every lane, in these cases:
   label read, or a planner error.
 
 A full plan builds and tests even when the change is only documentation.
+
+On a push to `main`, the plan job runs `tested-tree.mjs`. It answers `tested=true` only when the
+commit is the merge commit of one pull request merged into `main`, that pull request head has the
+same tree, and the latest GitHub Actions `validate` check on that head passed. Then the fast job
+runs only the checkouts, the secret scan, the workflow lint, and the dependency audit, in
+full-repository mode. It skips the install, the build, and the artifact. The database and browser
+jobs skip, and `validate` passes. A lookup error, a missing permission, a different tree, or a
+failed check answers `tested=false`, and everything runs. The caller grants `checks: read` for
+this lookup.
+
+The fast job fails when `vercel.json` is missing or its `git.deploymentEnabled` is not exactly
+`{"**": false, "main": true}`. `arkira migrate` writes that block. Vercel then deploys only `main`.
 
 A version 2 contract can add an optional `scope` block:
 
@@ -261,7 +275,7 @@ A version 2 contract can add an optional `scope` block:
 Each rule needs a non-empty `globs` list and a non-empty `lanes` list from `fast`, `database`, and
 `browser`. A rule adds lanes to matching paths. `always_full: true` makes every run full. Any other
 key, a null `scope` or `rules`, or an unknown lane fails the contract. No `scope` can remove a risky
-path or the `main` backstop.
+path or the full run on a push to `main`.
 
 Update the installed `arkira` launcher before you run `arkira repin` to a new release. An older
 launcher runs its own migration code and may stop on a caller it does not recognize.

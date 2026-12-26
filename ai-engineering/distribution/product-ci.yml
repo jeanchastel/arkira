@@ -9,6 +9,8 @@ permissions:
   contents: read
   # The plan job reads the pull request's labels; full-ci selects every declared lane.
   pull-requests: read
+  # On a push to main the plan job reads the merged pull request's checks to skip a second run.
+  checks: read
 # A push to main never shares a group, so a queued main run is never replaced.
 concurrency:
   group: arkira-validation-${{ github.event.pull_request.number || github.run_id }}

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "91ef2f41914a9833637015eff14428f6cac1460f",
-  "version": "0.136.218",
+  "source_sha": "06973f895c383f1a4c9c16e52c2e295f88566002",
+  "version": "0.136.220",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "d5c1244a01eb7a2480a6a94314ec3c0d421f6319d70420cb900d97239c5f50d5"
+      "sha256": "51253c65b9b7dc6b5422be81ecef6cf5b54f715bb3ad7328c989fc3ea9c81ac8"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "0b7c5957a4001a7463e6ae116f831065ec8737db8bb68d6f791604262555ffc0"
+      "sha256": "8083172cb1c9c87dc6e4418bc601685fdfafdc344bc72bb75811dbe6f8862793"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "f6df9a773787317778e82ce2a00d8cdd60838388b8e1da293b045d9c16c20d8b"
+      "sha256": "3d6ee4e736682f335e261af907edc6d3805b40661f49e7fd97bf256ec962d10a"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -37,7 +37,7 @@
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "1d8be484535b441328c8bcc3fa429728c561fd2b599abf67d4e920dbb88d8ed1"
+      "sha256": "797dad05f61411ddb4939b77fabef3a07463fe30d2804306a7beaf2e6db8ec17"
     },
     {
       "path": ".gitleaks.toml",
@@ -147,7 +147,7 @@
     {
       "path": "ai-engineering/distribution/migration.mjs",
       "mode": "644",
-      "sha256": "678da7e45b311743f1dcce022580e00511b108fa06848d801c8dee4c20396e5c"
+      "sha256": "daac738d1296c9d5f0facd223ecc97684bf486dff6c1a0b523b897f7393e88d4"
     },
     {
       "path": "ai-engineering/distribution/native-session.mjs",
@@ -167,7 +167,7 @@
     {
       "path": "ai-engineering/distribution/product-ci.yml",
       "mode": "644",
-      "sha256": "ff81c35a346456422db04abbbbabc2d46cb8e5c7c3b3ceb18fa39a142435612c"
+      "sha256": "6e94d5b7e81d8d9c166c5526dc22de04bea55fcc55c71ed32fbbacbe75d90479"
     },
     {
       "path": "ai-engineering/distribution/product-release-candidate.yml",
@@ -247,7 +247,7 @@
     {
       "path": "ai-engineering/root/AGENTS.md",
       "mode": "644",
-      "sha256": "a9f079ce718ca4d9a9954c157d3a5e44ad37e3bcdd5edb59388988c38d5b1c3e"
+      "sha256": "a23d6080672a2fa76b0cb1f666d74c099fd961af0b7fe15e5b393a444a6caefc"
     },
     {
       "path": "ai-engineering/root/arkira-dir.gitignore",
@@ -272,7 +272,7 @@
     {
       "path": "ai-engineering/runtime/candidate-gate.sh",
       "mode": "755",
-      "sha256": "382f92202628e6d6919014cd7b9b00740faf6ac6c6cd91c11aced675e259425f"
+      "sha256": "670d0e233856757eec0e322fe3d64e925025f61f9e377f0cd2bf62013a768671"
     },
     {
       "path": "ai-engineering/runtime/delivery-run.sh",
@@ -412,7 +412,7 @@
     {
       "path": "ai-engineering/scripts/ci-scope-map.json",
       "mode": "644",
-      "sha256": "7dbabea673249f59a1e0e60dc646c43ad78f6048d0e97e19e96d9e75ea66bbfc"
+      "sha256": "7e36871f4ebca36a486a344ebda3b2a2e3a71393023d1d6b2d1638dd90a24942"
     },
     {
       "path": "ai-engineering/scripts/cli-freshness-check.sh",
@@ -482,7 +482,7 @@
     {
       "path": "ai-engineering/scripts/plan-ci-scope.mjs",
       "mode": "644",
-      "sha256": "064112a900e6fc18bac5387445f1b7cecbb9175a926ef6df2c60bb5bcc46642b"
+      "sha256": "b55a39fb7fc47bffebe280cb17edef169b7aa5b9dde54498e7a94fd9644c5fab"
     },
     {
       "path": "ai-engineering/scripts/publication-harness.sh",
@@ -560,6 +560,11 @@
       "sha256": "076056cce49a864ad6c64127c84cb622859b872a210264f6b433ccfb247db529"
     },
     {
+      "path": "ai-engineering/scripts/tested-tree.mjs",
+      "mode": "644",
+      "sha256": "56b799330cc8b867a4377b983437a9845442ffd691ae4c43f0ad816ac8e7add0"
+    },
+    {
       "path": "ai-engineering/workflows/design-pass.md",
       "mode": "644",
       "sha256": "27cd62ad41ceca05941a9d75ad3fde2c243cc6da00362795f5c6c75f4c2d3cd8"
@@ -592,7 +597,7 @@
     {
       "path": "ai-engineering/workflows/tier-routing.md",
       "mode": "644",
-      "sha256": "da777238b491df4100a69cc6d1173f4fb1e882947128b9c54b053d786b7a7db3"
+      "sha256": "b6acc795326ec434024f404a58457b78db1a6b9d110bf0fcfeea776ddffbfbad"
     },
     {
       "path": "bin/arkira",
@@ -1042,7 +1047,7 @@
     {
       "path": "README.md",
       "mode": "644",
-      "sha256": "31f6e6495baac43a7c2067af8eeb91f690a3f9a7a0b947ec91ec924736a72ceb"
+      "sha256": "b40b5fb2d2fdec1d8097a36c6f898021169f248defddd69f6885c1564b4e8235"
     },
     {
       "path": "scripts/run-all-tests.sh",
@@ -2067,7 +2072,7 @@
     {
       "path": "tooling/test-suite-standard.md",
       "mode": "644",
-      "sha256": "ceaee02b7c2f9eb2b8a56d2933e419a32dd0c8b45fc3b861503cb691edff9692"
+      "sha256": "154c1e71329506823ccb63adbaccdd280497a430a64131683a899b9665193b20"
     },
     {
       "path": "tooling/third-party-skills-standard.md",
@@ -2082,7 +2087,7 @@
     {
       "path": "vercel/cli-first-standard.md",
       "mode": "644",
-      "sha256": "453faaf838aae55b2a6ca752696ebea275ab2c604d567e8dfeec3a66ec869e8a"
+      "sha256": "0fb3f5eac5f4a1d97a4222a47dacde74c272cfadb2dfa735413eacd77b13483e"
     },
     {
       "path": "vercel/README.md",
@@ -2090,5 +2095,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "9666cb633292fdfc50df791022128bbfd60f2322c0efb1bd63795508a0cdb78a"
+  "content_digest": "4b1dabe0f01cc3e61ab08d46f83a630e4babe2c67741235d1200a14970b16b1f"
 }

@@ -47,6 +47,7 @@ Use one focused red and one focused green for changed behavior. Reuse terminal e
 - Plugin availability does not override approval gates. Mutating remote services, deployment configuration, schemas, data, CI, releases, or repository settings still requires explicit human approval, except the exact GitHub PR and auto-merge operations authorized by a certified candidate and the repository auto-merge setting applied by `/arkira-sync --apply`.
 - The default deployment target is a GitHub pull request. Do not invoke a Vercel CLI, API, or deployment action unless the user explicitly names Vercel.
 - A request to deploy to live main explicitly authorizes merging the validated, green pull request through GitHub. It never authorizes a direct push to `main`. A GitHub integration may deploy after merge without an agent invoking Vercel.
+- Vercel Git previews are off; only `main` deploys. A preview is for a major change to an app that has users, which is rare. Make one only when the operator asks, with `vercel deploy`, never `--prod`. Never suggest one. If the preview uses production data, say so before you make it. See `vercel/cli-first-standard.md`.
 
 Code context. Before Grep plus Read on an unfamiliar area, you may run
 `semble search "<question>" .` once; add `--content all` in a repository that is

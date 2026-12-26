@@ -228,6 +228,11 @@
     ],
     "classes": [
       {
+        "name": "consumed-markdown",
+        "globs": ["**/AGENTS.md", "**/CLAUDE.md", "**/CODEX.md", "**/SKILL.md"],
+        "lanes": ["fast"]
+      },
+      {
         "name": "docs",
         "globs": ["docs/**"],
         "lanes": []

@@ -45,12 +45,15 @@ jobs:
   plan:
     name: plan
     runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
-    # pull-requests: read lets the scope step read the pull request's labels.
+    # pull-requests: read lets the scope step read the pull request's labels. On a push to main,
+    # pull-requests and checks let the tested step find the merged pull request and its checks.
     permissions:
       contents: read
       pull-requests: read
+      checks: read
     outputs:
       shape: ${{ steps.scope.outputs.shape }}
+      tested: ${{ steps.tested.outputs.tested }}
       base: ${{ steps.shape.outputs.base }}
       contract_base: ${{ steps.shape.outputs.contract_base }}
       tree: ${{ steps.shape.outputs.tree }}
@@ -146,12 +149,31 @@ jobs:
             echo "Declared secret names: $declared_secrets"
             echo "Declared variable names: $declared_variables"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check whether the merged pull request tested this tree
+        id: tested
+        # True only on a push to main whose merged pull request head has this exact tree and a
+        # passed validate check. The same tree ran the same pinned workflow. Anything else,
+        # a lookup error or a missing permission included, is false and runs everything.
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          SHA: ${{ steps.shape.outputs.candidate_sha }}
+          TREE: ${{ steps.shape.outputs.tree }}
+          BEFORE: ${{ github.event.before }}
+          GITHUB_TOKEN: ${{ github.token }}
+          BASH_ENV: ""
+        run: |
+          node "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/tested-tree.mjs" --kind product --event "$GITHUB_EVENT_NAME" \
+            --ref "$GITHUB_REF" --sha "$SHA" --tree "$TREE" --before "$BEFORE" --github-output "$GITHUB_OUTPUT" \
+            || echo 'tested=false' >> "$GITHUB_OUTPUT"
       - name: Plan change-scoped lanes
         id: scope
-        # A full plan comes from a push to main, the full-ci label, a risky or unknown path, a
-        # failed label read, or a planner failure. product-ci-contract.mjs requires a split
-        # contract to declare both the database and the browser lane. Outside a full plan the
-        # browser lane runs the contract's browser.basic_script on one shard, or not at all.
+        # A full plan comes from a pull request that changes any non-documentation path, a push
+        # to main, the full-ci label, a risky or unknown path, a failed label read, or a planner
+        # failure. A full plan runs the full browser lane. product-ci-contract.mjs requires a split
+        # contract to declare both the database and the browser lane. Outside a full plan (a
+        # documentation-only pull request) the browser lane runs the contract's
+        # browser.basic_script on one shard when a risk path or scope rule selects it, or not at all.
+        # A push to main that the merged pull request tested runs fast only, as report-only.
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -166,6 +188,7 @@ jobs:
           SHARD_LIST: ${{ steps.shape.outputs.shard_list }}
           SHARDS: ${{ steps.shape.outputs.shards }}
           BASIC_SCRIPT: ${{ steps.shape.outputs.basic_script }}
+          TESTED: ${{ steps.tested.outputs.tested }}
           BASH_ENV: ""
         run: |
           set -euo pipefail
@@ -207,6 +230,11 @@ jobs:
                   elif any($wanted[]; . == $lane) then "no basic script declared: a pull request runs the browser lane only when the contract declares browser.basic_script"
                   else ([$plan.skipped[] | select(.name == $lane) | .reason][0] // "not selected by the planner and no risk path matched") end)}]
             | .shape = (if $plan.full or $classified == "behavioral" or ($run | length) > 1 then "behavioral" else "report-only" end)' <<< "$plan")"
+          if [ "${TESTED:-}" = true ]; then
+            plan="$(jq -c '.full = false | .reason = "the merged pull request tested this tree"
+              | .selected = ["fast"] | .browser_level = "none" | .shape = "report-only"
+              | .skipped = [("database", "browser") | {name: ., reason: "the merged pull request tested this tree"}]' <<< "$plan")"
+          fi
           shape="$(jq -r .shape <<< "$plan")"
           database_required="$(jq -r 'any(.selected[]; . == "database")' <<< "$plan")"
           browser_required="$(jq -r 'any(.selected[]; . == "browser")' <<< "$plan")"
@@ -223,13 +251,14 @@ jobs:
           {
             printf '### CI scope\n\n'
             jq -r '"- full: \(.full)", "- reason: \(.reason)", "- selected: \(.selected | join(" "))", (.skipped[] | "- skipped \(.name): \(.reason)")' <<< "$plan"
+            echo "- tested by the merged pull request: ${TESTED:-false}"
             echo "- validation shape: $shape"
             echo "- database check required: $database_required"
             echo "- browser check required: $browser_required"
             echo "- browser level: $browser_level"
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Validate documentation
-        if: steps.shape.outputs.shape == 'report-only'
+        if: steps.shape.outputs.shape == 'report-only' && steps.tested.outputs.tested != 'true'
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -320,6 +349,7 @@ jobs:
       # Roles and models come from the harness. Any role line in AGENTS.md,
       # CLAUDE.md or CODEX.md outside a managed region fails the check.
       - name: Role text check
+        if: needs.plan.outputs.tested != 'true'
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -327,8 +357,20 @@ jobs:
           SECURITY_MODE: ${{ github.event_name == 'pull_request' && 'pr' || 'full' }}
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/role-text-check.sh" --base "$SECURITY_BASE" --mode "$SECURITY_MODE"
+      # Every product is a Vercel app. Vercel deploys main only; a preview is made by hand, on request.
+      - name: Vercel previews off
+        if: needs.plan.outputs.tested != 'true'
+        working-directory: product
+        env:
+          BASH_ENV: ""
+        run: |
+          if ! jq -e '.git.deploymentEnabled == {"**": false, "main": true}' vercel.json >/dev/null; then
+            echo '::error file=vercel.json::vercel.json must set git.deploymentEnabled to {"**": false, "main": true}; arkira migrate writes it'
+            exit 1
+          fi
       # Report only: names in the change that drift from governance/naming-standard.md.
       - name: Naming check
+        if: needs.plan.outputs.tested != 'true'
         continue-on-error: true
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -338,6 +380,7 @@ jobs:
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/naming-checks.sh" --base "$SECURITY_BASE" --repo product
       # Report only: changed lines that drift from governance/code-quality-standard.md.
       - name: Quality check
+        if: needs.plan.outputs.tested != 'true'
         continue-on-error: true
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -362,7 +405,7 @@ jobs:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/export-product-environment.sh"
       - name: Load declared public validation fixture
-        if: inputs.validation_fixture_environment != ''
+        if: inputs.validation_fixture_environment != '' && needs.plan.outputs.tested != 'true'
         env:
           VALIDATION_FIXTURE_ENVIRONMENT: ${{ inputs.validation_fixture_environment }}
           BASH_ENV: ""

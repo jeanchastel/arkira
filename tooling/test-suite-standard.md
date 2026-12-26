@@ -163,11 +163,12 @@ browser is genuinely required. Use `--with-deps` on Linux only because it shells
 `apt`. The script does not place browsers inside the repository, preserving
 candidate-cleanliness assertions.
 
-A product pull request runs only a basic browser check. Declare it as `browser.basic_script` in
-a schema version 2 `.arkira/ci.json`. CI runs that script on one shard with `--shard=1/1`. Keep
-it short: one browser and the checks a pull request needs. The full suite in
-`browser.package_script` runs on a push to `main` and with the `full-ci` label. Without
-`basic_script`, a pull request runs no browser check. See "Minimal pull request CI" in
+A product pull request that changes a path that is not documentation runs the full browser
+suite in `browser.package_script` on every shard. The merge to `main` does not run it again when
+the pull request tested the same tree. The `browser.basic_script` field of a schema version 2
+`.arkira/ci.json` runs only for a documentation-only pull request that a browser risk path or
+scope rule selects. CI runs that script on one shard with `--shard=1/1`. See "One CI run per
+change" in
 [docs/wiki/ci-and-runner.md](../docs/wiki/ci-and-runner.md).
 
 This repository has no Playwright dependency, so its Dependabot configuration does not

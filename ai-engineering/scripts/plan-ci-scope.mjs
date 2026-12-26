@@ -2,7 +2,8 @@
 // Decides which CI groups (standards repo) or lanes (product repos) a change
 // needs, from the path map in ci-scope-map.json. Anything in doubt selects the
 // full set: a push to main, the full-ci label, a risky or unknown path, an
-// empty change set, a malformed override, and any error.
+// empty change set, a malformed override, and any error. A pull request runs
+// the full set too, unless every changed path is documentation.
 //
 // usage: plan-ci-scope.mjs --kind standards|product --base <sha> --head <sha>
 //          --event pull_request|push --ref <ref> [--labels a,b]
@@ -19,6 +20,9 @@ const MAP_FILE = fileURLToPath(new URL('./ci-scope-map.json', import.meta.url));
 // `**/.env*` still matches `.env.example`.
 const undot = (value) => value.replace(/(^|\/)\./g, '$1․');
 const matches = (file, globs) => globs.some((glob) => path.matchesGlob(undot(file), undot(glob)));
+
+// consumed-markdown is not here: checks and agents read it.
+const DOCUMENTATION_CLASSES = new Set(['release', 'release-readme', 'readme', 'release-notes', 'docs', 'markdown']);
 
 // The one validator for a CI contract's scope: product-ci-contract.mjs rejects
 // the contract with this error, and planScope turns it into a full run. An
@@ -92,6 +96,10 @@ export function planScope({ kind, changes, event, ref, labels = [], map, overrid
       else if (!forced) forced = `${match.name} path ${change.path} forces a full run`;
     }
     if (forced) return full(forced, paths);
+    const code = paths.find((p) => !DOCUMENTATION_CLASSES.has(p.class));
+    if (event === 'pull_request' && code) {
+      return full(`a pull request runs everything: ${code.class} path ${code.path} is not documentation`, paths);
+    }
     return {
       full: false,
       reason: `scoped by ${paths.length} changed path(s)`,

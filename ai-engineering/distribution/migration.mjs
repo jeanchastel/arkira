@@ -2,7 +2,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { git, assertDirectory, PUBLIC_REPOSITORY, verifyRelease } from './public-release.mjs';
@@ -96,6 +96,10 @@ jobs:
         with:
           result: \${{ needs.central-validate.result }}
 `;
+// The 0.136.218 caller is the current template without its checks permission.
+const callerWithoutChecks = caller => caller.replace(/^  # [^\n]*\n  checks: read\n/m, '');
+// Vercel deploys main only. A preview is made by hand, on request.
+const previewsOff = { '**': false, main: true };
 const validationFixtureEnvironment = {
   NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
   NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon-key-fixture',
@@ -178,6 +182,9 @@ export function planMigration(repoPath, sourcePath, release = null) {
   const caller = template.bytes.toString();
   const fixtureCaller = callerWithValidationFixture(caller, validationFixtureEnvironment);
   const previousFixtureCaller = callerWithValidationFixture(previousCaller, validationFixtureEnvironment);
+  const uncheckedCaller = callerWithoutChecks(caller);
+  const uncheckedFixtureCaller = callerWithValidationFixture(uncheckedCaller, validationFixtureEnvironment);
+  const fixtureCallers = [fixtureCaller, previousFixtureCaller, uncheckedFixtureCaller];
   const ciSupportTemplate = read(source, 'ai-engineering/distribution/product-release-candidate.yml');
   if (!ciSupportTemplate) fail('central CI support template is missing');
   const deliveryGuardTemplate = read(source, deliveryGuardSourcePath);
@@ -196,7 +203,7 @@ export function planMigration(repoPath, sourcePath, release = null) {
   let agents = read(repo, 'AGENTS.md')?.bytes.toString('latin1') || '';
   if (central) {
     const expected = ciCanonical;
-    if (!ci || ![caller, fixtureCaller, previousCaller, previousFixtureCaller].includes(expected) ||
+    if (!ci || ![caller, previousCaller, uncheckedCaller, ...fixtureCallers].includes(expected) ||
         ci.mode !== 0o644 || !agents.includes(pointer)) {
       fail('central context or CI drift; preserve and review');
     }
@@ -228,7 +235,17 @@ export function planMigration(repoPath, sourcePath, release = null) {
       transform_paths: ['package.json', ...lockfiles.filter(name => read(repo, name))] };
   }
   change('.arkira/config.json', json(config), 0o600);
-  changeChannel(ciPath, central && [fixtureCaller, previousFixtureCaller].includes(ciCanonical) ? fixtureCaller : caller);
+  changeChannel(ciPath, central && fixtureCallers.includes(ciCanonical) ? fixtureCaller : caller);
+  const vercel = read(repo, 'vercel.json');
+  let vercelConfig = {};
+  if (vercel) {
+    try { vercelConfig = JSON.parse(vercel.bytes.toString()); } catch { vercelConfig = null; }
+    if (!vercelConfig || typeof vercelConfig !== 'object' || Array.isArray(vercelConfig)) fail('vercel.json is not a JSON object');
+  }
+  if (!isDeepStrictEqual(vercelConfig.git?.deploymentEnabled, previewsOff)) {
+    vercelConfig.git = { ...vercelConfig.git, deploymentEnabled: previewsOff };
+    change('vercel.json', json(vercelConfig));
+  }
   changeChannel(ciSupportPath, ciSupportTemplate.bytes.toString());
   change(deliveryGuardPath, deliveryGuardTemplate.bytes, deliveryGuardTemplate.mode);
   return { schema_version: 1, ready: true, repo,

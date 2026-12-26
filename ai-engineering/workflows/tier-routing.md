@@ -101,6 +101,6 @@ the `full-ci` label. Only the operator applies it, by hand, to run every CI grou
 agent never adds it. If the pull request browser lane does not prove a change, the agent runs the
 affected browser tests locally.
 
-A product with a browser lane declares `browser.basic_script`, a short smoke set. Without it, a
-pull request on the minimal plan skips the browser lane. A full plan still runs the full suite: a
-risky or unknown path, or the operator's `full-ci` label.
+A product pull request that changes a path that is not documentation runs every lane, the full
+browser suite included. `browser.basic_script` runs only for a documentation-only pull request
+that a browser risk path or scope rule selects.
