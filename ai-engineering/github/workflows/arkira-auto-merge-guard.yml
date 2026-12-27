@@ -16,7 +16,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request_target'
       && (github.event.action != 'edited' || github.event.changes.body != null || github.event.changes.base != null)
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
     # GitHub refuses to disable auto-merge for the workflow token without contents: write.
     permissions:
       contents: write
@@ -83,7 +83,7 @@ jobs:
 
   disarm-base-drift:
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
     # GitHub refuses to disable auto-merge for the workflow token without contents: write.
     permissions:
       contents: write

@@ -169,10 +169,12 @@ jobs:
         id: scope
         # A full plan comes from a pull request that changes any non-documentation path, a push
         # to main, the full-ci label, a risky or unknown path, a failed label read, or a planner
-        # failure. A full plan runs the full browser lane. product-ci-contract.mjs requires a split
-        # contract to declare both the database and the browser lane. Outside a full plan (a
-        # documentation-only pull request) the browser lane runs the contract's
-        # browser.basic_script on one shard when a risk path or scope rule selects it, or not at all.
+        # failure. product-ci-contract.mjs requires a split contract to declare both the database
+        # and the browser lane. A pull request whose contract declares browser.basic_script runs
+        # the browser lane at basic, on one shard, even in a full plan; the full-ci label, a failed
+        # label read, or a planner failure runs it full. Without a basic script a full plan runs the
+        # full browser lane. A documentation-only pull request runs basic when a risk path or scope
+        # rule selects the browser lane and a basic script exists, or not at all.
         # A push to main that the merged pull request tested runs fast only, as report-only.
         working-directory: product
         env:
@@ -212,10 +214,11 @@ jobs:
           fi
           # The one place that decides the lanes, the shape, and the summary. The fast job always
           # runs. Legacy mode runs only fast. In split mode a lane runs when the plan is full, the
-          # planner selected it, or the contract's own risk_paths matched. The browser lane is full
-          # in a full plan, basic when the trusted contract declares browser.basic_script, and
-          # otherwise skipped. Any lane beyond fast, a full plan, or a behavioral classification
-          # makes the shape behavioral.
+          # planner selected it, or the contract's own risk_paths matched. When the trusted contract
+          # declares browser.basic_script the browser lane is basic, and full only in a forced plan
+          # (push to main, full-ci, failed label read, planner error; a plan without forced: false).
+          # Without a basic script it is full in a full plan and otherwise skipped. Any lane beyond
+          # fast, a full plan, or a behavioral classification makes the shape behavioral.
           plan="$(jq -c --arg mode "$MODE" --arg classified "$CLASSIFIED_SHAPE" --arg basic "$BASIC_SCRIPT" \
             --argjson matched "{\"database\":$DATABASE_MATCHED,\"browser\":$BROWSER_MATCHED}" '
             . as $plan
@@ -223,7 +226,7 @@ jobs:
             | [$declared[] | select(. as $lane | $lane == "fast" or ($mode == "split"
                 and ($plan.full or any($plan.selected[]; . == $lane) or $matched[$lane])))] as $wanted
             | [$wanted[] | select(. != "browser" or $plan.full or $basic != "")] as $run
-            | .browser_level = (if any($run[]; . == "browser") | not then "none" elif $plan.full then "full" else "basic" end)
+            | .browser_level = (if any($run[]; . == "browser") | not then "none" elif $plan.full and ($basic == "" or $plan.forced != false) then "full" else "basic" end)
             | .selected = $run
             | .skipped = [$declared[] | select(. as $lane | any($run[]; . == $lane) | not) | . as $lane | {name: $lane,
                 reason: (if $mode != "split" then "legacy mode runs only fast"

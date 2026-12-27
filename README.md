@@ -235,19 +235,23 @@ only the fast lane. The plan writes its reason, selection, and skips to the job 
 
 The plan is full, and in split mode runs every lane, in these cases:
 
-- A pull request that changes a path that is not documentation. The browser lane runs
-  `browser.package_script` on every shard. `browser.basic_script` runs on one shard only for a
-  documentation-only pull request that a browser risk path or scope rule selects.
+- A pull request that changes a path that is not documentation.
 - A push to `main`, unless the merged pull request already tested the same tree. The caller also
   runs on pushes to `main`. Push runs are never cancelled.
 - The `full-ci` label on the pull request. The plan reads labels from the GitHub API when it runs,
-  so adding a label starts no run; push again or re-run the workflow. `full-ci` is a manual
-  override, applied by hand.
+  so adding a label starts no run; push again or re-run the workflow. An agent adds `full-ci` only
+  for a major UI change, and tells the operator it did.
 - A risky path (`.github/`, `.arkira/`, package manifests and lockfiles, `.env*`, `tsconfig`,
   Next.js config, middleware or proxy, Supabase config), a path the map does not know, a failed
   label read, or a planner error.
 
 A full plan builds and tests even when the change is only documentation.
+
+On a pull request whose contract declares `browser.basic_script`, the browser lane runs that
+script on one shard, the `basic` level, even in a full plan. It runs `browser.package_script` on
+every shard, the `full` level, only with the `full-ci` label, a failed label read, or a planner
+error. Without a basic script a full plan runs the full suite, and a documentation-only pull
+request skips the browser lane. A push to `main` that runs the browser lane runs it full.
 
 On a push to `main`, the plan job runs `tested-tree.mjs`. It answers `tested=true` only when the
 commit is the merge commit of one pull request merged into `main`, that pull request head has the

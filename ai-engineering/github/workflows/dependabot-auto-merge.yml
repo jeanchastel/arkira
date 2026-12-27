@@ -19,7 +19,7 @@ jobs:
   arkira-delivery-authorization:
     name: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && 'arkira-delivery-authorization' || 'dependabot-delivery-not-applicable' }}
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
     permissions:
       contents: write
       issues: write

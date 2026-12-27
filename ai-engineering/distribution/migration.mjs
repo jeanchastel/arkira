@@ -61,6 +61,8 @@ const pointer = '<!-- ARKIRA:MANAGED START id=central-context v=1 sha=' + hash(c
 const ciPath = '.github/workflows/arkira-ci.yml';
 const deliveryGuardPath = '.github/workflows/arkira-auto-merge-guard.yml';
 const deliveryGuardSourcePath = 'ai-engineering/github/workflows/arkira-auto-merge-guard.yml';
+const dependabotPath = '.github/workflows/dependabot-auto-merge.yml';
+const dependabotSourcePath = 'ai-engineering/github/workflows/dependabot-auto-merge.yml';
 const ciSupportPath = '.github/workflows/arkira-release-candidate.yml';
 // The 0.136.160 caller, which validated pull requests only. A repin replaces it, and its
 // fixture variant, with the current template.
@@ -96,8 +98,11 @@ jobs:
         with:
           result: \${{ needs.central-validate.result }}
 `;
-// The 0.136.218 caller is the current template without its checks permission.
+// The 0.136.218 caller is the 0.136.220 one without its checks permission.
 const callerWithoutChecks = caller => caller.replace(/^  # [^\n]*\n  checks: read\n/m, '');
+// Through 0.136.220 the validate wrapper, both delivery guard jobs, and the Dependabot job ran on ubuntu-latest.
+const routedRunsOn = "    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}\n";
+const onHosted = text => text.replaceAll(routedRunsOn, '    runs-on: ubuntu-latest\n');
 // Vercel deploys main only. A preview is made by hand, on request.
 const previewsOff = { '**': false, main: true };
 const validationFixtureEnvironment = {
@@ -182,16 +187,19 @@ export function planMigration(repoPath, sourcePath, release = null) {
   const caller = template.bytes.toString();
   const fixtureCaller = callerWithValidationFixture(caller, validationFixtureEnvironment);
   const previousFixtureCaller = callerWithValidationFixture(previousCaller, validationFixtureEnvironment);
-  const uncheckedCaller = callerWithoutChecks(caller);
+  const hostedCaller = onHosted(caller);
+  const hostedFixtureCaller = callerWithValidationFixture(hostedCaller, validationFixtureEnvironment);
+  const uncheckedCaller = callerWithoutChecks(hostedCaller);
   const uncheckedFixtureCaller = callerWithValidationFixture(uncheckedCaller, validationFixtureEnvironment);
-  const fixtureCallers = [fixtureCaller, previousFixtureCaller, uncheckedFixtureCaller];
+  const fixtureCallers = [fixtureCaller, previousFixtureCaller, hostedFixtureCaller, uncheckedFixtureCaller];
   const ciSupportTemplate = read(source, 'ai-engineering/distribution/product-release-candidate.yml');
   if (!ciSupportTemplate) fail('central CI support template is missing');
   const deliveryGuardTemplate = read(source, deliveryGuardSourcePath);
   if (!deliveryGuardTemplate) fail('central delivery authorization workflow is missing');
   const deliveryGuard = read(repo, deliveryGuardPath);
+  const guardText = deliveryGuardTemplate.bytes.toString();
   if (deliveryGuard && (deliveryGuard.mode !== deliveryGuardTemplate.mode ||
-      !deliveryGuard.bytes.equals(deliveryGuardTemplate.bytes))) {
+      ![guardText, onHosted(guardText)].includes(deliveryGuard.bytes.toString()))) {
     fail('delivery authorization workflow ownership or drift conflict: ' + deliveryGuardPath);
   }
   const ciSupport = read(repo, ciSupportPath);
@@ -203,7 +211,7 @@ export function planMigration(repoPath, sourcePath, release = null) {
   let agents = read(repo, 'AGENTS.md')?.bytes.toString('latin1') || '';
   if (central) {
     const expected = ciCanonical;
-    if (!ci || ![caller, previousCaller, uncheckedCaller, ...fixtureCallers].includes(expected) ||
+    if (!ci || ![caller, previousCaller, hostedCaller, uncheckedCaller, ...fixtureCallers].includes(expected) ||
         ci.mode !== 0o644 || !agents.includes(pointer)) {
       fail('central context or CI drift; preserve and review');
     }
@@ -248,6 +256,12 @@ export function planMigration(repoPath, sourcePath, release = null) {
   }
   changeChannel(ciSupportPath, ciSupportTemplate.bytes.toString());
   change(deliveryGuardPath, deliveryGuardTemplate.bytes, deliveryGuardTemplate.mode);
+  // Only an untouched 0.136.220 copy moves; an absent or project-edited copy stays as it is.
+  const dependabotTemplate = read(source, dependabotSourcePath);
+  const dependabot = read(repo, dependabotPath);
+  if (dependabotTemplate && dependabot?.bytes.toString() === onHosted(dependabotTemplate.bytes.toString())) {
+    change(dependabotPath, dependabotTemplate.bytes);
+  }
   return { schema_version: 1, ready: true, repo,
     head: git(repo, ['rev-parse', 'HEAD']).toString().trim(),
     selection: config.harness, changes };

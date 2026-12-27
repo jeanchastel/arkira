@@ -97,10 +97,13 @@ tree-bound verified-gate authorization. A full local gate requires an explicit o
 
 The publication helper obtains the committed routing result from the candidate gate. The tier does
 not decide what CI runs; the CI scope planner does. The publication helper never adds or removes
-the `full-ci` label. Only the operator applies it, by hand, to run every CI group or lane. An
-agent never adds it. If the pull request browser lane does not prove a change, the agent runs the
-affected browser tests locally.
+the `full-ci` label. The `full-ci` label runs every CI group or lane, and the full browser suite.
+An agent adds it only for a major UI change, and tells the operator it did. CI reads the label
+when a run starts, so the agent re-runs the workflow or pushes after it adds the label. An agent
+never adds it for any other reason. If the basic browser tests do not prove a change, the agent
+runs the affected browser tests locally.
 
-A product pull request that changes a path that is not documentation runs every lane, the full
-browser suite included. `browser.basic_script` runs only for a documentation-only pull request
-that a browser risk path or scope rule selects.
+A product pull request that changes a path that is not documentation runs every lane. When the
+contract declares `browser.basic_script`, the browser lane runs that script on one shard, the
+`basic` level. It runs the full suite only with the `full-ci` label, a failed label read, or a
+planner error. Without a basic script the browser lane runs the full suite.

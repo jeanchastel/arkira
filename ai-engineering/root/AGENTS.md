@@ -12,7 +12,7 @@ Complete the accepted outcome with the least operator intervention. Make the sma
 Use one focused red and one focused green for changed behavior. Reuse terminal evidence until its inputs change. Quick and Elevated local certification do not duplicate the broad pull request CI inventory. Run a full local inventory only when the operator explicitly requests it. See `governance/operating-directive.md`.
 <!-- ARKIRA:MANAGED END id=operating-directive -->
 
-<!-- ARKIRA:MANAGED START id=governance-summary v=10 sha=71d613ea2a9215f5047ce30d64e6bbdb1d6b2e3a9a2b1ed34c2c4b79e024d48b -->
+<!-- ARKIRA:MANAGED START id=governance-summary v=11 sha=faeedf059490f141e37d45b316532c2144623854f9f9f87de224009fd00cd7e5 -->
 ## Universal Rules
 
 - Treat `/reports` as the source of record for audit context and remediation priority.
@@ -33,7 +33,7 @@ Use one focused red and one focused green for changed behavior. Reuse terminal e
 - Stage the intended candidate before publication. Run `bin/arkira gate <repo> certify` for that exact tree.
 - A certified candidate has standing host authority to create its `arkira/<workflow>-<unit>` branch, commit, push, create a GitHub pull request, and arm native squash auto-merge. This applies to Quick and Elevated only after exact-tree validation and tier-proportionate review per `workflows/review-pass.md`.
 - Never push directly to `main`. A changed PR head, merge conflict, base drift, missing GitHub permission, failed check, or no-go leaves the PR open and is reported. Do not auto-fix or retry.
-- Never add the `full-ci` label to a pull request; only the operator does. If the pull request browser lane does not prove your change, run the affected browser tests locally.
+- A pull request runs the basic browser tests. Add the `full-ci` label only for a major UI change, and tell the operator you added it. CI reads the label when a run starts, so re-run the workflow or push after you add it. Never add it for any other reason. If the basic browser tests do not prove your change, run the affected browser tests locally.
 <!-- ARKIRA:MANAGED END id=governance-summary -->
 
 ## Roles And Tooling

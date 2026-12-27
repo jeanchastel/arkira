@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run one isolated database check or one Playwright shard for a split CI candidate.
 # A full browser run (the default) runs browser.package_script on the contract's shard count.
-# A basic run, a pull request outside a full plan, runs browser.basic_script on one shard.
+# A basic run, a pull request without the full-ci label, runs browser.basic_script on one shard.
 set -uo pipefail
 
 skip_gate() {

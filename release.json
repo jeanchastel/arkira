@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "06973f895c383f1a4c9c16e52c2e295f88566002",
-  "version": "0.136.220",
+  "source_sha": "b3b32c972484b3650e41a13d2870a1edaf9cdf7a",
+  "version": "0.136.222",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "51253c65b9b7dc6b5422be81ecef6cf5b54f715bb3ad7328c989fc3ea9c81ac8"
+      "sha256": "89887297f08c3bc8cf88955e7aff0573284f45daf90b7f491d4897bfe26730bf"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "8083172cb1c9c87dc6e4418bc601685fdfafdc344bc72bb75811dbe6f8862793"
+      "sha256": "8f1d004236a2869afc86459899280a33f4f5583541d0b1adb29f1d5ab4c7c6ef"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "3d6ee4e736682f335e261af907edc6d3805b40661f49e7fd97bf256ec962d10a"
+      "sha256": "81ac5d3c7e733df96145115feccfb23efa7c6a4fabb97cccb1932f4b29ac82d5"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -37,7 +37,7 @@
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "797dad05f61411ddb4939b77fabef3a07463fe30d2804306a7beaf2e6db8ec17"
+      "sha256": "c6fb11a4cb07c6ad881db5f477dd7201b378c0177cb395042a1abb7130b1b99d"
     },
     {
       "path": ".gitleaks.toml",
@@ -147,7 +147,7 @@
     {
       "path": "ai-engineering/distribution/migration.mjs",
       "mode": "644",
-      "sha256": "daac738d1296c9d5f0facd223ecc97684bf486dff6c1a0b523b897f7393e88d4"
+      "sha256": "e98c516e0ed4442c5ea84e1af41ef64bbd4c5363ac75cd656682af22b9408d07"
     },
     {
       "path": "ai-engineering/distribution/native-session.mjs",
@@ -167,7 +167,7 @@
     {
       "path": "ai-engineering/distribution/product-ci.yml",
       "mode": "644",
-      "sha256": "6e94d5b7e81d8d9c166c5526dc22de04bea55fcc55c71ed32fbbacbe75d90479"
+      "sha256": "069e0cca038dc875f989982204dc7786400f7e6eb6c6952a20ad0883b2ae60ca"
     },
     {
       "path": "ai-engineering/distribution/product-release-candidate.yml",
@@ -237,17 +237,17 @@
     {
       "path": "ai-engineering/github/workflows/arkira-auto-merge-guard.yml",
       "mode": "644",
-      "sha256": "3f230bf530ba803481b49e3911b1565a8162afafe1b5046844ad291b2fac231b"
+      "sha256": "b752a48529ca58f245b9cf8e8eac5e96f16653d3173898df3cbb8527faa04e49"
     },
     {
       "path": "ai-engineering/github/workflows/dependabot-auto-merge.yml",
       "mode": "644",
-      "sha256": "1862f032eacd4a0e9f32c3b4a0acaeab075ca2e7408920747b463729f2123958"
+      "sha256": "1464e199b74a31875faaf16b4b2564a411fb92ceda46196ce9bbb973439d0257"
     },
     {
       "path": "ai-engineering/root/AGENTS.md",
       "mode": "644",
-      "sha256": "a23d6080672a2fa76b0cb1f666d74c099fd961af0b7fe15e5b393a444a6caefc"
+      "sha256": "e4069c0cdcde6229e8caa74c45391854138d5ca0a120fa00b319c0831ef57e2e"
     },
     {
       "path": "ai-engineering/root/arkira-dir.gitignore",
@@ -482,7 +482,7 @@
     {
       "path": "ai-engineering/scripts/plan-ci-scope.mjs",
       "mode": "644",
-      "sha256": "b55a39fb7fc47bffebe280cb17edef169b7aa5b9dde54498e7a94fd9644c5fab"
+      "sha256": "facdc4a50706c137b7f6a5ffbfb15a6e9aa1692514831a74ac2b663d0329695b"
     },
     {
       "path": "ai-engineering/scripts/publication-harness.sh",
@@ -522,7 +522,7 @@
     {
       "path": "ai-engineering/scripts/run-product-integration.sh",
       "mode": "755",
-      "sha256": "17e62151efebaef65dde2d42ff73670918c516bf5bc083ac405889cc9fa6a019"
+      "sha256": "6ae74fff81e498550b7f70678ebca61a50a62863ba10d7c5c976559edd9164df"
     },
     {
       "path": "ai-engineering/scripts/run-product-release-gate.sh",
@@ -597,7 +597,7 @@
     {
       "path": "ai-engineering/workflows/tier-routing.md",
       "mode": "644",
-      "sha256": "b6acc795326ec434024f404a58457b78db1a6b9d110bf0fcfeea776ddffbfbad"
+      "sha256": "9e6d25c428afa1a124278fdbcc6cc2b936bd066237578b9a8cf6de916362a91b"
     },
     {
       "path": "bin/arkira",
@@ -1047,7 +1047,7 @@
     {
       "path": "README.md",
       "mode": "644",
-      "sha256": "b40b5fb2d2fdec1d8097a36c6f898021169f248defddd69f6885c1564b4e8235"
+      "sha256": "7e169d612c67da3fa2434d0e22639976d29c10dc4ce9e8d48d1a5b2602cd46e1"
     },
     {
       "path": "scripts/run-all-tests.sh",
@@ -2072,7 +2072,7 @@
     {
       "path": "tooling/test-suite-standard.md",
       "mode": "644",
-      "sha256": "154c1e71329506823ccb63adbaccdd280497a430a64131683a899b9665193b20"
+      "sha256": "09b088dcd4e55bd206904bdfcf6b56067bef2a2841f893ed19e6966c45d487d3"
     },
     {
       "path": "tooling/third-party-skills-standard.md",
@@ -2095,5 +2095,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "4b1dabe0f01cc3e61ab08d46f83a630e4babe2c67741235d1200a14970b16b1f"
+  "content_digest": "ae28b048a47f365a0c7bd96204fd48fa510ebfb34c496b60436b688de4a5c6d2"
 }

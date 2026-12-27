@@ -5,6 +5,10 @@
 // empty change set, a malformed override, and any error. A pull request runs
 // the full set too, unless every changed path is documentation.
 //
+// forced is false only when the changed paths or the contract chose the plan.
+// A push to main, the full-ci label, an empty change set, and any error set it
+// true; product CI then runs the full browser suite instead of the basic one.
+//
 // usage: plan-ci-scope.mjs --kind standards|product --base <sha> --head <sha>
 //          --event pull_request|push --ref <ref> [--labels a,b]
 //          [--contract <file>] [--github-output <file>]
@@ -65,7 +69,7 @@ function classify({ path: file, versionOnly }, spec, key, rules) {
 
 export function planScope({ kind, changes, event, ref, labels = [], map, override }) {
   let names = [];
-  const full = (reason, paths = []) => ({ full: true, reason, selected: [...names], skipped: [], paths });
+  const full = (reason, paths = [], forced = true) => ({ full: true, forced, reason, selected: [...names], skipped: [], paths });
   try {
     const key = kind === 'product' ? 'lanes' : 'groups';
     const spec = map?.[kind];
@@ -82,26 +86,27 @@ export function planScope({ kind, changes, event, ref, labels = [], map, overrid
     if (event !== 'pull_request' && event !== 'push') throw new Error(`unsupported event ${event}`);
     if (event === 'push' && ref === 'refs/heads/main') return full('push to main runs everything');
     if (labels.includes('full-ci')) return full('the full-ci label forces a full run');
-    if (alwaysFull) return full('the CI contract sets scope.always_full');
+    if (alwaysFull) return full('the CI contract sets scope.always_full', [], false);
     if (changes instanceof Error) throw changes;
     if (!Array.isArray(changes) || changes.length === 0) return full('no changed paths found');
 
     const paths = [];
     const needed = new Set();
-    let forced = '';
+    let pathReason = '';
     for (const change of changes) {
       const match = classify(change, spec, key, rules);
       paths.push({ path: change.path, class: match.name });
       if (match.needs) match.needs.forEach((name) => needed.add(name));
-      else if (!forced) forced = `${match.name} path ${change.path} forces a full run`;
+      else if (!pathReason) pathReason = `${match.name} path ${change.path} forces a full run`;
     }
-    if (forced) return full(forced, paths);
+    if (pathReason) return full(pathReason, paths, false);
     const code = paths.find((p) => !DOCUMENTATION_CLASSES.has(p.class));
     if (event === 'pull_request' && code) {
-      return full(`a pull request runs everything: ${code.class} path ${code.path} is not documentation`, paths);
+      return full(`a pull request runs everything: ${code.class} path ${code.path} is not documentation`, paths, false);
     }
     return {
       full: false,
+      forced: false,
       reason: `scoped by ${paths.length} changed path(s)`,
       selected: names.filter((name) => needed.has(name)),
       skipped: names.filter((name) => !needed.has(name)).map((name) => ({ name, reason: 'no changed path needs it' })),
@@ -200,7 +205,7 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
   try {
     plan = main(argv);
   } catch (error) {
-    plan = { full: true, reason: `planner error: ${error.message}`, selected: [], skipped: [], paths: [] };
+    plan = { full: true, forced: true, reason: `planner error: ${error.message}`, selected: [], skipped: [], paths: [] };
   }
   const outputIndex = argv.indexOf('--github-output');
   if (outputIndex !== -1 && argv[outputIndex + 1]) {
