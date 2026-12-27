@@ -324,6 +324,12 @@
     "scope": "install"
   },
   {
+    "source": "ai-engineering/distribution/product-migrations.yml",
+    "target": ".github/workflows/arkira-migrations.yml",
+    "profile": "*",
+    "scope": "install"
+  },
+  {
     "source": "ai-engineering/github/dependabot.yml",
     "target": ".github/dependabot.yml",
     "profile": "*",
