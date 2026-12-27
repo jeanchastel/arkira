@@ -90,6 +90,8 @@ Migration writes these files in the product:
 - `.github/workflows/arkira-ci.yml`, the thin caller that runs validation on pull requests.
 - `.github/workflows/arkira-release-candidate.yml`, a path filtered cache warm on trusted main.
 - `.github/workflows/arkira-auto-merge-guard.yml`, the delivery authorization check.
+- `.github/workflows/arkira-migrations.yml`, the production migrations caller. Only a repository
+  with `supabase/migrations` gets it. See "Production migrations" below.
 
 Migration never commits, pushes, or merges. Commit the result on a branch, then review and merge
 the pull request through the existing acceptance gate. Migration does not deploy the product.
@@ -114,6 +116,63 @@ pull request to merge or close before it starts the next.
 Verify the required check names on the first migration pull request. The caller publishes a
 check named `validate`. The auto merge guard publishes `arkira-delivery-authorization`. Do
 not disable product checks to merge.
+
+### Production migrations
+
+The migrations caller runs on each push to `main`. It applies additive Supabase migrations to
+production and holds every other migration for operator approval. The job is off until the
+repository opts in. While it is off, the check passes with a notice and reads no secret.
+
+The job runs on a GitHub-hosted runner. This is the exception to local-first CI. The Mac runner
+also runs pull request code, so it must not hold the production connection string.
+
+To opt in a repository, do these steps in order:
+
+1. In GitHub, create the environment `production-db` and limit its deployment branches to `main`.
+2. Add the secret `SUPABASE_DB_URL` to that environment. The operator enters the value.
+3. Pin the Supabase CLI to an exact version in `package.json` `devDependencies.supabase`.
+4. Set the repository variable `ARKIRA_MIGRATIONS` to `managed`.
+5. In the Vercel project, add the `migrations` check to Deployment Checks.
+
+After opt-in, a missing secret fails the check.
+
+The job classifies each pending migration. Each class has its own result:
+
+- **Additive**: the job applies it and the check passes.
+- **After release**: a drop of a table, column, index or type. The check passes, so the code
+  releases. The migration waits for approval.
+- **Held**: every other change, such as a policy, grant, function or constraint. The check fails,
+  so Vercel holds the release.
+
+A second job, `awaiting-approval`, fails while any migration waits. GitHub then sends its normal
+failed run notification.
+
+Some held changes must follow the code, such as `REVOKE` or a new constraint. Before you merge
+one, add the line comment `-- arkira: after-release` to its file. The marker changes only the
+timing. The migration still waits for approval. Do not merge an after-release migration with a
+later migration that the new code needs. Split them into two releases.
+
+To approve, read the job summary first. It names each pending migration, its class and the
+statement that decided it. Then dispatch the workflow with the newest version to apply. After that
+run finishes, rerun the failed run.
+
+```sh
+gh workflow run arkira-migrations.yml -f through=<version>
+gh run rerun <run-id> --failed
+```
+
+The dispatched run applies every pending migration through that version and nothing newer. For a
+held migration, the rerun finds nothing pending and passes, so Vercel releases the deployment.
+
+For an after-release migration, the release already happened and only `awaiting-approval` failed.
+A `--failed` rerun reuses the old result of the migrations job and fails again. Rerun the whole
+run instead.
+
+```sh
+gh run rerun <run-id>
+```
+
+An agent runs these commands only when the operator approves that version.
 
 ### Undo a migration
 
@@ -194,6 +253,10 @@ In split mode:
 A repo with a `supabase/` folder pins the Supabase CLI as an exact `x.y.z` `supabase`
 devDependency in `package.json`. There is no harness default: the plan job fails without the
 pin and names the fix. The jobs run the CLI from the repo's installed packages.
+
+`database.risk_paths` must cover every source folder that the database tests import. A test that
+imports `src/` needs `src/**` in the list, or a source-only change skips the database job. CI
+does not check this rule.
 
 `.arkira/ci.json` accepts `schema_version` 1 or 2. Version 1 stays valid and unchanged, so an
 existing contract needs no migration. Version 2 can declare `build_artifact.directory` and

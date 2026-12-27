@@ -64,6 +64,7 @@ const deliveryGuardSourcePath = 'ai-engineering/github/workflows/arkira-auto-mer
 const dependabotPath = '.github/workflows/dependabot-auto-merge.yml';
 const dependabotSourcePath = 'ai-engineering/github/workflows/dependabot-auto-merge.yml';
 const ciSupportPath = '.github/workflows/arkira-release-candidate.yml';
+const migrationsCallerPath = '.github/workflows/arkira-migrations.yml';
 // The 0.136.160 caller, which validated pull requests only. A repin replaces it, and its
 // fixture variant, with the current template.
 const previousCaller = `name: Arkira CI
@@ -207,6 +208,13 @@ export function planMigration(repoPath, sourcePath, release = null) {
       ciSupport.mode !== 0o644)) {
     fail('managed CI support ownership or drift conflict: ' + ciSupportPath);
   }
+  const migrationsTemplate = read(source, 'ai-engineering/distribution/product-migrations.yml');
+  if (!migrationsTemplate) fail('central migrations template is missing');
+  const migrationsCaller = read(repo, migrationsCallerPath);
+  if (migrationsCaller && (unpinChannel(migrationsCaller.bytes.toString()) !== migrationsTemplate.bytes.toString() ||
+      migrationsCaller.mode !== 0o644)) {
+    fail('managed migrations ownership or drift conflict: ' + migrationsCallerPath);
+  }
   // latin1 maps each byte to one character, so untouched bytes round-trip exactly.
   let agents = read(repo, 'AGENTS.md')?.bytes.toString('latin1') || '';
   if (central) {
@@ -255,6 +263,10 @@ export function planMigration(repoPath, sourcePath, release = null) {
     change('vercel.json', json(vercelConfig));
   }
   changeChannel(ciSupportPath, ciSupportTemplate.bytes.toString());
+  // Only a repo with Supabase migrations gets the managed migrations caller.
+  if (fs.lstatSync(path.join(repo, 'supabase/migrations'), { throwIfNoEntry: false })?.isDirectory()) {
+    changeChannel(migrationsCallerPath, migrationsTemplate.bytes.toString());
+  }
   change(deliveryGuardPath, deliveryGuardTemplate.bytes, deliveryGuardTemplate.mode);
   // Only an untouched 0.136.220 copy moves; an absent or project-edited copy stays as it is.
   const dependabotTemplate = read(source, dependabotSourcePath);

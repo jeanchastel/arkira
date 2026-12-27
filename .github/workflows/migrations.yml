@@ -1,0 +1,206 @@
+name: Arkira migrations
+# Applies additive production migrations after merge and holds the rest for operator approval
+# (docs/specs/2026-12-27-migration-delivery-design.md). It runs on a GitHub-hosted runner, the
+# exception to local-first CI: the Mac runner also runs pull request code.
+on:
+  workflow_call:
+    inputs:
+      through:
+        description: Newest pending migration version the operator approved; empty applies only additive migrations
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    name: migrations
+    runs-on: ubuntu-latest
+    environment: production-db
+    outputs:
+      awaiting: ${{ steps.apply.outputs.awaiting }}
+    steps:
+      - name: Check the opt-in
+        id: opt-in
+        env:
+          ARKIRA_MIGRATIONS: ${{ vars.ARKIRA_MIGRATIONS }}
+        run: |
+          set -euo pipefail
+          if [ "$ARKIRA_MIGRATIONS" = managed ]; then
+            echo "managed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "managed=false" >> "$GITHUB_OUTPUT"
+          echo "::notice::Managed migrations are off. Set the repository variable ARKIRA_MIGRATIONS to managed to turn them on."
+          echo "Managed migrations are off, so this run read no secret and applied nothing." >> "$GITHUB_STEP_SUMMARY"
+      - name: Check out the executing harness release
+        if: steps.opt-in.outputs.managed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: harness
+          persist-credentials: false
+      - name: Verify the public release
+        id: harness
+        if: steps.opt-in.outputs.managed == 'true'
+        uses: ./harness/actions/verify-harness
+        with:
+          repository: ${{ job.workflow_repository }}
+          sha: ${{ job.workflow_sha }}
+      # Full history includes the current origin/main, also on a rerun of an older push.
+      - name: Check out the pushed commit
+        if: steps.opt-in.outputs.managed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: product
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the CLI pin and declared variables
+        id: contract
+        if: steps.opt-in.outputs.managed == 'true'
+        working-directory: product
+        env:
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          TRUSTED_SHA: ${{ github.sha }}
+          BASH_ENV: ""
+        run: |
+          set -euo pipefail
+          tree="$(git rev-parse "HEAD^{tree}")"
+          outputs="$(node "$ARKIRA_HARNESS_ROOT/ai-engineering/distribution/product-ci-contract.mjs" resolve \
+            --repo . --base "$TRUSTED_SHA" --tree "$tree" --github-output)"
+          printf '%s\n' "$outputs" >> "$GITHUB_OUTPUT"
+          if ! grep -Eq '^supabase_version=[0-9]+\.[0-9]+\.[0-9]+$' <<< "$outputs"; then
+            echo "::error::package.json must pin supabase to an exact version in devDependencies."
+            exit 1
+          fi
+      # supabase/config.toml may read the variables named in .arkira/ci.json.
+      - name: Export declared product variables
+        if: steps.opt-in.outputs.managed == 'true'
+        env:
+          ARKIRA_DECLARED_SECRETS: "[]"
+          ARKIRA_DECLARED_VARIABLES: ${{ steps.contract.outputs.declared_variables }}
+          PRODUCT_VARIABLE_1: ${{ vars.ARKIRA_PRODUCT_VARIABLE_1 }}
+          PRODUCT_VARIABLE_2: ${{ vars.ARKIRA_PRODUCT_VARIABLE_2 }}
+          PRODUCT_VARIABLE_3: ${{ vars.ARKIRA_PRODUCT_VARIABLE_3 }}
+          PRODUCT_VARIABLE_4: ${{ vars.ARKIRA_PRODUCT_VARIABLE_4 }}
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          BASH_ENV: ""
+        run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/export-product-environment.sh"
+      - name: Install the pinned Supabase CLI
+        if: steps.opt-in.outputs.managed == 'true'
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ steps.contract.outputs.supabase_version }}
+      # CLI output stays in files and is never printed: it can name the database host and user.
+      - name: Apply pending migrations
+        id: apply
+        if: steps.opt-in.outputs.managed == 'true'
+        working-directory: product
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          THROUGH: ${{ inputs.through }}
+          ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
+          BASH_ENV: ""
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Managed migrations are on, but the production-db environment has no SUPABASE_DB_URL secret."
+            exit 1
+          fi
+          work="$(mktemp -d "$RUNNER_TEMP/arkira-migrations.XXXXXX")"
+          status=0
+          supabase db push --db-url "$SUPABASE_DB_URL" --dry-run --output-format json \
+            > "$work/dry-run.json" 2> "$work/dry-run.err" || status=$?
+          if [ "$status" -ne 0 ]; then
+            # Only the error code is read. The message can hold connection details.
+            code="$(node -e '
+              try {
+                const output = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+                const code = output._tag === "Error" ? output.error?.code : undefined;
+                if (/^\w+$/.test(code)) process.stdout.write(code);
+              } catch {}' "$work/dry-run.json")"
+            if [ "$code" != DbPushMissingLocalError ]; then
+              echo "::error::The dry run failed with exit $status${code:+ ($code)}. Run supabase db push --dry-run locally to see the error."
+              exit 1
+            fi
+            # Production holds versions this commit lacks. A rerun of an older push passes when
+            # current main has them all, since the run for main owns them.
+            supabase migration list --db-url "$SUPABASE_DB_URL" --output-format json \
+              > "$work/list.json" 2> "$work/list.err"
+            git ls-tree --name-only refs/remotes/origin/main -- supabase/migrations/ > "$work/main-files"
+            node - "$work/list.json" "$work/main-files" <<'NODE'
+          const fs = require('node:fs');
+          const [listFile, mainFile] = process.argv.slice(2);
+          let rows;
+          try {
+            rows = JSON.parse(fs.readFileSync(listFile, 'utf8')).migrations;
+          } catch {}
+          const missing = Array.isArray(rows) && rows.every((row) => typeof row?.local === 'string' && typeof row?.remote === 'string')
+            ? rows.filter((row) => row.local === '').map((row) => row.remote)
+            : [];
+          if (missing.length === 0 || missing.some((version) => !/^\d{14}$/.test(version))) {
+            console.log('::error::The dry run found production ahead, but supabase migration list printed output this job does not recognize.');
+            process.exit(1);
+          }
+          const onMain = new Set(fs.readFileSync(mainFile, 'utf8').split('\n')
+            .map((name) => /^supabase\/migrations\/(\d{14})_[^/]+\.sql$/.exec(name)?.[1]));
+          const absent = missing.filter((version) => !onMain.has(version));
+          if (absent.length > 0) {
+            console.log(`::error::Production has migrations that are not on main: ${absent.join(' ')}.`);
+            process.exit(1);
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Production is ahead of this commit with ${missing.join(' ')}, all on current main. Nothing applied.\n`);
+          NODE
+            echo "awaiting=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          plan_args=(--repo . --dry-run-file "$work/dry-run.json")
+          if [ -n "$THROUGH" ]; then plan_args+=(--through "$THROUGH"); fi
+          node "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/plan-migrations.mjs" "${plan_args[@]}" > "$work/plan.json"
+          read_plan() {
+            node -e '
+              const value = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))[process.argv[2]];
+              process.stdout.write(Array.isArray(value) ? value.join(" ") : String(value));' "$work/plan.json" "$1"
+          }
+          apply="$(read_plan apply)"
+          awaiting="$(read_plan awaiting)"
+          pass="$(read_plan pass)"
+          read_plan summary >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
+          echo "awaiting=$awaiting" >> "$GITHUB_OUTPUT"
+          if [ -n "$apply" ]; then
+            # Apply a prefix: remove every later file from this throwaway checkout.
+            last="${apply##* }"
+            for file in supabase/migrations/*; do
+              name="${file##*/}"
+              if [[ "${name%%_*}" > "$last" ]]; then rm -- "$file"; fi
+            done
+            if ! supabase db push --db-url "$SUPABASE_DB_URL" --yes > "$work/push.out" 2> "$work/push.err"; then
+              echo "::error::supabase db push failed while applying $apply. Run it locally to see the error."
+              exit 1
+            fi
+            echo "Applied: $apply" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$pass" != true ]; then
+            echo "::error::Migrations await operator approval before this release goes live: $awaiting. See the job summary."
+            exit 1
+          fi
+
+  awaiting-approval:
+    name: awaiting-approval
+    needs: migrations
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail while migrations await approval
+        env:
+          AWAITING: ${{ needs.migrations.outputs.awaiting }}
+        run: |
+          if [ -n "$AWAITING" ]; then
+            echo "::error::Migrations await operator approval: $AWAITING. Approve with gh workflow run arkira-migrations.yml -f through=<version>."
+            exit 1
+          fi

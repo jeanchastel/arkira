@@ -1,0 +1,27 @@
+name: Arkira migrations
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      through:
+        description: Newest pending migration version the operator approved
+        required: false
+        type: string
+        default: ""
+permissions:
+  contents: read
+
+# One run at a time per repo. A queued run is never cancelled, so every push reports its check.
+concurrency:
+  group: arkira-migrations
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  migrations:
+    uses: jeanchastel/arkira/.github/workflows/migrations.yml@stable # approved-channel: stable
+    with:
+      through: ${{ inputs.through }}
+    secrets: inherit

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "6bc721cd291b8c24bdba7fc914034640db17bc1b",
-  "version": "0.136.227",
+  "source_sha": "3414aa4db72602b99f8671a51006d170cff4a670",
+  "version": "0.137.0",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "ca504f741cc549f68ab81442a5abd813c60197aeb6d7fc6a465ccb56284a8431"
+      "sha256": "d64078f51aeafc3e06f10e6111fb987c92bef96beecd5e117ebf1594c2a530de"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "662a675f2f23da0a0761c782d6b8383f85de933b667f7c78e0eb111700ade57f"
+      "sha256": "ae9d8865fa4ef295b6fac01e34d8cf4038acd85efedfc874fc218bee89105c2d"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "507dcc9dbf60519754a1952657ca6dd03068c24c5a222a513b5686e0497ee2a7"
+      "sha256": "ca7ac37078825ba663355f88aae71ea4493d5876d9948ee21ae95cfc7547ee61"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -33,6 +33,11 @@
       "path": ".github/workflows/cache-warm.yml",
       "mode": "644",
       "sha256": "a692e843164518f0b39dd70b5e549ad888bed8291e3ed7662c214936ec4fd163"
+    },
+    {
+      "path": ".github/workflows/migrations.yml",
+      "mode": "644",
+      "sha256": "392ab43266e9b72ee36f3fc97e048ebc76f9ad294c4134885d43715f330c5bb0"
     },
     {
       "path": ".github/workflows/validate.yml",
@@ -147,7 +152,7 @@
     {
       "path": "ai-engineering/distribution/migration.mjs",
       "mode": "644",
-      "sha256": "e98c516e0ed4442c5ea84e1af41ef64bbd4c5363ac75cd656682af22b9408d07"
+      "sha256": "e25fe2619c341f59e395fcfa0d0bd4d5bf893026f70fbc8190f33e97a3e82c44"
     },
     {
       "path": "ai-engineering/distribution/native-session.mjs",
@@ -168,6 +173,11 @@
       "path": "ai-engineering/distribution/product-ci.yml",
       "mode": "644",
       "sha256": "069e0cca038dc875f989982204dc7786400f7e6eb6c6952a20ad0883b2ae60ca"
+    },
+    {
+      "path": "ai-engineering/distribution/product-migrations.yml",
+      "mode": "644",
+      "sha256": "c40592c5faea9ef6b4431e6f496499edbfdce9191e770aefd7f45d8221dbc42e"
     },
     {
       "path": "ai-engineering/distribution/product-release-candidate.yml",
@@ -415,6 +425,11 @@
       "sha256": "7e36871f4ebca36a486a344ebda3b2a2e3a71393023d1d6b2d1638dd90a24942"
     },
     {
+      "path": "ai-engineering/scripts/classify-migrations.mjs",
+      "mode": "644",
+      "sha256": "5f466beb4cb810f10d2fe58507460cb0079b0e3f97b08af612fdaec94eb4f1e1"
+    },
+    {
       "path": "ai-engineering/scripts/cli-freshness-check.sh",
       "mode": "755",
       "sha256": "9ebda49942da891a2095e8acf610f1b80b0161d4ecdc4c42d187a83d33cf5caf"
@@ -483,6 +498,11 @@
       "path": "ai-engineering/scripts/plan-ci-scope.mjs",
       "mode": "644",
       "sha256": "facdc4a50706c137b7f6a5ffbfb15a6e9aa1692514831a74ac2b663d0329695b"
+    },
+    {
+      "path": "ai-engineering/scripts/plan-migrations.mjs",
+      "mode": "644",
+      "sha256": "dae986facc4f14b534fa2252c3d96f739476e393e7bbaa35a60341f0f0dab50d"
     },
     {
       "path": "ai-engineering/scripts/publication-harness.sh",
@@ -1047,7 +1067,7 @@
     {
       "path": "README.md",
       "mode": "644",
-      "sha256": "5f222d2c5b80f70d6bff6458e3dd11332d64572b70d9ffbff87aa1ebbc96fea9"
+      "sha256": "f71f4eedfbd9d7105e9c416a4b18202f12a0a8b79a43a9f1cb2e3f0d225f1c48"
     },
     {
       "path": "scripts/run-all-tests.sh",
@@ -2002,7 +2022,7 @@
     {
       "path": "supabase/cli-first-standard.md",
       "mode": "644",
-      "sha256": "f3cc22a9e84ea2dcdf79b431314c762ffe1112c3d101e194d4a6ba8acc674091"
+      "sha256": "b97487985ae9678b5b67d2632fdb45f4995bf49bb415c9f36cc725fa760b8999"
     },
     {
       "path": "supabase/README.md",
@@ -2095,5 +2115,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "eed115eacf31a7edb5249c953eb10a8a309750314009adcfb528a770f2632e93"
+  "content_digest": "eae28a8f77186c5098f0742cd64034b6075a94b685920c23d9302e5c716e4d14"
 }

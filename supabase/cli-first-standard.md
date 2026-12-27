@@ -116,6 +116,57 @@ A migration and the code that depends on it deploy at different moments. Order t
 
 This keeps every deploy backward-compatible with the schema on either side of it, which is also what makes a rollback safe: reverting code never lands on a schema the old code cannot read.
 
+## Managed production migrations
+
+Arkira can deliver production migrations for a repository with `supabase/migrations`. `arkira migrate` and `arkira repin` write the caller `.github/workflows/arkira-migrations.yml`. It runs on each push to `main` and applies migrations with `supabase db push`. It follows the order in the section above: additive changes apply before the release, and every other change waits for operator approval.
+
+The job runs on a GitHub-hosted runner. This is the exception to local-first CI. The Mac runner also runs pull request code, so it must not hold the production connection string.
+
+### Opt in
+
+The job is off until the repository opts in. While it is off, the check passes with a notice and reads no secret. To opt in, do these steps in order:
+
+1. In GitHub, create the environment `production-db` and limit its deployment branches to `main`.
+2. Add the secret `SUPABASE_DB_URL` to that environment. The operator enters the value.
+3. Pin the Supabase CLI to an exact version in `package.json` `devDependencies.supabase`.
+4. Set the repository variable `ARKIRA_MIGRATIONS` to `managed`.
+5. In the Vercel project, add the `migrations` check to Deployment Checks.
+
+After opt-in, a missing secret fails the check. In an opted-in repository, do not run `supabase db push` against production by hand. The job owns production.
+
+### Classes
+
+| Class | Migration | Result |
+|---|---|---|
+| Additive | `CREATE TABLE` with row level security in the same file, a nullable or constant-default `ADD COLUMN`, a non-unique `CREATE INDEX`, `ALTER TYPE ... ADD VALUE`, `COMMENT ON` | The job applies it. The check passes. |
+| After release | `DROP TABLE`, `DROP COLUMN`, `DROP INDEX`, `DROP TYPE`, or a held migration with the marker | The check passes, so the code releases. The migration waits for approval. |
+| Held | Every other change, including policies, grants, functions, constraints and anything unrecognized | The check fails, so Vercel holds the release. The migration waits for approval. |
+
+A second job, `awaiting-approval`, fails while any migration waits. GitHub then sends its normal failed run notification.
+
+### Marker
+
+Some held changes must follow the code, such as `REVOKE` or a new constraint. Before you merge one, add the line comment `-- arkira: after-release` to its file. The marker changes only the timing. The migration still waits for approval. Do not merge an after-release migration with a later migration that the new code needs. Split them into two releases.
+
+### Approval
+
+Read the job summary first. It names each pending migration, its class and the statement that decided it. Then dispatch the workflow with the newest version to apply. After that run finishes, rerun the failed run.
+
+```sh
+gh workflow run arkira-migrations.yml -f through=<version>
+gh run rerun <run-id> --failed
+```
+
+The dispatched run applies every pending migration through that version and nothing newer. For a held migration, the rerun finds nothing pending and passes, so Vercel releases the deployment.
+
+For an after-release migration, the release already happened and only `awaiting-approval` failed. A `--failed` rerun reuses the old result of the migrations job and fails again. Rerun the whole run instead.
+
+```sh
+gh run rerun <run-id>
+```
+
+An agent runs these commands only when the operator approves that version.
+
 ## Agent Behavior
 
 Agents operating inside an Arkira product repo must:
