@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "7e3c6e26d3e587e86da12e3c38cba17977f12ccc",
-  "version": "0.136.226",
+  "source_sha": "6bc721cd291b8c24bdba7fc914034640db17bc1b",
+  "version": "0.136.227",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "c9dea959b09d4d93663fc3bed4b6e3947ee28aa512a7b95c6cdc5f3e2387308a"
+      "sha256": "ca504f741cc549f68ab81442a5abd813c60197aeb6d7fc6a465ccb56284a8431"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "6d59fbbf165ed94bbb4d26a6c1f1ca04f9a377cce13ea88379508a982e5c8982"
+      "sha256": "662a675f2f23da0a0761c782d6b8383f85de933b667f7c78e0eb111700ade57f"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "959c2edd358f0e5deffd478cf21780dc1880e6563fbac8687e68af91856ea7dc"
+      "sha256": "507dcc9dbf60519754a1952657ca6dd03068c24c5a222a513b5686e0497ee2a7"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -37,7 +37,7 @@
     {
       "path": ".github/workflows/validate.yml",
       "mode": "644",
-      "sha256": "c6d36b21f1a2fab2d1cadeba11996a049f695cacee3514769fa607ba6a952d7f"
+      "sha256": "cff1c9553d2b91b2ff2145ed3fd28eff55da6d7b1d1988dc3be6b454a4cb9fab"
     },
     {
       "path": ".gitleaks.toml",
@@ -597,7 +597,7 @@
     {
       "path": "ai-engineering/workflows/tier-routing.md",
       "mode": "644",
-      "sha256": "9e6d25c428afa1a124278fdbcc6cc2b936bd066237578b9a8cf6de916362a91b"
+      "sha256": "293acb4bfb2d6e877c6031ec4498cbbfc3461b6ed65de910f7ce8430574129b1"
     },
     {
       "path": "bin/arkira",
@@ -1047,7 +1047,7 @@
     {
       "path": "README.md",
       "mode": "644",
-      "sha256": "7e169d612c67da3fa2434d0e22639976d29c10dc4ce9e8d48d1a5b2602cd46e1"
+      "sha256": "5f222d2c5b80f70d6bff6458e3dd11332d64572b70d9ffbff87aa1ebbc96fea9"
     },
     {
       "path": "scripts/run-all-tests.sh",
@@ -2095,5 +2095,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "9f62710b9db4a70224bf4f7cc7d85b4088f5f9971699da82753c659f05b68cbc"
+  "content_digest": "eed115eacf31a7edb5249c953eb10a8a309750314009adcfb528a770f2632e93"
 }

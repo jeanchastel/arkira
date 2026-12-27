@@ -251,16 +251,25 @@ On a pull request whose contract declares `browser.basic_script`, the browser la
 script on one shard, the `basic` level, even in a full plan. It runs `browser.package_script` on
 every shard, the `full` level, only with the `full-ci` label, a failed label read, or a planner
 error. Without a basic script a full plan runs the full suite, and a documentation-only pull
-request skips the browser lane. A push to `main` that runs the browser lane runs it full.
+request skips the browser lane. A push to `main` that runs the browser lane runs it full. This
+holds also when the merged pull request tested the same tree at `basic`.
 
 On a push to `main`, the plan job runs `tested-tree.mjs`. It answers `tested=true` only when the
 commit is the merge commit of one pull request merged into `main`, that pull request head has the
 same tree, and the latest GitHub Actions `validate` check on that head passed. Then the fast job
 runs only the checkouts, the secret scan, the workflow lint, and the dependency audit, in
 full-repository mode. It skips the install, the build, and the artifact. The database and browser
-jobs skip, and `validate` passes. A lookup error, a missing permission, a different tree, or a
-failed check answers `tested=false`, and everything runs. The caller grants `checks: read` for
-this lookup.
+jobs skip, and `validate` passes. When the contract declares `browser.basic_script`, the pull
+request ran the browser lane at `basic`, so a tested push runs it at `full` on every shard. The
+fast job then also installs, builds, and uploads the artifact; the build phase runs `lint` and
+`build`, not `typecheck` or `test`. The database job still skips. A lookup error, a missing
+permission, a different tree, or a failed check answers `tested=false`, and everything runs. The
+caller grants `checks: read` for this lookup.
+
+With `ARKIRA_RUNNER=arkira-mac` in a private repo, a run whose plan selects browser shards keeps
+the `fast` job and the `browser` jobs on `arkira-mac` while `ARKIRA_RUNNER_OVERFLOW=1`. Screenshot
+baselines are arm64, and a failed-only rerun restores the first attempt's build artifact, so the
+two jobs must share one architecture. `plan`, `database`, and `validate` follow overflow.
 
 The fast job fails when `vercel.json` is missing or its `git.deploymentEnabled` is not exactly
 `{"**": false, "main": true}`. `arkira migrate` writes that block. Vercel then deploys only `main`.

@@ -175,7 +175,8 @@ jobs:
         # label read, or a planner failure runs it full. Without a basic script a full plan runs the
         # full browser lane. A documentation-only pull request runs basic when a risk path or scope
         # rule selects the browser lane and a basic script exists, or not at all.
-        # A push to main that the merged pull request tested runs fast only, as report-only.
+        # A push to main that the merged pull request tested runs fast only, as report-only. With a
+        # basic script it runs the full browser lane, and fast builds its artifact.
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -233,10 +234,14 @@ jobs:
                   elif any($wanted[]; . == $lane) then "no basic script declared: a pull request runs the browser lane only when the contract declares browser.basic_script"
                   else ([$plan.skipped[] | select(.name == $lane) | .reason][0] // "not selected by the planner and no risk path matched") end)}]
             | .shape = (if $plan.full or $classified == "behavioral" or ($run | length) > 1 then "behavioral" else "report-only" end)' <<< "$plan")"
+          # A tested push to main reruns nothing the pull request ran. With a basic script the pull
+          # request ran the browser lane basic, so the push runs it full; fast then only builds.
           if [ "${TESTED:-}" = true ]; then
-            plan="$(jq -c '.full = false | .reason = "the merged pull request tested this tree"
-              | .selected = ["fast"] | .browser_level = "none" | .shape = "report-only"
-              | .skipped = [("database", "browser") | {name: ., reason: "the merged pull request tested this tree"}]' <<< "$plan")"
+            plan="$(jq -c --arg basic "$BASIC_SCRIPT" '.full = false | .reason = "the merged pull request tested this tree"
+              | if $basic == "" then .selected = ["fast"] | .browser_level = "none" | .shape = "report-only"
+                  | .skipped = [("database", "browser") | {name: ., reason: "the merged pull request tested this tree"}]
+                else .selected = ["fast", "browser"] | .browser_level = "full" | .shape = "behavioral"
+                  | .skipped = [{name: "database", reason: "the merged pull request tested this tree"}] end' <<< "$plan")"
           fi
           shape="$(jq -r .shape <<< "$plan")"
           database_required="$(jq -r 'any(.selected[]; . == "database")' <<< "$plan")"
@@ -278,13 +283,17 @@ jobs:
   fast:
     name: fast
     needs: plan
-    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
+    # In a run with browser shards, overflow does not apply: this build and the shards stay on
+    # arkira-mac. Screenshot baselines are arm64, and a failed-only rerun reuses this job's
+    # artifact. Both jobs read the same plan output, so they always share one architecture. The
+    # plan selects browser shards only in split mode, from the trusted contract.
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && (vars.ARKIRA_RUNNER_OVERFLOW != '1' || needs.plan.outputs.browser_required == 'true')) && 'arkira-mac' || 'ubuntu-latest' }}
     outputs:
       node_version: ${{ steps.node.outputs.version }}
     env:
       ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.base }}
       # arkira-mac mounts this repo's own VM store at /store; hosted runs keep the GitHub cache.
-      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && '/store' || '' }}
+      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && (vars.ARKIRA_RUNNER_OVERFLOW != '1' || needs.plan.outputs.browser_required == 'true')) && '/store' || '' }}
     steps:
       - name: Configure runner package caches
         if: needs.plan.outputs.shape != 'report-only'
@@ -623,11 +632,12 @@ jobs:
       fail-fast: false
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.shard_list) }}
-    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}
+    # The same expression as the fast job, which builds the artifact this job restores.
+    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && (vars.ARKIRA_RUNNER_OVERFLOW != '1' || needs.plan.outputs.browser_required == 'true')) && 'arkira-mac' || 'ubuntu-latest' }}
     env:
       ARKIRA_TRUSTED_BASE_SHA: ${{ needs.plan.outputs.contract_base }}
       # arkira-mac mounts this repo's own VM store at /store; hosted runs keep the GitHub cache.
-      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && '/store' || '' }}
+      ARKIRA_STORE: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && (vars.ARKIRA_RUNNER_OVERFLOW != '1' || needs.plan.outputs.browser_required == 'true')) && '/store' || '' }}
       # The contract's browser.browsers, space-separated.
       ARKIRA_BROWSERS: ${{ needs.plan.outputs.browsers }}
     steps:

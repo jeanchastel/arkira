@@ -106,4 +106,6 @@ runs the affected browser tests locally.
 A product pull request that changes a path that is not documentation runs every lane. When the
 contract declares `browser.basic_script`, the browser lane runs that script on one shard, the
 `basic` level. It runs the full suite only with the `full-ci` label, a failed label read, or a
-planner error. Without a basic script the browser lane runs the full suite.
+planner error. Without a basic script the browser lane runs the full suite. With a basic
+script, the push to `main` after the merge runs the full suite. This holds also when the pull
+request tested the same tree.
