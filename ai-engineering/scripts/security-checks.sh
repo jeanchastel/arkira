@@ -30,7 +30,15 @@
 #              finding in it, new or not: high severity, unpinned-uses or
 #              template-injection. unpinned-uses does not gate on the harness's
 #              own jeanchastel/arkira/...@stable or @<40-hex> references; every
-#              other rule still does. full mode scans every workflow file.
+#              other rule still does. dangerous-triggers does not gate, and
+#              reports, on .github/workflows/<name> when that file at HEAD is
+#              byte-identical to <name> in ai-engineering/github/workflows/ of
+#              the harness this script runs from: the harness's own delivery
+#              guard and Dependabot auto-merge. An edited or renamed copy
+#              still fails, and every other rule still gates on these files.
+#              No file is exempt when that harness is the scanned repo or
+#              lies inside it, as in the standards repo's own CI.
+#              full mode scans every workflow file.
 #              zizmor runs as the auditor persona, offline, with no config
 #              file and no inline ignores.
 #   deps:      id is the GHSA or OSV advisory ID. Lockfiles are
@@ -69,7 +77,9 @@ die() {
   exit 2
 }
 usage='usage: security-checks.sh <secrets|workflows|deps|rls> --base <sha> --mode <pr|full> --repo <path> [--db-url <url> [--save <file> | --baseline <file>]]'
-rls_sql="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/rls-coverage.sql" || die 'cannot find rls-coverage.sql'
+scripts="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)" || die 'cannot find the script directory'
+rls_sql="$scripts/rls-coverage.sql"
+templates="$scripts/../github/workflows"
 
 [[ "$#" -ge 1 ]] || die "$usage"
 check=$1
@@ -95,6 +105,10 @@ case "$check" in secrets|workflows|deps|rls) ;; *) die "$usage" ;; esac
 [[ -z "$save$baseline" || ( "$check" == rls && ( -z "$save" || -z "$baseline" ) ) ]] || die "$usage"
 [[ -z "$baseline" || -f "$baseline" ]] || die "--baseline $baseline is not a file"
 cd -- "$repo" || die "cannot enter $repo"
+# A harness inside the scanned repo is the candidate itself: a change to a
+# template and its installed copy together would exempt itself.
+harness="$(cd -- "$scripts/../.." && pwd -P)" || die 'cannot find the harness root'
+[[ "$harness/" != "$(pwd -P)/"* ]] || templates=''
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] && git rev-parse -q --verify "$base^{commit}" >/dev/null \
   || die "--base must be a commit in $repo"
 
@@ -157,7 +171,7 @@ scan_secrets() {
 }
 
 scan_workflows() {
-  local list="$work/workflows" report="$work/zizmor.json" files=() file
+  local list="$work/workflows" report="$work/zizmor.json" files=() file template shipped=''
   local paths=(':(glob).github/workflows/*.yml' ':(glob).github/workflows/*.yaml' ':(glob)ai-engineering/distribution/*.yml')
   if [[ "$mode" == pr ]]; then
     git diff --no-renames --name-only --diff-filter=d -z "$base" HEAD -- "${paths[@]}" > "$list" \
@@ -167,6 +181,15 @@ scan_workflows() {
   fi
   while IFS= read -r -d '' file; do files+=("$file"); done < "$list"
   [[ "${#files[@]}" -gt 0 ]] || return 0
+  # Harness-shipped workflows, unedited, at the path the harness installs them.
+  # The glob yields each template's exact spelling, so a case-only rename on a
+  # case-insensitive filesystem does not match.
+  for template in ${templates:+"$templates"/*}; do
+    file=".github/workflows/${template##*/}"
+    if [[ -f "$template" ]] && git show "HEAD:$file" 2>/dev/null | cmp -s - "$template"; then
+      shipped+="$file"$'\n'
+    fi
+  done
   # --persona auditor reports every audit's findings; the gate below decides
   # which fail. --no-exit-codes leaves a non-zero exit for a tool failure
   # only; --strict-collection fails on a file zizmor cannot parse instead of
@@ -177,7 +200,7 @@ scan_workflows() {
     die 'zizmor failed'
   fi
   jq -e 'type == "array"' "$report" >/dev/null 2>&1 || die 'zizmor wrote no valid JSON report'
-  jq -r '.[]
+  jq -r --arg shipped "$shipped" '.[]
     | ((.locations | map(select(.symbolic.kind == "Primary")) | first) // .locations[0]) as $at
     | $at.symbolic.key.Local.verbatim_path as $file
     | ($at.symbolic.route.route
@@ -186,7 +209,8 @@ scan_workflows() {
         and ($at.concrete.feature | gsub("^[\"\\x27 ]+|[\"\\x27 ]+$"; "")
           | test("^jeanchastel/arkira/[^@\\s]+@(stable|[0-9a-f]{40})$"))) as $self
     | ((.determinations.severity == "High" or .ident == "unpinned-uses" or .ident == "template-injection")
-        and ($self | not)) as $gates
+        and ($self | not)
+        and ((.ident == "dangerous-triggers" and ($shipped | split("\n") | any(. == $file))) | not)) as $gates
     | [$file + ":" + .ident + ":" + $route, .ident, $file,
        ($at.concrete.location.start_point.row + 1 | tostring), .determinations.severity,
        (if $gates then "1" else "0" end)] | @tsv' "$report" \
