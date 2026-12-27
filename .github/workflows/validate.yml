@@ -196,7 +196,7 @@ jobs:
           set -euo pipefail
           plan='{"full":true,"reason":"the CI scope planner failed; every declared lane runs","selected":[],"skipped":[]}'
           # Read labels from the API when this step runs, not from the triggering event.
-          # The arkira-mac image has curl and jq but not gh.
+          # curl and jq suffice, and also work on an arkira-mac image built before 0.136.221 added gh.
           labels=''
           labels_read=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ] \
