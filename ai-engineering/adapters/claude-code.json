@@ -36,14 +36,14 @@
     },
     "code_editing": {
       "executable": "claude",
-      "args": ["-p", "--model", "{model}", "--effort", "medium", "--output-format", "json", "--tools", "Read", "Edit", "Write", "Bash", "Grep", "Glob", "--permission-mode", "acceptEdits", "--settings", "{executor_sandbox}", "--no-chrome", "--no-session-persistence", "--strict-mcp-config", "--setting-sources", ""],
+      "args": ["-p", "--model", "{model}", "--effort", "medium", "--output-format", "json", "--tools", "Read", "Edit", "Write", "Bash", "Grep", "Glob", "--permission-mode", "acceptEdits", "--settings", "{executor_sandbox}", "--no-chrome", "--strict-mcp-config", "--setting-sources", ""],
       "input": "stdin",
       "output": "json",
       "schema_enforced": false
     },
     "test_execution": {
       "executable": "claude",
-      "args": ["-p", "--model", "{model}", "--effort", "low", "--output-format", "json", "--tools", "Read", "Edit", "Write", "Bash", "Grep", "Glob", "--permission-mode", "acceptEdits", "--settings", "{executor_sandbox}", "--no-chrome", "--no-session-persistence", "--strict-mcp-config", "--setting-sources", ""],
+      "args": ["-p", "--model", "{model}", "--effort", "low", "--output-format", "json", "--tools", "Read", "Edit", "Write", "Bash", "Grep", "Glob", "--permission-mode", "acceptEdits", "--settings", "{executor_sandbox}", "--no-chrome", "--strict-mcp-config", "--setting-sources", ""],
       "input": "stdin",
       "output": "json",
       "schema_enforced": false

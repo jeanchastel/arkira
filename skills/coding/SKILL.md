@@ -48,7 +48,9 @@ verify the intended revision and target environment plus remaining acceptance cr
 automatic repeat of the full suite.
 
 Follow adjacent dependencies only when they directly block acceptance or verification. Record other
-findings once for later. Do not add unrelated refactors, migrations, speculative infrastructure, or
+findings once for later. P2 and P3 review findings go to a follow-up in the repository backlog. Fix
+one now only when it is a few lines in a file the change already touches, and a repair is happening
+anyway. Do not add unrelated refactors, migrations, speculative infrastructure, or
 new features. Once acceptance passes, finish the requested delivery target and stop.
 
 Planning and review use this same source. No extra generic approval or mechanical validation layer

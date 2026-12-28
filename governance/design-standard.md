@@ -116,6 +116,14 @@ like any other deviation. An existing equivalent setup counts, for example a pin
 injected directly, once its tags include the full set above.
 axe finds only part of WCAG; focus order, meaning, and keyboard flow still need review.
 
+## Screenshot tests
+
+1. Screenshot tests guard layout and drawn output. Behavior tests prove behavior.
+2. Keep about 10: one per layout size and one per custom-drawn output. Add one only for a named
+   risk.
+3. No grids of widths times states. Delete a temporary restyle grid when that work merges.
+4. Keep baselines only for the platform that CI compares.
+
 ## Tooling
 
 For web UI, review runs the `web-design-guidelines` skill when it is installed. The harness does

@@ -53,6 +53,10 @@ bin/arkira task <repo> watch <job-id>
 If the session is interrupted, run `bin/arkira task <repo> recover`, then watch
 the recovered job. Do not duplicate a healthy run.
 
+A Claude Code Executor repair adds `--resume <job-id>` to continue the earlier
+session with its context. A Codex Executor repair uses a new dispatch. If the
+same check fails twice, dispatch a new session.
+
 Related candidates that touch the same files are stacked, either on one branch or
 each PR based on the previous one, never published as parallel PRs. When a sibling
 merges first, a clean rebase changes the merged blobs, certify loses Executor

@@ -79,8 +79,11 @@ instruction file (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `SKILL.md`) at any path.
 
 `bin/arkira task <repo>` is the operator surface for Task contracts. `dispatch --contract <file>`
 validates and binds the contract, renders it, applies its model and effort to that run only, and
-returns the durable job ID immediately. `status <job-id>` prints a concise report. `recover` finds
-the active Executor or an unconsumed terminal result for the worktree. `watch [job-id]` reports
+returns the durable job ID immediately. With a Claude Code Executor, each dispatch passes a new
+`--session-id` and the job record keeps it. `--resume <job-id>` continues that session for a repair.
+It refuses a job from another repository or worktree, a job of another role or provider, and a job
+without a session id. The runtime prunes job records after 24 hours, so resume works only inside that
+window. `status <job-id>` prints a concise report. `recover` finds the active Executor or an unconsumed terminal result for the worktree. `watch [job-id]` reports
 state changes until terminal and is safe to repeat. Recovery and watch are read-only. Watch polls
 every five seconds by default; `ARKIRA_TASK_WATCH_POLL_SECONDS` sets a different positive numeric
 interval.

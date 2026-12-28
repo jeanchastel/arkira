@@ -78,6 +78,8 @@ Perform the Quick checks plus:
   never `host-session`, and must not be the author.
 - Resolve all blocking findings and rerun invalidated evidence against the changed candidate.
 - P2 and P3 findings are advisory. They do not require another implementation or review pass.
+  Record each one as a follow-up in the repository backlog. Fix one now only when it is a few lines
+  in a file the change already touches, and a repair is happening anyway.
 - Require the exact candidate's tree-bound validation record and concrete independent Verifier evidence. These are the authorization to publish and arm GitHub auto-merge.
 
 ## Failure Rules

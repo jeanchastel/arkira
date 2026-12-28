@@ -10,7 +10,7 @@ runtime_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 . "$runtime_dir/receipt-lib.sh"
 
 role_run_usage() {
-  printf 'usage: role-run.sh <role> <capability> [--async] [--timeout seconds] [--idle-timeout seconds] --prompt-file path [--schema-file path] [--output-file path] [--model value] [--effort value] [--provider review-alternate] [--contract-digest value]\n' >&2
+  printf 'usage: role-run.sh <role> <capability> [--async] [--timeout seconds] [--idle-timeout seconds] --prompt-file path [--schema-file path] [--output-file path] [--model value] [--effort value] [--provider review-alternate] [--contract-digest value] [--resume job-id]\n' >&2
   return 2
 }
 
@@ -233,6 +233,7 @@ role_run_main() {
   local active_job active_blocked=0 lock_held=0
   local receipt_pre receipt_post receipt_metadata receipt_outcome sync_job_id typescript_emit_paths='[]'
   local routing_pre local_db_config db_config
+  local resume_job="" session_id="" resume_record
   local capability_help_stdin capability_help_stdout capability_help_stderr
   local -a command_args=() rewritten_args=() async_receipt_args=() async_workspace_args=() env_args=()
   unset ARKIRA_RECEIPT_IDENTITY_REPO_ARGUMENT ARKIRA_RECEIPT_IDENTITY_REPO \
@@ -250,6 +251,7 @@ role_run_main() {
       --effort) effort_request=${2:-}; shift 2 || { role_run_usage; return; } ;;
       --provider) provider_request=${2:-}; shift 2 || { role_run_usage; return; } ;;
       --contract-digest) contract_digest=${2:-}; shift 2 || { role_run_usage; return; } ;;
+      --resume) resume_job=${2:-}; shift 2 || { role_run_usage; return; } ;;
       --allow-local-adapter-override) ARKIRA_ALLOW_LOCAL_ADAPTER_OVERRIDE=1; export ARKIRA_ALLOW_LOCAL_ADAPTER_OVERRIDE; shift ;;
       *) role_run_usage; return ;;
     esac
@@ -375,9 +377,44 @@ role_run_main() {
   [[ -z "$schema_file" || "$schema_file" == /* ]] || schema_file="$PWD/$schema_file"
   [[ -z "$output_file" || "$output_file" == /* ]] || output_file="$PWD/$output_file"
   cd -- "$repo" || { arkira_error 16 "cannot enter repository root $repo"; return; }
+  # shortcut: job records are pruned after 24 hours, so a job can be resumed only inside that window.
+  if [[ -n "$resume_job" ]]; then
+    [[ "$role" == executor && "$provider" == claude-code ]] || {
+      arkira_error 16 "--resume needs a Claude Code Executor; this run is $role on $provider"
+      return
+    }
+    resume_record="$(job_record_path "$resume_job" 2>/dev/null)" && [[ -f "$resume_record" && ! -L "$resume_record" ]] || {
+      arkira_error 16 "--resume job $resume_job has no job record"
+      return
+    }
+    jq -e '.role == "executor"' "$resume_record" >/dev/null 2>&1 || {
+      arkira_error 16 "--resume job $resume_job is not an Executor job"
+      return
+    }
+    jq -e '.provider == "claude-code"' "$resume_record" >/dev/null 2>&1 || {
+      arkira_error 16 "--resume job $resume_job did not run on Claude Code"
+      return
+    }
+    jq -e --arg repo "$repo" '.worktree == $repo' "$resume_record" >/dev/null 2>&1 || {
+      arkira_error 16 "--resume job $resume_job ran in another repository or worktree"
+      return
+    }
+    session_id="$(jq -r '.session_id // empty' "$resume_record" 2>/dev/null)"
+    [[ "$session_id" =~ ^[0-9a-f-]{36}$ ]] || {
+      arkira_error 16 "--resume job $resume_job has no session id"
+      return
+    }
+  elif [[ "$role" == executor && "$provider" == claude-code ]]; then
+    session_id="$(node -e 'process.stdout.write(crypto.randomUUID())')" || {
+      arkira_error 16 "cannot generate an Executor session id"
+      return
+    }
+  fi
   execution="$(jq -cn --arg role "$role" --arg capability "$capability" \
     --arg provider "$provider" --arg model "$model" --arg effort "$effort" \
-    '{role:$role,capability:$capability,provider:$provider,model:$model,effort:$effort,model_source:"requested",effort_source:"requested"}')"
+    --arg session_id "$session_id" --arg worktree "$repo" \
+    '{role:$role,capability:$capability,provider:$provider,model:$model,effort:$effort,model_source:"requested",effort_source:"requested"}
+      + (if $session_id == "" then {} else {session_id:$session_id,worktree:$worktree} end)')"
   temp="$(mktemp -d "${TMPDIR:-/tmp}/arkira-role-run.XXXXXX")" || return 1
   chmod 700 "$temp"
   stdout_path="$temp/stdout"
@@ -436,6 +473,11 @@ role_run_main() {
     command_args=("${rewritten_args[@]}")
   fi
   [[ "${#command_args[@]}" -gt 0 ]] || { rm -rf -- "$temp"; return 12; }
+  if [[ -n "$resume_job" ]]; then
+    command_args+=(--resume "$session_id")
+  elif [[ -n "$session_id" ]]; then
+    command_args+=(--session-id "$session_id")
+  fi
   command -v "${command_args[0]}" >/dev/null 2>&1 || {
     rm -rf -- "$temp"
     arkira_error 13 "provider binary ${command_args[0]} is missing; install it and retry"

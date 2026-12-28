@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "fea3968cb5c5ebd921174b14f703faa8dea7cdee",
-  "version": "0.137.2",
+  "source_sha": "b1b9536309820f3e75dc9246961804e3d90e9970",
+  "version": "0.137.7",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "0ba08c03fd7545c706a95af35c5a3c2d6260ab650f9ce795e54f6ad9b2796ce6"
+      "sha256": "4f7afe7169b7f3d59be4f86fee720dd58fd071ce7fb29717f0c0e42fa234d5dc"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "cad313abb1903a26c54b28f7839264d4f5e59aff61d3462a33c9726f2247379f"
+      "sha256": "65f4e51fa44b94321eff56ca71a23e16ed3e955b687bb6a678b4f7f8c8b65a43"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "f9ba83f32a56398faaa3af48c57588fc7f44c4b179bd8bd3a4be22010a61a8a6"
+      "sha256": "6f86f949ee9fd4f65671b7be7b4f3ab452a8569ee5013694fc5f5cbaaff40b65"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -62,7 +62,7 @@
     {
       "path": "ai-engineering/adapters/claude-code.json",
       "mode": "644",
-      "sha256": "24711c4b0358c5d664eabc9cd381a1bb616121d4484fa60e76bac753a686c417"
+      "sha256": "e499d4431dc88418672ba3520d07514877579a5710607a6ff29cc6f1a2edb385"
     },
     {
       "path": "ai-engineering/adapters/codex-cli.json",
@@ -257,7 +257,7 @@
     {
       "path": "ai-engineering/root/AGENTS.md",
       "mode": "644",
-      "sha256": "e4069c0cdcde6229e8caa74c45391854138d5ca0a120fa00b319c0831ef57e2e"
+      "sha256": "d45e35a77712de5871a23f1f667ec27ac42ac0150b670716357eb399e1c866cf"
     },
     {
       "path": "ai-engineering/root/arkira-dir.gitignore",
@@ -312,7 +312,7 @@
     {
       "path": "ai-engineering/runtime/job-control.sh",
       "mode": "755",
-      "sha256": "9dbf05a960ab3fd58b838de92b9cb990b7b991e6e6f653e33d436263055f30e4"
+      "sha256": "6069cf0f2f1e8ed0aa895b4ab62c9b3acb48509af665fca3399807bbacc0bca4"
     },
     {
       "path": "ai-engineering/runtime/model-catalog.json",
@@ -342,7 +342,7 @@
     {
       "path": "ai-engineering/runtime/README.md",
       "mode": "644",
-      "sha256": "3e59b13b85e95bca453584767470a61307c8426007da1b9cf44722d78604409e"
+      "sha256": "2276a7a99619e9541e8fe3866a49ac77cd16f5bf79ba35c9e5d244cfbeb20363"
     },
     {
       "path": "ai-engineering/runtime/receipt-lib.sh",
@@ -362,7 +362,7 @@
     {
       "path": "ai-engineering/runtime/role-run.sh",
       "mode": "755",
-      "sha256": "c353833fe1cb63dd06fd73768e6ab66cb679df9399906824869a5097b6655b1b"
+      "sha256": "dd24d42ccccb249332be4a63ee26a7b9b01c572c7d246db7d0f9aa23c421bc93"
     },
     {
       "path": "ai-engineering/runtime/role-runtime.sh",
@@ -397,7 +397,7 @@
     {
       "path": "ai-engineering/runtime/task-run.sh",
       "mode": "755",
-      "sha256": "109edcfd03631a77e346b065c615345c2e749be32c225f10df71d52e85b878b8"
+      "sha256": "78dbb006cefb263c527ee6afca47b7356536588535eeb346cb313684b4804409"
     },
     {
       "path": "ai-engineering/runtime/tier-routing-policy.json",
@@ -437,12 +437,12 @@
     {
       "path": "ai-engineering/scripts/complete-candidate.sh",
       "mode": "755",
-      "sha256": "a799f5431d0f2b48652b5eefe8b1a87c7c7c80f61075326238c0eeed5ce9a43b"
+      "sha256": "2b02da483bd9c4df926d0205283de23524194b0f78bb55987771276c7f0e9701"
     },
     {
       "path": "ai-engineering/scripts/create-pr.sh",
       "mode": "755",
-      "sha256": "06898fe8a41cc92bacf5b9b4bdb6170eb2be8da5de80b79b0fb47be9f6200f83"
+      "sha256": "621b7932d7a95461296d592e6689d541460c52b013f9c8c5648604de0927526c"
     },
     {
       "path": "ai-engineering/scripts/export-product-environment.sh",
@@ -612,7 +612,7 @@
     {
       "path": "ai-engineering/workflows/review-pass.md",
       "mode": "644",
-      "sha256": "928147f30635964ee099c99672e7bea6e0c41872ce5708838b37424744eb8ec3"
+      "sha256": "a7fd139b6d68a717aa8905ba562a69d8aaa11bcbaa98d11fea53f9f1257735a2"
     },
     {
       "path": "ai-engineering/workflows/tier-routing.md",
@@ -662,7 +662,7 @@
     {
       "path": "commands/goal.md",
       "mode": "644",
-      "sha256": "5aa533a369add2fba1431fffd2e9cc718bce07eda8b4c5dd332f259a60847e2e"
+      "sha256": "a66b6a7fe0ad653304db4785bf5ecf61a8b6fb4c2af778e86819562a16c98c0e"
     },
     {
       "path": "commands/intake.md",
@@ -712,7 +712,7 @@
     {
       "path": "governance/design-standard.md",
       "mode": "644",
-      "sha256": "214176431f55814db8b853af329f53ae0b1b3117e3e062a2b6387eb0053654d6"
+      "sha256": "821d75569709139ffa1a0b62329f7475b4ae9e5917acf2cf65f8354f7d4fe5e1"
     },
     {
       "path": "governance/engineering-vocabulary-standard.md",
@@ -1147,7 +1147,7 @@
     {
       "path": "skills/coding/SKILL.md",
       "mode": "644",
-      "sha256": "49061c5bdae890db5bc716533636122fdf8d00b8f8678c72647dceea8bb7b35f"
+      "sha256": "6b9110300a89935fb24d33e841e8128ac19205f5d03e1dc5ee4adb289e31d0ff"
     },
     {
       "path": "skills/composition-patterns/rules/_sections.md",
@@ -2115,5 +2115,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "14696af0052b80011a74575604baf7fd3d984f6573b84707c8252bae10fa6b16"
+  "content_digest": "753793bd418221d562ff0cb28545cd8df8411705654806f132976f7fced02bb1"
 }

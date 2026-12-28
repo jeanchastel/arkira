@@ -33,7 +33,8 @@ Use one focused red and one focused green for changed behavior. Reuse terminal e
 - Stage the intended candidate before publication. Run `bin/arkira gate <repo> certify` for that exact tree.
 - A certified candidate has standing host authority to create its `arkira/<workflow>-<unit>` branch, commit, push, create a GitHub pull request, and arm native squash auto-merge. This applies to Quick and Elevated only after exact-tree validation and tier-proportionate review per `workflows/review-pass.md`.
 - Never push directly to `main`. A changed PR head, merge conflict, base drift, missing GitHub permission, failed check, or no-go leaves the PR open and is reported. Do not auto-fix or retry.
-- A pull request runs the basic browser tests. Add the `full-ci` label only for a major UI change, and tell the operator you added it. CI reads the label when a run starts, so re-run the workflow or push after you add it. Never add it for any other reason. If the basic browser tests do not prove your change, run the affected browser tests locally.
+- A pull request runs the basic browser tests. Add the `full-ci` label only for a major UI change, and tell the operator you added it. Pass `--full-ci` to `create-pr.sh` or `complete-candidate.sh` so the label is on the pull request before the first CI run. CI reads the label when a run starts, so if you add it later, re-run the workflow or push. Never add it for any other reason. If the basic browser tests do not prove your change, run the affected browser tests locally.
+- Run a command that can raise a permission prompt on its own, as the last step of the turn, and tell the operator first that it will prompt. A prompt nobody sees stalls the session.
 <!-- ARKIRA:MANAGED END id=governance-summary -->
 
 ## Roles And Tooling

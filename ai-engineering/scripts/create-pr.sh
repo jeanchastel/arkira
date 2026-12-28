@@ -8,7 +8,7 @@ die() {
 
 usage() {
   printf '%s\n' \
-    'Usage: create-pr.sh [--base <branch>] [--supersedes <PR-number>]... [--no-auto-merge] [--verify-staged]' \
+    'Usage: create-pr.sh [--base <branch>] [--supersedes <PR-number>]... [--no-auto-merge] [--full-ci] [--verify-staged]' \
     '' \
     'Create a pull request from the current branch after validating the exact candidate.' \
     '' \
@@ -16,12 +16,14 @@ usage() {
     '  --base <branch>               Pull request base branch. Defaults to main.' \
     '  --supersedes <PR-number>      Source pull request replaced by this candidate. Repeatable.' \
     '  --no-auto-merge               Leave the created pull request for manual acceptance.' \
+    '  --full-ci                     Add the full-ci label so the first CI run is the full suite.' \
     '  --verify-staged               Validate the current staged candidate and exit.' \
     '  -h, --help                    Show this help and exit.'
 }
 
 verify_staged=0
 auto_merge=1
+full_ci=0
 selected_base=main
 supersedes=()
 supersedes_count=0
@@ -31,6 +33,7 @@ while [ "$#" -gt 0 ]; do
     --base) [ "$#" -ge 2 ] || die "--base requires a branch."; selected_base="$2"; shift 2 ;;
     --supersedes) [ "$#" -ge 2 ] || die "--supersedes requires a pull request number."; supersedes+=("$2"); supersedes_count=$((supersedes_count + 1)); shift 2 ;;
     --no-auto-merge) auto_merge=0; shift ;;
+    --full-ci) full_ci=1; shift ;;
     --verify-staged) verify_staged=1; shift ;;
     *) die "unknown argument: $1" ;;
   esac
@@ -296,6 +299,13 @@ ensure_auto_delivery_label() {
 
 ensure_auto_delivery_label
 pr_labels=(--label arkira-auto-delivery)
+if [ "$full_ci" -eq 1 ]; then
+  # Create only when absent so an operator's color and description stay.
+  gh api 'repos/{owner}/{repo}/labels/full-ci' >/dev/null 2>&1 \
+    || gh label create full-ci --color D93F0B \
+      --description 'Run the full CI suite on this pull request.' >/dev/null
+  pr_labels+=(--label full-ci)
+fi
 if [ -n "$refresh_pr_url" ]; then
   pr_url="$refresh_pr_url"
   previous_body="$(gh pr view "$pr_url" --json body --jq '.body')" \
@@ -327,6 +337,17 @@ if [ -n "$refresh_pr_url" ]; then
   else
     gh pr edit "$pr_url" --body-file "$body_file" "${edit_labels[@]}" >/dev/null
   fi
+elif [ "$full_ci" -eq 1 ]; then
+  # gh pr create labels in a second request, after CI has already started.
+  # An issue carries its labels from the start, and converting it keeps them.
+  issue_number="$(gh api 'repos/{owner}/{repo}/issues' -f title="$latest_commit_message" \
+    -F body=@"$body_file" -f 'labels[]=arkira-auto-delivery' -f 'labels[]=full-ci' \
+    --jq '.number')" || die 'could not open the labeled issue for the pull request.'
+  pr_url="$(gh api 'repos/{owner}/{repo}/pulls' -F issue="$issue_number" \
+    -f head="$current_branch" -f base="$base_branch" --jq '.html_url')" || {
+    gh issue close "$issue_number" >/dev/null || true
+    die "could not convert issue #$issue_number into a pull request; the issue was closed."
+  }
 else
   pr_url="$(gh pr create --base "$base_branch" --head "$current_branch" \
     --title "$latest_commit_message" --body-file "$body_file" "${pr_labels[@]}")"

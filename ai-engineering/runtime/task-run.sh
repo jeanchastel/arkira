@@ -12,7 +12,7 @@ runtime_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 . "$runtime_dir/goal-run.sh"
 
 task_usage() {
-  printf 'usage: task-run.sh <repo> dispatch --contract <file> [--timeout seconds] | status <job-id> | recover | watch [job-id] | checks [<pr-number>] [--watch]\n' >&2
+  printf 'usage: task-run.sh <repo> dispatch --contract <file> [--timeout seconds] [--resume job-id] | status <job-id> | recover | watch [job-id] | checks [<pr-number>] [--watch]\n' >&2
   return 2
 }
 
@@ -90,7 +90,7 @@ task_append_plan() {
 }
 
 task_dispatch() {
-  local contract="" timeout=1800 brief model effort result rc digest capability=code_editing
+  local contract="" timeout=1800 resume_job="" brief model effort result rc digest capability=code_editing
   shift
   while [[ "$#" -gt 0 ]]; do
     case "$1" in
@@ -102,6 +102,11 @@ task_dispatch() {
       --timeout)
         [[ "$#" -ge 2 ]] || { task_usage; return; }
         timeout=$2
+        shift 2
+        ;;
+      --resume)
+        [[ "$#" -ge 2 ]] || { task_usage; return; }
+        resume_job=$2
         shift 2
         ;;
       *) task_usage; return ;;
@@ -124,7 +129,7 @@ task_dispatch() {
     capability=test_execution
   fi
   result="$("$runtime_dir/role-run.sh" executor "$capability" --timeout "$timeout" \
-    --prompt-file "$brief" --model "$model" --effort "$effort" --contract-digest "$digest")"
+    --prompt-file "$brief" --model "$model" --effort "$effort" --contract-digest "$digest" ${resume_job:+--resume "$resume_job"})"
   rc=$?
   rm -f -- "$brief"
   if [[ -n "$result" ]]; then

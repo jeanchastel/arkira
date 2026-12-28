@@ -754,7 +754,8 @@ job_reconcile_running() {
   fields="$(jq -r '[.state // "", .pgid // 0, .provider // "", .started // "",
     .started_epoch // 0, .timeout // 0, .output_file // "", .error_file // "",
     .supervisor_pid // 0, .job_id // "",
-    (if (.role // "") == "" then {} else {role,capability,model,effort} end | tojson)] |
+    (if (.role // "") == "" then {} else {role,capability,model,effort} +
+      ({session_id,worktree} | with_entries(select(.value != null))) end | tojson)] |
     map("x" + tostring) | @tsv' "$record" 2>/dev/null)" || return 1
   IFS=$'\t' read -r state pgid provider started started_epoch timeout output error supervisor job_id execution <<< "$fields"
   for field in state pgid provider started started_epoch timeout output error supervisor job_id execution; do
