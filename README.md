@@ -186,6 +186,61 @@ Rollback refuses to run if the target changed after apply. It does not rewrite G
 and does not move public tags. The receipt contains original product file contents, so never
 commit or upload it. Keep it until you accept the migration.
 
+## Client accounts
+
+Some repositories belong to a client with its own Vercel, Supabase, and Clerk accounts. Add
+`.arkira/client.json` to such a repository. It holds no secrets:
+
+```json
+{
+  "client": "example-client",
+  "op_item": "op://Example Vault/Example Accounts",
+  "vercel_team_id": "team_example",
+  "supabase_project_refs": ["exampleref"],
+  "tools": { "sentry-cli": ["SENTRY_AUTH_TOKEN"] }
+}
+```
+
+`client` is the slug of the credential directory and matches `^[a-z0-9][a-z0-9-]{0,63}$`.
+`tools` is optional. Each entry names a command and the variables it needs.
+
+The 1Password item holds the master copy of each token, and its field names are the variable
+names. It must hold `VERCEL_TOKEN`, `SUPABASE_ACCESS_TOKEN`, and each name in `tools`. It can
+also hold `CLERK_PLATFORM_API_KEY` and `SUPABASE_DB_PASSWORD`. The Clerk key is optional. The Clerk
+Platform API is in private beta, so an account can lack it.
+
+- `arkira client sync <repo>` reads the item with the 1Password CLI and writes
+  `~/.config/clients/<client>/env` with mode 0600. It never prints a value. If a read fails, the
+  old file stays.
+- `arkira client check <repo>` confirms that the tokens see the team and the project refs in the
+  manifest. With the Clerk key, it confirms that the key can list apps. Without it, `check`
+  skips Clerk and says so.
+- `arkira client exec <repo> -- <command> [args...]` runs one command with the client tokens,
+  in the `<repo>` directory.
+
+`exec` stops with status 2 and runs nothing when the command's token is absent. `vercel`,
+`supabase`, and `clerk` each need their own token plus any names that `tools` lists for them. Another
+`tools` command needs its names. Any other command needs the Vercel and Supabase tokens but not
+the Clerk key. A `clerk` command without the key stops, so a stored login is never the fallback. `exec` removes
+inherited `VERCEL_*`, `SUPABASE_*`, `CLERK_*`, and `tools` variables. Then it sets the file values
+and per-client Vercel and Clerk configuration directories. It refuses a flag that changes the
+account, such as `--token` or `--scope`, and a `--project-ref` outside the manifest. It also
+refuses a `.vercel/project.json` or `supabase/.temp/project-ref` link to another team or project. It reads
+through `npx`, `bunx`, `pnpm`, and `yarn`, with or without `exec` or `dlx`, and ignores a version
+suffix, so `pnpm clerk` counts as `clerk`. Otherwise it returns
+the status of the command.
+
+In a repository with the manifest, a `PreToolUse` hook blocks a bare `vercel`, `supabase`,
+`clerk`, or `tools` command and shows the `exec` form with the command name only. A separator
+inside quotes does not split the command. If the manifest does not parse, the hook still blocks
+the three CLIs and asks for a repair. The hook has three limits:
+
+- It does not cover commands that the operator types in a terminal.
+- It does not see a CLI that a package script starts. Put `arkira client exec` around the CLI
+  call inside the script, for example `arkira client exec . -- clerk apps list`. Then `exec`
+  checks the token for that CLI. A wrapped script gets only the Vercel and Supabase check.
+- It does not cover MCP servers, which have their own logins.
+
 ## How a change flows
 
 1. `arkira goal <repo> prepare` binds one outcome to a Task contract, a plan, the branch, and the
@@ -210,6 +265,8 @@ A command with missing arguments prints its usage.
 | `arkira repin <repo>` | Open a pull request that moves the repository to the current release |
 | `arkira repin --fleet` | Repin every repository in the fleet list, one at a time, and print a result per repository |
 | `arkira fleet list\|audit [--json]` | Print the fleet list, or report critical and high advisories per repository |
+| `arkira client sync\|check <repo>` | Load or confirm the client credentials for a client repository |
+| `arkira client exec <repo> -- <command>` | Run one command with the client account, or stop |
 | `arkira task <repo> dispatch\|status\|recover\|watch` | Run and track one unit of work |
 | `arkira task <repo> checks [<pr>] [--watch]` | Report pull request check state, read-only |
 | `arkira goal\|swarm\|preview <repo> <command>` | Run the larger delivery operators |

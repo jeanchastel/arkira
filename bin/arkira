@@ -3,7 +3,7 @@ set -euo pipefail
 
 install_command='claude plugin install arkira@arkira-labs-standards'
 plugin_key='arkira@arkira-labs-standards'
-usage='usage: bin/arkira status [--root <path>]... | bin/arkira task <target-repo-path> <dispatch|status|recover|watch> [args...] | bin/arkira task <target-repo-path> checks [<pr-number>] [--watch] | bin/arkira goal|swarm|preview <target-repo-path> <command> [args...] | bin/arkira transform <target-repo-path> -- <command> [args...] | bin/arkira harness capture [source] | resolve <repo> | gc [keep] | bin/arkira run <harness-relative-script-path> <target-repo-path> [args...] | bin/arkira secret-scan <working-tree|history> | bin/arkira gate <target-repo-path> <candidate-gate-command> [args...] | bin/arkira bug-report create <repo> --from-candidate-gate | bin/arkira bug-report create <repo> --manual --title <text> --body-file <path> | bin/arkira bug-report update <report> [--status <status>] [--body-file <path>] | bin/arkira bug-report list [--status <status>|all]'
+usage='usage: bin/arkira status [--root <path>]... | bin/arkira task <target-repo-path> <dispatch|status|recover|watch> [args...] | bin/arkira task <target-repo-path> checks [<pr-number>] [--watch] | bin/arkira goal|swarm|preview <target-repo-path> <command> [args...] | bin/arkira transform <target-repo-path> -- <command> [args...] | bin/arkira harness capture [source] | resolve <repo> | gc [keep] | bin/arkira run <harness-relative-script-path> <target-repo-path> [args...] | bin/arkira secret-scan <working-tree|history> | bin/arkira gate <target-repo-path> <candidate-gate-command> [args...] | bin/arkira bug-report create <repo> --from-candidate-gate | bin/arkira bug-report create <repo> --manual --title <text> --body-file <path> | bin/arkira bug-report update <report> [--status <status>] [--body-file <path>] | bin/arkira bug-report list [--status <status>|all] | bin/arkira client <sync|check> <repo> | bin/arkira client exec <repo> -- <command> [args...]'
 
 die() {
   printf 'ERROR: %s\n' "$*" >&2
@@ -27,6 +27,10 @@ case "${1:-}" in
       || die 'usage: arkira fleet <list|audit> [--json]'
     shift
     exec bash "$launcher_root/ai-engineering/scripts/fleet.sh" "$@"
+    ;;
+  client)
+    shift
+    exec node "$launcher_root/ai-engineering/scripts/client.mjs" "$@"
     ;;
   rollback-migration)
     [[ $# -eq 3 ]] || die 'usage: arkira rollback-migration <repo> <private-receipt>'
