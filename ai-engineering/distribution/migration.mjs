@@ -61,6 +61,12 @@ const pointer = '<!-- ARKIRA:MANAGED START id=central-context v=1 sha=' + hash(c
 const ciPath = '.github/workflows/arkira-ci.yml';
 const deliveryGuardPath = '.github/workflows/arkira-auto-merge-guard.yml';
 const deliveryGuardSourcePath = 'ai-engineering/github/workflows/arkira-auto-merge-guard.yml';
+// SHA-256 of the 0.137.10 guard, routed and hosted. It failed when the PR it tried to
+// disarm had just merged. A repin replaces it with the current template.
+const previousGuardHashes = [
+  'b752a48529ca58f245b9cf8e8eac5e96f16653d3173898df3cbb8527faa04e49',
+  '3f230bf530ba803481b49e3911b1565a8162afafe1b5046844ad291b2fac231b',
+];
 const dependabotPath = '.github/workflows/dependabot-auto-merge.yml';
 const dependabotSourcePath = 'ai-engineering/github/workflows/dependabot-auto-merge.yml';
 const ciSupportPath = '.github/workflows/arkira-release-candidate.yml';
@@ -200,7 +206,8 @@ export function planMigration(repoPath, sourcePath, release = null) {
   const deliveryGuard = read(repo, deliveryGuardPath);
   const guardText = deliveryGuardTemplate.bytes.toString();
   if (deliveryGuard && (deliveryGuard.mode !== deliveryGuardTemplate.mode ||
-      ![guardText, onHosted(guardText)].includes(deliveryGuard.bytes.toString()))) {
+      ![guardText, onHosted(guardText)].includes(deliveryGuard.bytes.toString()) &&
+      !previousGuardHashes.includes(hash(deliveryGuard.bytes)))) {
     fail('delivery authorization workflow ownership or drift conflict: ' + deliveryGuardPath);
   }
   const ciSupport = read(repo, ciSupportPath);

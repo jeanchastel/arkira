@@ -109,6 +109,9 @@ jobs:
             certified_base_sha="$(sed -nE 's/^- Base SHA: `([0-9a-f]{40})`$/\1/p' <<<"$pr_body" | head -1)"
             if [[ "$certified_base_sha" != "$BASE_SHA" ]]; then
               if ! gh pr merge --disable-auto "$pr_url"; then
+                # The open list can still hold the PR this push just merged.
+                state="$(gh pr view "$pr_url" --json state --jq .state || true)"
+                [[ "$state" != MERGED && "$state" != CLOSED ]] || continue
                 echo "failed to disarm auto-merge for $pr_url" >&2
                 disarm_failures=1
                 continue
