@@ -13,7 +13,7 @@ it, gathers the required review, and records exact-tree authorization for delive
 | Elevated | Deterministic tree minimum, with direct-host (receiptless) `surface_check: not-applicable`; when a covering Executor receipt declares a contract, also the bound focused evidence and named triggering surface proof | A concrete dispatched Verifier, independent of the author. A host-review record is never sufficient | Verified gates bound to validation and independent review |
 
 A task contract with verification tier normal routes as Quick.
-Token and directory rules do not apply to tests, Markdown under docs/ or reports/, .github/dependabot.yml, or .github/ISSUE_TEMPLATE/.
+Token and directory rules do not apply to tests, Markdown under docs/ or reports/, .github/dependabot.yml, .github/renovate.json, or .github/ISSUE_TEMPLATE/.
 
 High-assurance is out of scope and unchanged.
 
@@ -227,11 +227,13 @@ flag pre-existing output or output without a matching source in the same directo
 
 ### Dependency-bot exemption
 
-This path bypasses harness enforcement: Dependabot PRs never enter the local Executor or receipt
-pipeline; GitHub-native branch protection and auto-merge workflow enforce it.
+This path bypasses harness enforcement: Dependabot and Renovate PRs never enter the local Executor
+or receipt pipeline; GitHub-native branch protection and the auto-merge workflows enforce it.
 
 A pull request can merge without an Executor receipt when its author login is `dependabot[bot]` on
 `opened`. On `synchronize`, auto-merge remains armed only when the pushing actor is `dependabot[bot]`.
+Renovate arms GitHub auto-merge on its own pull requests, authored by `arkira-renovate[bot]`. The
+delivery guard disarms it when any other actor changes the pull request.
 The target branch must require a green `validate` check. Repository setup or onboarding establishes
 that protection with `ai-engineering/scripts/set-branch-protection.sh`, using the operator's own
 admin-scoped credentials. The auto-merge workflow cannot re-verify protection at runtime because

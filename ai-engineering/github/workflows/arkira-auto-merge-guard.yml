@@ -41,6 +41,13 @@ jobs:
             echo 'Dependabot authorization is owned by its live-state verification job.'
             exit 0
           fi
+          # Renovate arms auto-merge itself; a change by anyone else must not ride on it.
+          if [[ "$PR_AUTHOR" == "arkira-renovate[bot]" ]]; then
+            [[ "$ACTOR" != "arkira-renovate[bot]" ]] || exit 0
+            gh pr merge --disable-auto "$PR_URL" || echo "failed to disarm auto-merge for $PR_URL" >&2
+            echo "Arkira disarmed auto-merge because $ACTOR, not Renovate, changed this pull request." >&2
+            exit 1
+          fi
           is_auto_delivery=false
           if jq -e 'index("arkira-auto-delivery") != null' <<<"$PR_LABELS" >/dev/null \
             || grep -Eq '^- (Candidate SHA|Base branch|Base SHA):' <<<"$PR_BODY"; then

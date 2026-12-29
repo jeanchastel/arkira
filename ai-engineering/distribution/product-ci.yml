@@ -24,10 +24,10 @@ jobs:
       product_variable_3: ${{ vars.ARKIRA_PRODUCT_VARIABLE_3 }}
       product_variable_4: ${{ vars.ARKIRA_PRODUCT_VARIABLE_4 }}
     secrets:
-      product_secret_1: ${{ secrets.ARKIRA_PRODUCT_SECRET_1 }}
-      product_secret_2: ${{ secrets.ARKIRA_PRODUCT_SECRET_2 }}
-      product_secret_3: ${{ secrets.ARKIRA_PRODUCT_SECRET_3 }}
-      product_secret_4: ${{ secrets.ARKIRA_PRODUCT_SECRET_4 }}
+      product_secret_1: ${{ github.event.pull_request.user.login == 'arkira-renovate[bot]' && secrets.ARKIRA_RENOVATE_PRODUCT_SECRET_1 || github.event.pull_request.user.login != 'arkira-renovate[bot]' && secrets.ARKIRA_PRODUCT_SECRET_1 || '' }}
+      product_secret_2: ${{ github.event.pull_request.user.login == 'arkira-renovate[bot]' && secrets.ARKIRA_RENOVATE_PRODUCT_SECRET_2 || github.event.pull_request.user.login != 'arkira-renovate[bot]' && secrets.ARKIRA_PRODUCT_SECRET_2 || '' }}
+      product_secret_3: ${{ github.event.pull_request.user.login == 'arkira-renovate[bot]' && secrets.ARKIRA_RENOVATE_PRODUCT_SECRET_3 || github.event.pull_request.user.login != 'arkira-renovate[bot]' && secrets.ARKIRA_PRODUCT_SECRET_3 || '' }}
+      product_secret_4: ${{ github.event.pull_request.user.login == 'arkira-renovate[bot]' && secrets.ARKIRA_RENOVATE_PRODUCT_SECRET_4 || github.event.pull_request.user.login != 'arkira-renovate[bot]' && secrets.ARKIRA_PRODUCT_SECRET_4 || '' }}
   validate:
     name: validate
     needs: [central-validate]

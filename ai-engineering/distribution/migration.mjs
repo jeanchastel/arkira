@@ -61,14 +61,26 @@ const pointer = '<!-- ARKIRA:MANAGED START id=central-context v=1 sha=' + hash(c
 const ciPath = '.github/workflows/arkira-ci.yml';
 const deliveryGuardPath = '.github/workflows/arkira-auto-merge-guard.yml';
 const deliveryGuardSourcePath = 'ai-engineering/github/workflows/arkira-auto-merge-guard.yml';
-// SHA-256 of the 0.137.10 guard, routed and hosted. It failed when the PR it tried to
-// disarm had just merged. A repin replaces it with the current template.
+// SHA-256 of earlier guards, routed and hosted. A repin replaces them with the current template.
+// 0.137.10 failed when the PR it tried to disarm had just merged. 0.137.11 left auto-merge armed
+// when someone other than Renovate pushed to its pull request.
 const previousGuardHashes = [
   'b752a48529ca58f245b9cf8e8eac5e96f16653d3173898df3cbb8527faa04e49',
   '3f230bf530ba803481b49e3911b1565a8162afafe1b5046844ad291b2fac231b',
+  '3395c34f071542c37078263559e90adeb8dbb02a17c9e4632d6548fdb9f63b58',
+  '06c1d63313bd2f6a703eaf317ec6337b8c8e105dba13b0467f9f3c8dd591e333',
 ];
 const dependabotPath = '.github/workflows/dependabot-auto-merge.yml';
 const dependabotSourcePath = 'ai-engineering/github/workflows/dependabot-auto-merge.yml';
+// Renovate replaced the synced Dependabot version updates in 0.137.12. SHA-256 of every
+// ai-engineering/github/dependabot.yml the harness shipped; a repin deletes only these.
+const dependabotConfigPath = '.github/dependabot.yml';
+const previousDependabotConfigHashes = [
+  '05111290d546ba32d591508021d434244ac3a5aaa0eba157793f9107d8d1ff45',
+  '0c3cc1efe643434ea03a7d2be2c3ae2202dc8df5bef261919c6d4be68c07ba3d',
+  '286e7ed70ddac0dc66e323a5e04e9b22c5563eb18f8d9620f8d96debc9e63afe',
+  '5c831e073c471880e3f663443788c319e2bcd5839edf462020fef638c03751ff',
+];
 const ciSupportPath = '.github/workflows/arkira-release-candidate.yml';
 const migrationsCallerPath = '.github/workflows/arkira-migrations.yml';
 // The 0.136.160 caller, which validated pull requests only. A repin replaces it, and its
@@ -105,6 +117,9 @@ jobs:
         with:
           result: \${{ needs.central-validate.result }}
 `;
+// Through 0.137.11 the caller passed the live product secrets to every pull request, Renovate's included.
+const withLiveSecrets = caller => caller.replace(/^      product_secret_(\d): .*$/gm,
+  (line, slot) => '      product_secret_' + slot + ': ${{ secrets.ARKIRA_PRODUCT_SECRET_' + slot + ' }}');
 // The 0.136.218 caller is the 0.136.220 one without its checks permission.
 const callerWithoutChecks = caller => caller.replace(/^  # [^\n]*\n  checks: read\n/m, '');
 // Through 0.136.220 the validate wrapper, both delivery guard jobs, and the Dependabot job ran on ubuntu-latest.
@@ -194,11 +209,13 @@ export function planMigration(repoPath, sourcePath, release = null) {
   const caller = template.bytes.toString();
   const fixtureCaller = callerWithValidationFixture(caller, validationFixtureEnvironment);
   const previousFixtureCaller = callerWithValidationFixture(previousCaller, validationFixtureEnvironment);
-  const hostedCaller = onHosted(caller);
+  const liveCaller = withLiveSecrets(caller);
+  const liveFixtureCaller = callerWithValidationFixture(liveCaller, validationFixtureEnvironment);
+  const hostedCaller = onHosted(liveCaller);
   const hostedFixtureCaller = callerWithValidationFixture(hostedCaller, validationFixtureEnvironment);
   const uncheckedCaller = callerWithoutChecks(hostedCaller);
   const uncheckedFixtureCaller = callerWithValidationFixture(uncheckedCaller, validationFixtureEnvironment);
-  const fixtureCallers = [fixtureCaller, previousFixtureCaller, hostedFixtureCaller, uncheckedFixtureCaller];
+  const fixtureCallers = [fixtureCaller, previousFixtureCaller, liveFixtureCaller, hostedFixtureCaller, uncheckedFixtureCaller];
   const ciSupportTemplate = read(source, 'ai-engineering/distribution/product-release-candidate.yml');
   if (!ciSupportTemplate) fail('central CI support template is missing');
   const deliveryGuardTemplate = read(source, deliveryGuardSourcePath);
@@ -226,7 +243,7 @@ export function planMigration(repoPath, sourcePath, release = null) {
   let agents = read(repo, 'AGENTS.md')?.bytes.toString('latin1') || '';
   if (central) {
     const expected = ciCanonical;
-    if (!ci || ![caller, previousCaller, hostedCaller, uncheckedCaller, ...fixtureCallers].includes(expected) ||
+    if (!ci || ![caller, previousCaller, liveCaller, hostedCaller, uncheckedCaller, ...fixtureCallers].includes(expected) ||
         ci.mode !== 0o644 || !agents.includes(pointer)) {
       fail('central context or CI drift; preserve and review');
     }
@@ -281,9 +298,17 @@ export function planMigration(repoPath, sourcePath, release = null) {
   if (dependabotTemplate && dependabot?.bytes.toString() === onHosted(dependabotTemplate.bytes.toString())) {
     change(dependabotPath, dependabotTemplate.bytes);
   }
+  // An edited copy may hold a version, so it stays until the operator moves the hold to renovate.json.
+  const notes = [];
+  const dependabotConfig = read(repo, dependabotConfigPath);
+  if (dependabotConfig && previousDependabotConfigHashes.includes(hash(dependabotConfig.bytes))) {
+    change(dependabotConfigPath, null);
+  } else if (dependabotConfig) {
+    notes.push('dependabot.yml kept: edited; move any version hold to renovate.json, then delete ' + dependabotConfigPath);
+  }
   return { schema_version: 1, ready: true, repo,
     head: git(repo, ['rev-parse', 'HEAD']).toString().trim(),
-    selection: config.harness, changes };
+    selection: config.harness, changes, notes };
 }
 
 function validatePlan(plan) {
@@ -418,6 +443,7 @@ function reportDashGuard(repo, apply, cleanup = removeLegacyDashGuard) {
 
 export function reportMigration({ repo, plan, receipt, release, apply }, cleanup = removeLegacyDashGuard) {
   reportDashGuard(repo, apply, cleanup);
+  for (const note of plan.notes) console.error(note);
   console.log(JSON.stringify({ applied: apply, preview_only: !apply, receipt,
     release_sha: release?.sha, head: plan.head, selection: plan.selection,
     channel_pin: apply ? 'release SHA'

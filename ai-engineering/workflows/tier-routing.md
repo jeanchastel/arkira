@@ -36,7 +36,8 @@ Directory and token rules skip three exempt classes:
 - Tests: a `__tests__`, `tests`, `test`, or `e2e` directory component, or a `.test.` or `.spec.`
   filename.
 - Markdown under root `docs/` or `reports/`.
-- GitHub housekeeping: `.github/dependabot.yml` and `.github/ISSUE_TEMPLATE/`.
+- GitHub housekeeping: `.github/dependabot.yml`, `.github/renovate.json` and `.github/ISSUE_TEMPLATE/`.
+  A root `renovate.json` already routes Quick.
 
 The test and doc classes never apply under `.github/`, so `.github/workflows/auth.test.yml` and
 `.github/workflows/tests/run.yml` stay Elevated.

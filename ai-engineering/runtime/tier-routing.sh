@@ -143,7 +143,7 @@ ARKIRA_TIER_MATCH_JQ='
     ($path | split("\n")[0] | ascii_downcase) as $p |
     ($p | split("/")) as $parts |
     if $p | startswith(".github/") then
-      $p == ".github/dependabot.yml" or ($p | startswith(".github/issue_template/"))
+      $p == ".github/dependabot.yml" or $p == ".github/renovate.json" or ($p | startswith(".github/issue_template/"))
     else
       ([$parts[0:-1][] | select(. == "__tests__" or . == "tests" or . == "test" or . == "e2e")] | length > 0) or
       ($parts[-1] | test("\\.(test|spec)\\.")) or

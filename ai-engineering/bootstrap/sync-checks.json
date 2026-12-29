@@ -330,12 +330,6 @@
     "scope": "install"
   },
   {
-    "source": "ai-engineering/github/dependabot.yml",
-    "target": ".github/dependabot.yml",
-    "profile": "*",
-    "scope": "install"
-  },
-  {
     "source": "ai-engineering/github/workflows/dependabot-auto-merge.yml",
     "target": ".github/workflows/dependabot-auto-merge.yml",
     "profile": "*",

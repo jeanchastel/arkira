@@ -296,12 +296,13 @@ A plan job resolves the trusted base and classifies the change into one shape:
 
 A behavioral change runs in one of two modes. Split mode needs a trusted `.arkira/ci.json`
 that is byte identical in the base and the candidate. Any other state falls back to legacy
-validation, which runs the full release inventory for a Dependabot pull request.
+validation, which runs the full release inventory for a Dependabot or Renovate pull request.
 
 In split mode:
 
 - The fast job installs immutable dependencies and builds the candidate once.
-- A Dependabot pull request also runs the fast checks there, because no local certification covers it.
+- A Dependabot or Renovate pull request also runs the fast checks there, because no local certification covers it.
+  A Renovate pull request never gets the live product secrets; see the secret slots below.
 - That job uploads the build as an artifact keyed to the exact candidate commit.
 - The database job runs when changed files match a declared `database.risk_paths` entry, or
   when the candidate changes the `supabase` pin in `package.json`.
@@ -338,7 +339,11 @@ evidence fails its own script. List test output only, never a secret or the full
 The version-2 `environment` block declares 0 to 4 names in `environment.secrets` and 0 to 4
 names in `environment.variables`. Names are pattern checked and denylisted because the jobs write
 them into the central job environment. Secrets arrive through four generic slots mapped from the
-repository secrets `ARKIRA_PRODUCT_SECRET_1` through `ARKIRA_PRODUCT_SECRET_4`. Variables arrive
+repository secrets `ARKIRA_PRODUCT_SECRET_1` through `ARKIRA_PRODUCT_SECRET_4`. For a pull request
+from `arkira-renovate[bot]`, the caller maps `ARKIRA_RENOVATE_PRODUCT_SECRET_1` through
+`ARKIRA_RENOVATE_PRODUCT_SECRET_4` instead. A missing Renovate secret gives an empty value, never the
+live one. A repository that declares secrets needs one Renovate secret for each declared name, or the
+export step fails. Set test keys there, never production values. Variables arrive
 through four generic slots mapped from the repository variables `ARKIRA_PRODUCT_VARIABLE_1`
 through `ARKIRA_PRODUCT_VARIABLE_4`. The contract order assigns both kinds. The fast, database,
 and browser jobs export the declared names. The fast job exports them before the build. Next.js

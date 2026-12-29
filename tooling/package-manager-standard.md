@@ -97,8 +97,9 @@ exercised, and an unexercised branch on the release path is worse than no branch
 The shared resolver is sourced by both the installer and release gate. It selects and
 validates only, with no installation. `ai-engineering/scripts/cli-freshness-check.sh` tracks `node` and
 `pnpm` report-only behind the `cli_version_freshness` switch. It does not track
-Playwright. Dependabot, introduced by this pass, monitors `github-actions` at `/` and
-`npm` at `/examples/auth-reference`; no automation edits a pin in place.
+Playwright. Since 0.137.12, Renovate monitors npm and GitHub Actions pins under the
+[Version Alignment standard](../governance/version-alignment-standard.md). It does not change
+`packageManager` or `engines`, so no automation edits these pins in place.
 
 ## Related
 

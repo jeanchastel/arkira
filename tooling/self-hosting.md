@@ -40,6 +40,12 @@ Never commit a value. This page names secrets and variables only.
 A product's `.arkira/ci.json` maps its own secret names onto the four generic CI slots. The
 slot order follows the contract order.
 
+Version updates come from self-hosted Renovate, under the
+[Version Alignment standard](../governance/version-alignment-standard.md). The public release does
+not include its workflow, its settings, or its two App secrets. Central `validate` treats only
+`dependabot[bot]` and `arkira-renovate[bot]` as update bots. A pull request from an App with another
+name takes the human path and needs local certification.
+
 ## Install
 
 Clone the public release and put its launcher on `PATH`:

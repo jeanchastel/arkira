@@ -26,4 +26,5 @@ remains the conventional `AGENTS.md`.
 - [ux-standard.md](./ux-standard.md): advisory UX standard (navigation, workflow, trust, look and feel); evidence in `ux-research/`
 - [trust-safety-standard.md](./trust-safety-standard.md): advisory trust and safety standard for social products (user controls, reporting, legal duties, minors); evidence in `trust-safety-research/`
 - [file-management-standard.md](./file-management-standard.md): contained, atomic, recoverable scaffold and file operations
+- [version-alignment-standard.md](./version-alignment-standard.md): current stable everywhere; Renovate for repository pins, a 7-day wait, and dated holds
 - [rtk-token-killer-standard.md](./rtk-token-killer-standard.md): `rtk` token-optimizing CLI proxy (reference, not synced)

@@ -469,9 +469,9 @@ jobs:
         run: |
           bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/install-product-dependencies.sh"
           test -z "$(git status --porcelain=v1 --untracked-files=all)"
-      # Dependabot is matched as the pull request author: whoever triggers a run becomes its actor.
+      # A bot is matched as the pull request author: whoever triggers a run becomes its actor.
       - name: Run legacy product release inventory
-        if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'legacy' && github.event.pull_request.user.login == 'dependabot[bot]'
+        if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'legacy' && contains(fromJSON('["dependabot[bot]","arkira-renovate[bot]"]'), github.event.pull_request.user.login)
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -481,7 +481,7 @@ jobs:
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/scripts/run-all-tests.sh" --mode release --central-product
       - name: Run split fast checks and build once
-        if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split' && github.event.pull_request.user.login == 'dependabot[bot]'
+        if: needs.plan.outputs.shape == 'behavioral' && needs.plan.outputs.mode == 'split' && contains(fromJSON('["dependabot[bot]","arkira-renovate[bot]"]'), github.event.pull_request.user.login)
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
@@ -491,7 +491,7 @@ jobs:
           BASH_ENV: ""
         run: bash "$ARKIRA_HARNESS_ROOT/ai-engineering/scripts/run-product-release-gate.sh" --phase fast
       - name: Build the locally certified candidate
-        if: needs.plan.outputs.shape == 'behavioral' && github.event.pull_request.user.login != 'dependabot[bot]'
+        if: needs.plan.outputs.shape == 'behavioral' && !contains(fromJSON('["dependabot[bot]","arkira-renovate[bot]"]'), github.event.pull_request.user.login)
         working-directory: product
         env:
           ARKIRA_HARNESS_ROOT: ${{ steps.harness.outputs.root }}
