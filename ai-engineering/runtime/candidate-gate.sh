@@ -235,8 +235,9 @@ arkira_candidate_gate_sync_inventory() {
   # These exact Arkira Sync outputs are reserved outside SYNC_CHECKS. They are
   # not prefixes or globs, so every other .arkira/* path stays outside inventory.
   # vercel.json is written by migration (git.deploymentEnabled).
-  ARKIRA_CANDIDATE_GATE_SYNC_SOURCES+=("" "" "")
-  ARKIRA_CANDIDATE_GATE_SYNC_TARGETS+=(".arkira/sync-state.json" ".arkira/config.json" "vercel.json")
+  # .github/dependabot.yml left SYNC_CHECKS in 0.137.12; repin deletes it when untouched.
+  ARKIRA_CANDIDATE_GATE_SYNC_SOURCES+=("" "" "" "")
+  ARKIRA_CANDIDATE_GATE_SYNC_TARGETS+=(".arkira/sync-state.json" ".arkira/config.json" "vercel.json" ".github/dependabot.yml")
 }
 
 # Prints the commit an installed harness root was built from: its snapshot
