@@ -6,7 +6,7 @@ role_manage_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 . "$role_manage_dir/role-runtime.sh"
 
 role_manage_usage() {
-  printf 'usage: role-manage.sh status|doctor|set --user|test|reset --user\n' >&2
+  printf 'usage: role-manage.sh status|doctor|set --user|test|reset --user|approve <model>|reject <model>\n' >&2
   return 2
 }
 
@@ -123,6 +123,7 @@ role_manage_status() {
     printf '%s\tprovider=%s\tmodel=%s\teffort=%s\tauth=%s\n' \
       "$role" "$provider" "${model:-provider-default}" "$efforts" "$auth"
   done
+  "$role_manage_dir/model-adoption.sh" status || rc=$?
   role_manage_rtk_status || rc=$?
   return "$rc"
 }
@@ -239,6 +240,8 @@ role_manage_main() {
     set) [[ "$#" -ge 2 && "$#" -le 3 ]] || { role_manage_usage; return; }; role_manage_set "$@" ;;
     test) [[ "$#" -eq 1 ]] || { role_manage_usage; return; }; role_manage_test "$@" ;;
     reset) [[ "$#" -eq 0 ]] || { role_manage_usage; return; }; role_manage_reset ;;
+    approve|reject) [[ "$#" -eq 1 ]] || { role_manage_usage; return; }
+      "$role_manage_dir/model-adoption.sh" "$command" "$1" ;;
     *) role_manage_usage ;;
   esac
 }

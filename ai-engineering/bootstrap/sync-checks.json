@@ -60,6 +60,12 @@
     "scope": "install"
   },
   {
+    "source": "ai-engineering/runtime/model-adoption.sh",
+    "target": "ai-engineering/runtime/model-adoption.sh",
+    "profile": "*",
+    "scope": "install"
+  },
+  {
     "source": "ai-engineering/runtime/model-catalog.json",
     "target": "ai-engineering/runtime/model-catalog.json",
     "profile": "*",

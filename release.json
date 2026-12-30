@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "b500cd64d0f92ac0172339838c06835c0dd32d51",
-  "version": "0.137.13",
+  "source_sha": "bb60c663223e8128e1aef10cf27a93a061082ff2",
+  "version": "0.137.16",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "2dac3e86f70ffa6826143f368ee57e11706b19c9a32bf15036cc418a39765636"
+      "sha256": "a3aad4590b886fc80f1154a6bac31fc071859734573eb84a24cce538aa7deebd"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "f7e193a93bdcf97c8721e8879af41c8c673902308f935848cf1fc69c0820c4f9"
+      "sha256": "15adfa2e6429f9dd1a66f4c172b7fcaf58a327c5dc66d5a256cc1211f9143006"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "01123eb66b5fa9f28a74c6949ae1a0ad66f9ff4746579bf050e4f609fc911197"
+      "sha256": "cdeee172c65c46da2d418e31c1cf98484d8ac97121a8d91bb164ec164665d360"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -127,7 +127,7 @@
     {
       "path": "ai-engineering/bootstrap/sync-checks.json",
       "mode": "644",
-      "sha256": "d4cf5fbbbb4e6fca0cc0ca630bd8cbd1d8e3dac2b226483b08713fdbdea4ee50"
+      "sha256": "07f6ac3fe8dba61fd725754d970f6c52911e46444cf0a1a59a559c061465003e"
     },
     {
       "path": "ai-engineering/bootstrap/validate-switches.sh",
@@ -277,7 +277,7 @@
     {
       "path": "ai-engineering/runtime/candidate-gate.sh",
       "mode": "755",
-      "sha256": "60db2915ee3a2444dbde2a94c4a7404f39a734a938edae9742164e246c1381df"
+      "sha256": "2ea531b016945f9185afc348b3bcad0450cfa64d02c7c7b9c1e7b6a14243af0c"
     },
     {
       "path": "ai-engineering/runtime/delivery-run.sh",
@@ -308,6 +308,11 @@
       "path": "ai-engineering/runtime/job-control.sh",
       "mode": "755",
       "sha256": "6069cf0f2f1e8ed0aa895b4ab62c9b3acb48509af665fca3399807bbacc0bca4"
+    },
+    {
+      "path": "ai-engineering/runtime/model-adoption.sh",
+      "mode": "755",
+      "sha256": "e22dc83b366716f6c4c69f17be27b2bbd0723f90238ca39fcd1c67359a893b6e"
     },
     {
       "path": "ai-engineering/runtime/model-catalog.json",
@@ -352,17 +357,17 @@
     {
       "path": "ai-engineering/runtime/role-manage.sh",
       "mode": "755",
-      "sha256": "d92cf7a3ab7072c669545ff9d0620d33deb9f082831e84fde6a2e73f72276e38"
+      "sha256": "a986a5928dd61ef0d96462a9ac7dec8cbf2a4b55fd05b53351ea4b3df3fcf015"
     },
     {
       "path": "ai-engineering/runtime/role-run.sh",
       "mode": "755",
-      "sha256": "dd24d42ccccb249332be4a63ee26a7b9b01c572c7d246db7d0f9aa23c421bc93"
+      "sha256": "931a0f09d276a192cf074cfd853d274582c353d37217300a5e00f94764c1bfb5"
     },
     {
       "path": "ai-engineering/runtime/role-runtime.sh",
       "mode": "755",
-      "sha256": "df3e65d7aab1f4a6ba1bcbf16cc43bfc60ad21c1d9e343946ea96284ebd417af"
+      "sha256": "7076b161be65528b92d3405c4baeb00713e240d890b56c5a8c2c107ff2edd13f"
     },
     {
       "path": "ai-engineering/runtime/schemas/risk-paths.json",
@@ -427,7 +432,7 @@
     {
       "path": "ai-engineering/scripts/cli-freshness-check.sh",
       "mode": "755",
-      "sha256": "9ebda49942da891a2095e8acf610f1b80b0161d4ecdc4c42d187a83d33cf5caf"
+      "sha256": "f7f7e61cf8fda826ad091bd610fa65d40d391517fe333d8aa0d0714158e2f65e"
     },
     {
       "path": "ai-engineering/scripts/client.mjs",
@@ -617,7 +622,7 @@
     {
       "path": "ai-engineering/workflows/review-pass.md",
       "mode": "644",
-      "sha256": "a7fd139b6d68a717aa8905ba562a69d8aaa11bcbaa98d11fea53f9f1257735a2"
+      "sha256": "2e0a88a3aa3f5a9ec46f99b026b26a0c34bfeea1ade46e777335aa13d8fa26fd"
     },
     {
       "path": "ai-engineering/workflows/tier-routing.md",
@@ -667,7 +672,7 @@
     {
       "path": "commands/goal.md",
       "mode": "644",
-      "sha256": "a66b6a7fe0ad653304db4785bf5ecf61a8b6fb4c2af778e86819562a16c98c0e"
+      "sha256": "66399279bb3b66636c659b989fe23b8e94218edacc7a7c4f1aea661138adec9d"
     },
     {
       "path": "commands/intake.md",
@@ -677,7 +682,7 @@
     {
       "path": "DEPENDENCIES.md",
       "mode": "644",
-      "sha256": "ac020fe1631b7c523c2d89337c3b4b56f1030986ca538d4b5b3db9d0234cc142"
+      "sha256": "4d3c93294f828d0fc70c8873997e8cf32ab461f6dedbc8af0ed838b2eef57e5f"
     },
     {
       "path": "github/branch-protection-standards.md",
@@ -702,7 +707,7 @@
     {
       "path": "governance/candidate-gate-standard.md",
       "mode": "644",
-      "sha256": "481c889b79bf8c09f0acb107599d6386ed73f6ae8a646aa5debb6690d91294cc"
+      "sha256": "b3dc995063cbaa8b49de4e84298d03df800e756dc4d9e7ac19d486abc8126f0b"
     },
     {
       "path": "governance/checkpoint-standard.md",
@@ -752,7 +757,7 @@
     {
       "path": "governance/model-selection-standard.md",
       "mode": "644",
-      "sha256": "b99a496d4c8a796629ede670657350dd50a3cd19cb2629467e2e18c339683525"
+      "sha256": "8167f649ade413073b1b194d5fbccb9b0756d5780e41f57d39a1f79298040d6f"
     },
     {
       "path": "governance/naming-standard.md",
@@ -787,7 +792,7 @@
     {
       "path": "governance/rtk-token-killer-standard.md",
       "mode": "644",
-      "sha256": "d23fbdf05053e615b2e4470edcc7fc93babb49040531cf712943a631ad15e485"
+      "sha256": "a1219f3a7061c8ff1f6e8439536a5d2a2b76cef2afe7bb036d3cdf1de456fbc7"
     },
     {
       "path": "governance/security-research/ai-features.md",
@@ -902,7 +907,7 @@
     {
       "path": "governance/version-alignment-standard.md",
       "mode": "644",
-      "sha256": "12ca079b3cfc0b4b0bcdd37761c594d42e7de4cf517a7aa213c1a7f4d4b68880"
+      "sha256": "82003eb2339dd431cce3f2a944aff8f43eacafccc34db232bb1a21f8718ab22f"
     },
     {
       "path": "hooks/cbm-refresh.sh",
@@ -2135,5 +2140,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "211fec68500bbdc30247f40e5cfd7b5154cd47286886737b2518af5da61c6f48"
+  "content_digest": "f99362c0ee9a6cfff874ab265e5ceba71f09bf1d6e50e7d8ad99a7b4ea557e88"
 }

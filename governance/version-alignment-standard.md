@@ -23,7 +23,10 @@ files.
   operator.
 - Renovate does not move the Arkira central workflow references. A repin moves them.
 - Renovate does not change Node, `packageManager`, `engines`, or container images.
-- Dependabot keeps security alerts and security update pull requests. Renovate opens none.
+- Renovate opens security fix pull requests from the OSV database, an experimental Renovate
+  feature. OSV covers direct dependencies only. `arkira fleet audit`, run weekly on the operator's
+  Mac, reports transitive critical and high advisories. Dependabot alerts and security updates are
+  not required.
 
 The operator runbook is `docs/runbooks/renovate.md` in the standards repository.
 

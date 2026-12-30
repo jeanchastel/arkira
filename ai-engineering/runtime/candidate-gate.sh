@@ -1433,7 +1433,7 @@ arkira_candidate_gate_author_collides() {
 
 arkira_candidate_gate_review_placeholder() {
   local repo=$1 base=$2 tree=$3 tier=$4 patch=$5 covering_records_file=${6:-/dev/null} excluded_count=${7:-0} harness_sha=${8:-} governing_digest=${9:-} earlier_digests=${10:-}
-  local provider model adapter label alternate='' effort='' schema schema_digest prompt_contract_digest prompt verdict_file output result detail verdict findings lineage target document dispatches grants maximum identity attestation_target started duration_seconds review_record status=0
+  local provider model previous_model adapter label alternate='' effort='' schema schema_digest prompt_contract_digest prompt verdict_file output result detail verdict findings lineage target document dispatches grants maximum identity attestation_target started duration_seconds review_record status=0
   local budget end_marker overhead sections chunk_dir='' chunk_count=1 chunk chunk_patch chunk_tag chunk_records='[]' all_findings='[]' total_seconds=0 advisory_no_go=false
   local -a dispatch_options=()
   # Dynamic scope: the prompt contract reads it. Empty until the lineage is open, so the
@@ -1461,18 +1461,20 @@ arkira_candidate_gate_review_placeholder() {
     arkira_candidate_gate_error "$label requires a concrete Verifier provider; configure verifier away from host-session"
     return 1
   fi
+  # Review effort is per tier: high for Quick, xhigh for Elevated, which also covers high-assurance.
   if [[ "$tier" == quick ]]; then
     model="$(ARKIRA_REPO_ROOT="$repo" arkira_resolve_role verifier quick_model)" || {
       arkira_candidate_gate_error 'Verifier quick model cannot be resolved'; return 1; }
-    effort=low
-    adapter="$(arkira_adapter_file "$provider")" || {
-      arkira_candidate_gate_error "Verifier adapter cannot be resolved: $provider"; return 1; }
-    arkira_effort_supported "$adapter" "$effort" || {
-      arkira_candidate_gate_error "Verifier $provider does not support effort $effort"; return 1; }
-    dispatch_options=(--model "$model" --effort "$effort")
+    effort=high
   else
     model="$(ARKIRA_REPO_ROOT="$repo" arkira_resolve_role verifier model)" || return 1
+    effort=xhigh
   fi
+  adapter="$(arkira_adapter_file "$provider")" || {
+    arkira_candidate_gate_error "Verifier adapter cannot be resolved: $provider"; return 1; }
+  arkira_effort_supported "$adapter" "$effort" || {
+    arkira_candidate_gate_error "Verifier $provider does not support effort $effort"; return 1; }
+  dispatch_options=(--model "$model" --effort "$effort")
   # Author and reviewer must differ. When the configured Verifier wrote part of the candidate,
   # the catalog's review alternate reviews instead, or the gate fails closed.
   if arkira_candidate_gate_author_collides "$provider" "$covering_records_file" "$governing_digest"; then
@@ -1484,13 +1486,14 @@ arkira_candidate_gate_review_placeholder() {
     IFS=$'\t' read -r provider model <<< "$alternate"
     if ! adapter="$(arkira_adapter_file "$provider")" ||
       ! jq -e '.capabilities | index("structured_reviewing") != null' "$adapter" >/dev/null ||
-      { [[ -n "$effort" ]] && ! arkira_effort_supported "$adapter" "$effort"; }; then
+      ! arkira_effort_supported "$adapter" "$effort"; then
       arkira_candidate_gate_error "review alternate $provider is not a usable Verifier"
       return 1
     fi
-    dispatch_options=(--provider "$provider" --model "$model")
-    [[ -n "$effort" ]] && dispatch_options+=(--effort "$effort")
+    dispatch_options=(--provider "$provider" --model "$model" --effort "$effort")
   fi
+  # A go from the model an adoption replaced stays valid for the same tree; only that one model.
+  previous_model="$(arkira_previous_model "$model")" || previous_model=''
   schema="$ARKIRA_CANDIDATE_GATE_DIR/schemas/verifier-verdict.json"
   schema_digest="$(arkira_receipt_sha256 < "$schema")" || return 1
   # A patch that fits keeps today's single prompt byte for byte. A larger one is split at
@@ -1525,10 +1528,11 @@ arkira_candidate_gate_review_placeholder() {
     arkira_candidate_gate_read_attestation "$repo" "$tree" >/dev/null || return 1
     if jq -e \
       --arg identity "$identity" --arg base "$base" --arg tree "$tree" --arg tier "$tier" \
-      --arg provider "$provider" --arg model "$model" --arg effort "$effort" --arg schema_digest "$schema_digest" --arg prompt_contract_digest "$prompt_contract_digest" \
+      --arg provider "$provider" --arg model "$model" --arg previous_model "$previous_model" --arg effort "$effort" --arg schema_digest "$schema_digest" --arg prompt_contract_digest "$prompt_contract_digest" \
       --arg governing_digest "$governing_digest" '
         .repo_identity == $identity and .trusted_base == $base and .candidate_tree == $tree and .final_tier == $tier and
-        .review.provider == $provider and .review.model == $model and .review.schema_digest == $schema_digest and
+        .review.provider == $provider and .review.schema_digest == $schema_digest and
+        (.review.model == $model or ($previous_model != "" and .review.model == $previous_model)) and
         ($effort == "" or .review.effort == $effort) and
         .review.prompt_contract_digest == $prompt_contract_digest and .review.verdict == "go" and
         (.contract.digest // "") == $governing_digest and

@@ -20,6 +20,34 @@ Runtime CLI freshness for project tools (`vercel`, `supabase`, `gh`, `node`, `pn
 and never installs, while `--apply` runs installer commands for currently
 installed tracked tools.
 
+### Daily upgrade agent
+
+A launchd agent runs `cli-freshness-check.sh --apply` every day at 04:00. After the upgrades, it
+runs `model-adoption.sh run`, which adopts a newer Opus or Astra model after a wait and a test (see
+`governance/model-selection-standard.md`). launchd runs a missed job after the Mac wakes. The
+agent's `PATH` includes `~/.local/bin`, where `claude` lives. A job marker blocks the upgrade only
+while its owner process runs.
+
+Install the agent from a checkout that follows `main`, then remove the old cron line with
+`crontab -e`:
+
+```bash
+checkout=/absolute/path/to/arkira-labs-standards
+mkdir -p "$HOME/Library/LaunchAgents"
+sed -e "s|__CHECKOUT__|$checkout|g" -e "s|__HOME__|$HOME|g" \
+  "$checkout/ai-engineering/runtime/launchd/net.arkira.cli-freshness.plist" \
+  >"$HOME/Library/LaunchAgents/net.arkira.cli-freshness.plist"
+launchctl bootstrap "gui/$UID" "$HOME/Library/LaunchAgents/net.arkira.cli-freshness.plist"
+launchctl kickstart "gui/$UID/net.arkira.cli-freshness"
+```
+
+The log is `~/.arkira/cli-freshness-cron.log`. To remove the agent:
+
+```bash
+launchctl bootout "gui/$UID/net.arkira.cli-freshness"
+rm "$HOME/Library/LaunchAgents/net.arkira.cli-freshness.plist"
+```
+
 ## Suggested (optional) tools
 
 Tools that pair well with the plugin but are not required and are never installed

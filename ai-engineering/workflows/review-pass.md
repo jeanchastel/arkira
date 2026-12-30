@@ -64,7 +64,7 @@ invalidation.
 
 Perform the common checks, then certify the complete staged candidate once. The default runs the
 bound focused check and the deterministic Quick minimum, then dispatches one configured
-code-quality Verifier at low effort. A failed dispatch blocks the candidate. Do not run baseline or
+code-quality Verifier at high effort. A failed dispatch blocks the candidate. Do not run baseline or
 full CI locally unless the operator explicitly asks for a full local proof.
 
 ## Elevated
@@ -74,8 +74,8 @@ Perform the Quick checks plus:
 - Run the surface-specific security, data, migration, payment, auth, infrastructure, secrets, or CI
   check that triggered Elevated.
 - Candidate-gate dispatches a distinct second-opinion Verifier through
-  `role-run.sh verifier structured_reviewing`. It must resolve to a concrete provider and model,
-  never `host-session`, and must not be the author.
+  `role-run.sh verifier structured_reviewing` at xhigh effort. It must resolve to a concrete
+  provider and model, never `host-session`, and must not be the author.
 - Resolve all blocking findings and rerun invalidated evidence against the changed candidate.
 - P2 and P3 findings are advisory. They do not require another implementation or review pass.
   Record each one as a follow-up in the repository backlog. Fix one now only when it is a few lines

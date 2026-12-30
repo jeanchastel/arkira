@@ -342,10 +342,16 @@ load_brew_outdated
 
 if [ "$MODE" = "apply" ]; then
   runtime_root="${ARKIRA_RUNTIME_HOME:-${ARKIRA_ROLE_HOME:-$HOME_DIR}/.arkira/runtime}"
-  if compgen -G "$runtime_root/active/*.job" > /dev/null; then
-    printf 'cli-freshness: an Executor job is active; not upgrading.\n' >&2
-    exit 1
-  fi
+  # A marker blocks only while its job's owner runs; one left by a dead job would block forever.
+  # shellcheck disable=SC1091  # Resolved relative to this script at execution.
+  . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/../runtime/job-control.sh"
+  for marker in "$runtime_root/active/"*.job; do
+    [ -f "$marker" ] || continue
+    if ARKIRA_RUNTIME_HOME="$runtime_root" job_workspace_owner_is_live "$(tr -d '[:space:]' < "$marker")"; then
+      printf 'cli-freshness: an Executor job is active; not upgrading.\n' >&2
+      exit 1
+    fi
+  done
 
   history="$cache_dir/cli-apply-history.jsonl"
   mkdir -p "$cache_dir" 2>/dev/null || true
@@ -446,6 +452,12 @@ if [ "$MODE" = "apply" ]; then
     printf 'skills.sh: global skills update failed or timed out.\n' >&2
   fi
 
+  # With the CLIs current, look for a newer model and test it after its wait.
+  if ! "${ARKIRA_MODEL_ADOPTION:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/../runtime/model-adoption.sh}" run; then
+    printf 'cli-freshness: model adoption failed\n' >&2
+    failed=1
+  fi
+
   exit "$failed"
 fi
 
@@ -523,7 +535,7 @@ last_apply="$(jq -s -r '[.[] | .applied_at? // empty] | last // empty' \
   "$cache_dir/cli-apply-history.jsonl" 2>/dev/null || true)"
 last_epoch="$(iso_to_epoch "$last_apply")"
 if [ "$last_epoch" -eq 0 ] || [ "$(( $(now_epoch) - last_epoch ))" -gt 604800 ]; then
-  printf 'no CLI upgrade has been applied in over 7 days; run cli-freshness-check.sh --apply (or add the weekly cron line from the standard).\n'
+  printf 'no CLI upgrade has been applied in over 7 days; run cli-freshness-check.sh --apply (or install the daily launchd agent in DEPENDENCIES.md).\n'
 fi
 
 # Report mode refreshes marketplace manifests only; plugin installs are untouched.

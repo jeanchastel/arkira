@@ -10,18 +10,13 @@ The CLI freshness helper reports a Homebrew-managed RTK installation and include
 it in explicit `--apply` runs. Tracking does not make RTK a repository dependency
 or install it when absent.
 
-## Weekly automation
+## Daily automation
 
-Run the explicit updater every Monday at 04:00 local time. Replace the two
-absolute example paths with the resolved standards checkout and operator home
-paths before installing the line with `crontab -e`.
+A launchd agent runs the explicit updater every day at 04:00 local time. Install
+it as `DEPENDENCIES.md` describes under "Daily upgrade agent".
 
-```text
-0 4 * * 1 PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin /absolute/path/to/arkira-labs-standards/ai-engineering/scripts/cli-freshness-check.sh --apply >> /absolute/path/to/operator-home/.arkira/cli-freshness-cron.log 2>&1
-```
-
-The hook refuses to apply updates while an Executor job is active. The log is
-operator-local state and must remain outside the repository.
+The updater refuses to apply updates while an Executor job's owner process is
+running. The log is operator-local state and must remain outside the repository.
 
 ## What
 

@@ -612,9 +612,12 @@ role_run_main() {
   # Read usage from the raw provider envelope before schema extraction below overwrites it.
   usage="$(arkira_extract_usage "$stdout_path")"
   # Keep provider-resolved aliases before structured-output extraction discards the envelope.
-  local observed_models
+  local observed_models total_cost_usd
   observed_models="$(jq -cs '[.[] | select(type=="object") | (.modelUsage // {}) | keys[]] | unique' "$stdout_path" 2>/dev/null || printf '[]')"
-  execution="$(jq -c --argjson observed "$observed_models" '. + {observed_models:$observed,observed_effort:null}' <<<"$execution")"
+  # Claude reports the run's cost in its result envelope; other providers report none.
+  total_cost_usd="$(jq -cs '[.[] | select(type=="object") | .total_cost_usd | numbers] | last' "$stdout_path" 2>/dev/null || printf 'null')"
+  execution="$(jq -c --argjson observed "$observed_models" --argjson cost "${total_cost_usd:-null}" \
+    '. + {observed_models:$observed,observed_effort:null,total_cost_usd:$cost}' <<<"$execution")"
 
   if [[ "$rc" -eq 0 && "$schema_enforced" == true ]]; then
     if [[ "$provider" == claude-code ]]; then

@@ -240,22 +240,57 @@ arkira_model_catalog_file() {
   printf '%s' "${ARKIRA_MODEL_CATALOG:-$ARKIRA_ROLE_RUNTIME_DIR/model-catalog.json}"
 }
 
+# Prints the object named $1 in the machine's models.json as JSON: "adopted" maps a catalog model
+# ID to the model adopted in its place, "previous" maps an adopted ID to the one it replaced. The
+# file is written only by model-adoption.sh. An absent file prints {}. A symlinked or malformed
+# file, or any model ID outside the safe set, prints {} with one warning, so the catalog applies.
+arkira_models_map() {
+  local name=$1 file map
+  file="${ARKIRA_ROLE_HOME:-$HOME}/.arkira/models.json"
+  if [[ ! -e "$file" && ! -L "$file" ]]; then
+    printf '{}'
+    return 0
+  fi
+  if [[ -f "$file" && ! -L "$file" ]] && map="$(jq -ec --arg name "$name" '
+      (.[$name] // {}) | select(type == "object") |
+      select(all(.[]; type == "string" and test("^[A-Za-z0-9._-]+$")))' "$file" 2>/dev/null)"; then
+    printf '%s' "$map"
+    return 0
+  fi
+  printf 'Arkira warning: ignoring %s: it is a symlink, malformed, or names an unsafe model; using the model catalog\n' \
+    "$file" >&2
+  printf '{}'
+}
+
+# Prints the model adopted in place of catalog model $1, or $1 unchanged.
+arkira_adopted_model() {
+  jq -r --arg id "${1:-}" '.[$id] // $id' <<<"$(arkira_models_map adopted)"
+}
+
+# Prints the model that adopted model $1 replaced, or nothing.
+arkira_previous_model() {
+  jq -r --arg id "${1:-}" '.[$id] // empty' <<<"$(arkira_models_map previous)"
+}
+
 arkira_role_default() {
-  jq -er --arg role "$1" '.roles[$role] | [.provider,.model] | @tsv' "$(arkira_model_catalog_file)"
+  jq -er --arg role "$1" --argjson adopted "$(arkira_models_map adopted)" \
+    '.roles[$role] | [.provider, ($adopted[.model] // .model)] | @tsv' "$(arkira_model_catalog_file)"
 }
 
 arkira_mission_default_json() {
-  jq -c '{schema_version,roles}' "$(arkira_model_catalog_file)"
+  jq -c --argjson adopted "$(arkira_models_map adopted)" \
+    '{schema_version, roles: (.roles | map_values(.model = ($adopted[.model] // .model)))}' \
+    "$(arkira_model_catalog_file)"
 }
 
 # Prints "<provider>\t<model>" for the reviewer to use when the Verifier's provider authored the
 # candidate, or fails when the catalog names none.
 arkira_review_alternate() {
-  jq -er --arg provider "${1:-}" '
+  jq -er --arg provider "${1:-}" --argjson adopted "$(arkira_models_map adopted)" '
     .review_alternate[$provider] // empty
     | select((.provider | type == "string" and test("^[a-z0-9][a-z0-9-]*$")) and
              (.model | type == "string" and test("^[A-Za-z0-9._-]+$")))
-    | [.provider, .model] | @tsv' "$(arkira_model_catalog_file)" 2>/dev/null
+    | [.provider, ($adopted[.model] // .model)] | @tsv' "$(arkira_model_catalog_file)" 2>/dev/null
 }
 
 arkira_role_required_capabilities() {
