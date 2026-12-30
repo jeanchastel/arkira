@@ -110,8 +110,10 @@ out of Git. The launcher reads the first file it finds: the path in `ARKIRA_FLEE
 
 `arkira fleet audit` fetches each repository's `package.json` and lockfile from its default
 branch into a temporary directory and runs the package manager's audit there. It installs
-nothing. `arkira repin --fleet` runs `arkira repin` on each repository in turn and waits for its
-pull request to merge or close before it starts the next.
+nothing. `arkira repin --fleet` runs `arkira repin` on each repository in turn. Once three pull
+requests are open, it waits for each of them to merge or close before it starts the next
+repository. It also waits for the last batch. A repository that is current or fails does not
+count toward the three.
 
 Verify the required check names on the first migration pull request. The caller publishes a
 check named `validate`. The auto merge guard publishes `arkira-delivery-authorization`. Do
@@ -263,7 +265,7 @@ A command with missing arguments prints its usage.
 | `arkira migrate <repo> [--apply]` | Preview, then apply, onboarding |
 | `arkira rollback-migration <repo> <receipt>` | Undo a migration from its private receipt |
 | `arkira repin <repo>` | Open a pull request that moves the repository to the current release |
-| `arkira repin --fleet` | Repin every repository in the fleet list, one at a time, and print a result per repository |
+| `arkira repin --fleet` | Repin every repository in the fleet list in batches of three pull requests, and print a result per repository |
 | `arkira fleet list\|audit [--json]` | Print the fleet list, or report critical and high advisories per repository |
 | `arkira client sync\|check <repo>` | Load or confirm the client credentials for a client repository |
 | `arkira client exec <repo> -- <command>` | Run one command with the client account, or stop |

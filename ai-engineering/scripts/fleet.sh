@@ -127,22 +127,39 @@ wait_for_pr() {
   done
 }
 
+# Waits for each open repin PR in the batch and records its outcome.
+wait_for_batch() {
+  local index
+  for index in "${batch[@]}"; do
+    outcomes[index]="$(wait_for_pr "${githubs[index]}" "${urls[index]}")"
+  done
+  batch=()
+}
+
+# Repins one repo at a time (repin holds a release lock) and waits once three PRs are open.
 repin_fleet() {
-  local manifest summary='' name github path output url outcome
+  local manifest name github path output index=0
+  local -a names=() githubs=() urls=() outcomes=() batch=()
   manifest="$(load_manifest)"
   while IFS=$'\t' read -r name github path; do
     printf '== %s\n' "$name" >&2
+    names[index]=$name
+    githubs[index]=$github
     if ! output="$("$root/bin/arkira" repin "$path" < /dev/null)"; then
-      outcome=REPIN-FAILED
+      outcomes[index]=REPIN-FAILED
     elif [[ "$output" == 'already current' ]]; then
-      outcome=CURRENT
+      outcomes[index]=CURRENT
     else
-      url="$(tail -n 1 <<< "$output")"
-      outcome="$(wait_for_pr "$github" "$url")"
+      urls[index]="$(tail -n 1 <<< "$output")"
+      batch+=("$index")
+      (( ${#batch[@]} < 3 )) || wait_for_batch
     fi
-    summary+="$name"$'\t'"$outcome"$'\n'
+    index=$((index + 1))
   done < <(jq -r '.repos[] | [.name, .github, .path] | @tsv' <<< "$manifest")
-  printf '%s' "$summary"
+  (( ${#batch[@]} == 0 )) || wait_for_batch
+  for index in "${!names[@]}"; do
+    printf '%s\t%s\n' "${names[index]}" "${outcomes[index]}"
+  done
 }
 
 case "${1:-}" in

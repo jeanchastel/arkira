@@ -50,6 +50,7 @@ printf '%s' "$count" > "$count_file"
 case "$name" in
   example-app) state=OPEN; [[ $count -ge 2 ]] && state=MERGED ;;
   example-api) state=CLOSED ;;
+  example-crm) state=MERGED ;;
   *) state=OPEN ;;
 esac
 jq -cn --arg url "https://github.com/$repo/pull/7" --arg state "$state" \
@@ -204,8 +205,9 @@ pass 'audit reports critical and high per repo, continues past failures and clea
   || fail 'audit --json'
 pass 'audit --json prints one object per repo'
 
-# Repin: one repo at a time, waits for each PR, continues after failures, times out.
-write_manifest "$ARKIRA_FLEET_FILE" example-app example-broken example-current example-api example-stuck
+# Repin: repins in order, waits once three PRs are open and for the last partial batch.
+# Current and failed repos do not count toward the three; failures do not stop the others.
+write_manifest "$ARKIRA_FLEET_FILE" example-app example-broken example-current example-api example-stuck example-crm
 : > "$events"
 output="$(ARKIRA_FLEET_POLL_SECONDS=1 ARKIRA_FLEET_WAIT_SECONDS=3 arkira repin --fleet 2>/dev/null)" \
   || fail 'repin --fleet exited non-zero'
@@ -213,12 +215,13 @@ expected="example-app	MERGED
 example-broken	REPIN-FAILED
 example-current	CURRENT
 example-api	CLOSED
-example-stuck	TIMEOUT"
+example-stuck	TIMEOUT
+example-crm	MERGED"
 [[ "$output" == "$expected" ]] || fail "repin summary: $output"
-[[ "$(uniq "$events")" == $'repin example-app\npr example-app\nrepin example-broken\nrepin example-current\nrepin example-api\npr example-api\nrepin example-stuck\npr example-stuck' ]] \
+[[ "$(uniq "$events")" == $'repin example-app\nrepin example-broken\nrepin example-current\nrepin example-api\nrepin example-stuck\npr example-app\npr example-api\npr example-stuck\nrepin example-crm\npr example-crm' ]] \
   || fail "repin order: $(cat "$events")"
 [[ "$(grep -c '^pr example-app$' "$events")" -eq 2 ]] || fail 'repin did not poll the open PR until it merged'
-pass 'repin --fleet repins in order, waits for each PR, continues after a failure and reports TIMEOUT'
+pass 'repin --fleet repins three PRs before it waits, waits for the last batch, continues after a failure and reports TIMEOUT'
 
 # Usage.
 for args in 'fleet' 'fleet repin' 'fleet list --yaml' 'repin'; do
