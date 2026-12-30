@@ -15,7 +15,7 @@ Do not infer efficiency from model size, price, novelty, or an isolated first-re
 ## Defaults and escalation
 
 The canonical catalog assigns planning and code writing to Claude `claude-opus-5-5` and independent
-review to Codex `gpt-6.2-astra`. When the Verifier provider authored the candidate, the catalog
+review to Codex `gpt-6.3-astra`. When the Verifier provider authored the candidate, the catalog
 `review_alternate` reviews instead, so author and reviewer always differ. The harness owns roles and
 models; any role may be moved per machine with `/arkira-role set --user`. A newer model in the same
 family can replace a catalog model per machine after a test; see Model adoption. Native adapter

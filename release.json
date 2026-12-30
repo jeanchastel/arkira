@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "jeanchastel/arkira",
-  "source_sha": "70332351bb087af27de452ceaa115e6f7bface5f",
-  "version": "0.137.17",
+  "source_sha": "b09561a0e720525da9e80d6a5960d58ccb09a1c4",
+  "version": "0.137.18",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -12,17 +12,17 @@
     {
       "path": ".claude-plugin/marketplace.json",
       "mode": "644",
-      "sha256": "38bdd115b015c3e61e9e9d8b1889f25c01c717bc41b2c61af718e1118bce66a2"
+      "sha256": "282ad0e4aaf8727cc49c5f8cdb1922be8c7a5c31d5fdefa150fd54c2a9594ffc"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "mode": "644",
-      "sha256": "3da76fe60d0d492050e03ebca89c9387005fcf4f5fff18fdfa51ceec369f4b61"
+      "sha256": "83ddda2d26e4bfd538e5c031012b1610892061b78c188d8c2f00f3fdf2d8b465"
     },
     {
       "path": ".codex-plugin/plugin.json",
       "mode": "644",
-      "sha256": "2539a1909df05380d30e31b016d854921876fc727f301878d4e61fe6e9122031"
+      "sha256": "98f81f6aff558a493dfe8b0a14e76a35d8c547b0857643cd57ed914ed2301921"
     },
     {
       "path": ".github/scripts/check-pr-tier.sh",
@@ -67,7 +67,7 @@
     {
       "path": "ai-engineering/adapters/codex-cli.json",
       "mode": "644",
-      "sha256": "5600008ad30826a80e67e9a775a162e0bf9d3d73704bc1065fec8bb06ea82b6e"
+      "sha256": "430d52255de14a2e51a092ae3c06d5368920d138292c1137774fe058d4ab01f7"
     },
     {
       "path": "ai-engineering/adapters/README.md",
@@ -317,7 +317,7 @@
     {
       "path": "ai-engineering/runtime/model-catalog.json",
       "mode": "644",
-      "sha256": "03ef782964d0f2579f9d519b1a0c9b39c8b64ff509c6f4c514da8bbdc9e23442"
+      "sha256": "3dc8c96fef4aeb88b17925a21aa2c8f799390895887effa0806fc85458ef473f"
     },
     {
       "path": "ai-engineering/runtime/models.mjs",
@@ -607,7 +607,7 @@
     {
       "path": "ai-engineering/workflows/evals/targets.json",
       "mode": "644",
-      "sha256": "6f88310e329f8d7adbd728d40a5aff9eabc4d33d3b5fa84ab0eda40a7d1838b3"
+      "sha256": "dc5ecab84f9a3c73020bc9003a8db8f356794416d13b999078443ddbafec6c24"
     },
     {
       "path": "ai-engineering/workflows/feature-pass.md",
@@ -757,7 +757,7 @@
     {
       "path": "governance/model-selection-standard.md",
       "mode": "644",
-      "sha256": "8167f649ade413073b1b194d5fbccb9b0756d5780e41f57d39a1f79298040d6f"
+      "sha256": "3c99c5724efcdc2a7ca4609aae23498412bd59de835d2bacc473242230e70284"
     },
     {
       "path": "governance/naming-standard.md",
@@ -1292,7 +1292,7 @@
     {
       "path": "skills/ideate/evals/targets.json",
       "mode": "644",
-      "sha256": "e63b6cf79f3ebd8d1567f8dc35bac01772613919b9d8e9b976bc50c6da4949d2"
+      "sha256": "324f6139a9548507cdc9d5149786829f2876db116b1ae8ac535e77c0b56cfc96"
     },
     {
       "path": "skills/ideate/SKILL.md",
@@ -2002,7 +2002,7 @@
     {
       "path": "skills/validate/evals/targets.json",
       "mode": "644",
-      "sha256": "4d7379977eec94391a0e9be38cf3ca6827cf48fccc252202e1968531f49661e6"
+      "sha256": "f990bedfa7aa8b2f1e220fe370ac33b23bce2b54099731d8c1512ab6f6d528dd"
     },
     {
       "path": "skills/validate/SKILL.md",
@@ -2140,5 +2140,5 @@
       "sha256": "2c1f4bace575b352ba2ec563dd0fbaad86ccfe25ebcb16598ccb69cc3355bc0c"
     }
   ],
-  "content_digest": "d6f46b7c4ec6c9903252c363259cb88a58b6bb0c704ad3acb1a7a6a402a4225a"
+  "content_digest": "6ff6c383ac50e1de8a15c60dc52a9e3baba5cf7bcf8fbb4c378a66aec12678af"
 }
