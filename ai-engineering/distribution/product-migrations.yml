@@ -24,4 +24,4 @@ jobs:
     uses: jeanchastel/arkira/.github/workflows/migrations.yml@stable # approved-channel: stable
     with:
       through: ${{ inputs.through }}
-    secrets: inherit
+    secrets: inherit # zizmor: ignore[secrets-inherit] only inherit passes production-db environment secrets

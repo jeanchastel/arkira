@@ -243,6 +243,12 @@ jobs:
                 else .selected = ["fast", "browser"] | .browser_level = "full" | .shape = "behavioral"
                   | .skipped = [{name: "database", reason: "the merged pull request tested this tree"}] end' <<< "$plan")"
           fi
+          # Legacy mode ignores the full-ci label. Warn, and let the reason say so instead of a forced run.
+          if [ "$MODE" != split ] && [[ ",$labels," == *,full-ci,* ]]; then
+            note='the full-ci label has no effect: legacy mode runs only fast, so no database or browser lane runs; those lanes need a trusted .arkira/ci.json on the base branch'
+            echo "::warning::$note"
+            plan="$(jq -c --arg note "$note" '.reason = $note' <<< "$plan")"
+          fi
           shape="$(jq -r .shape <<< "$plan")"
           database_required="$(jq -r 'any(.selected[]; . == "database")' <<< "$plan")"
           browser_required="$(jq -r 'any(.selected[]; . == "browser")' <<< "$plan")"

@@ -14,7 +14,7 @@ permissions:
 # A push to main never shares a group, so a queued main run is never replaced.
 concurrency:
   group: arkira-validation-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
 jobs:
   central-validate:
     uses: jeanchastel/arkira/.github/workflows/validate.yml@stable # approved-channel

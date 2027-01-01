@@ -552,17 +552,23 @@ arkira_candidate_gate_collect_coverage_records() {
   done
   jq -sj --arg identity "$identity" --rawfile coverage "$coverage" --argjson surfaces "$ARKIRA_CANDIDATE_GATE_VERSION_SURFACES" \
     --rawfile names "$names" --rawfile unsafe "$unsafe" "$ARKIRA_RECEIPT_VALID_JQ$ARKIRA_CANDIDATE_GATE_DIFF_ENTRIES_JQ$ARKIRA_CANDIDATE_GATE_PROVENANCE_JQ"'
+      def surface: . as $path | $surfaces | index($path) != null;
+      # Input is a receipt entry.
+      def covers($entry):
+        .path == $entry.path and
+        (if $entry.blob == "deleted" and $entry.mode == "deleted" then .deleted == true
+         else .blob == $entry.blob and .mode == $entry.mode end);
+      def dispatch_scoped: .contract_digest != null and .outcome == "succeeded";
       . as $receipts |
       ($names | split("\u0000") | .[:-1]) as $filenames |
       ($unsafe | split("\u0000") | .[:-1]) as $unsafe_names |
       [ $receipts | to_entries[] |
         select(.value | receipt_valid and .repo_identity == $identity) |
         {index:.key,receipt:.value} ] as $valid |
-      ($coverage | diff_entries[]) as $entry |
-      [ $valid[] | select(.receipt.entries | any(.[];
-          .path == $entry.path and
-          (if $entry.blob == "deleted" and $entry.mode == "deleted" then .deleted == true
-           else .blob == $entry.blob and .mode == $entry.mode end))) ] as $matched |
+      ($coverage | diff_entries) as $delta |
+      ($delta | INDEX(.path)) as $delta_by_path |
+      $delta[] as $entry |
+      [ $valid[] | select(.receipt.entries | any(.[]; covers($entry))) ] as $matched |
       [ $matched[] | . as $found | .receipt |
         if .contract_digest != null and
           ($filenames[$found.index] != (.receipt_id + ".json") or
@@ -583,9 +589,12 @@ arkira_candidate_gate_collect_coverage_records() {
         "R", "\u0000", ($record | tojson), "\u0000", $entry.path, "\u0000",
         (if $roles | any(. == "executor" or . == "transformer") then "yes" else "no" end),
         "\u0000",
-        # Sibling branches share version-surface receipts, so those paths are never dispatch scoped.
-        (if ($surfaces | index($entry.path)) == null and
-            any($matched[].receipt; .contract_digest != null and .outcome == "succeeded")
+        # Sibling branches share version-surface receipts, so a version surface is dispatch scoped
+        # only when its receipt also covers a non-surface delta path, which ties it to this branch.
+        (if any($matched[].receipt | select(dispatch_scoped);
+              ($entry.path | surface | not) or
+              any(.entries[]; $delta_by_path[.path] as $other |
+                $other != null and ($other.path | surface | not) and covers($other)))
          then "yes" else "no" end),
         "\u0000"
       end
@@ -595,7 +604,8 @@ arkira_candidate_gate_collect_coverage_records() {
 # Version surfaces from check-version-consistency.sh. A version bump writes
 # the same bytes in every unit that lands on that version, so a receipt from
 # an older, unrelated unit can match them. They must not elect the governing
-# contract; the elected contract must still authorize them.
+# contract. The elected contract must still authorize them, unless a succeeded
+# governed receipt covering one also covers a non-surface path in the same delta.
 # Contract election and the attestation validator share this filter.
 ARKIRA_CANDIDATE_GATE_VERSION_SURFACES='[".claude-plugin/plugin.json",".claude-plugin/marketplace.json","VERSION.md","README.md","CHANGELOG.md",".arkira/config.json",".codex-plugin/plugin.json"]'
 ARKIRA_CANDIDATE_GATE_ELECTING_JQ='def electing: select(.path as $path | $surfaces | index($path) | not);'

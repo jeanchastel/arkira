@@ -117,6 +117,10 @@ jobs:
         with:
           result: \${{ needs.central-validate.result }}
 `;
+// Through 0.137.18 the caller cancelled an in-progress run on every pull request event. Every older
+// shipped variant below also carried that line.
+const cancelOnPullRequest = caller => caller.replace("  cancel-in-progress: ${{ github.event.action == 'synchronize' }}\n",
+  "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n");
 // Through 0.137.11 the caller passed the live product secrets to every pull request, Renovate's included.
 const withLiveSecrets = caller => caller.replace(/^      product_secret_(\d): .*$/gm,
   (line, slot) => '      product_secret_' + slot + ': ${{ secrets.ARKIRA_PRODUCT_SECRET_' + slot + ' }}');
@@ -125,6 +129,8 @@ const callerWithoutChecks = caller => caller.replace(/^  # [^\n]*\n  checks: rea
 // Through 0.136.220 the validate wrapper, both delivery guard jobs, and the Dependabot job ran on ubuntu-latest.
 const routedRunsOn = "    runs-on: ${{ (vars.ARKIRA_RUNNER == 'arkira-mac' && github.event.repository.private && vars.ARKIRA_RUNNER_OVERFLOW != '1') && 'arkira-mac' || 'ubuntu-latest' }}\n";
 const onHosted = text => text.replaceAll(routedRunsOn, '    runs-on: ubuntu-latest\n');
+// The 0.137.19 migrations caller is the current one without the zizmor ignore on its secrets line.
+const withoutZizmorIgnore = caller => caller.replace(/ # zizmor: ignore\[secrets-inherit\][^\n]*$/m, '');
 // Vercel deploys main only. A preview is made by hand, on request.
 const previewsOff = { '**': false, main: true };
 const validationFixtureEnvironment = {
@@ -209,13 +215,16 @@ export function planMigration(repoPath, sourcePath, release = null) {
   const caller = template.bytes.toString();
   const fixtureCaller = callerWithValidationFixture(caller, validationFixtureEnvironment);
   const previousFixtureCaller = callerWithValidationFixture(previousCaller, validationFixtureEnvironment);
-  const liveCaller = withLiveSecrets(caller);
+  const cancellingCaller = cancelOnPullRequest(caller);
+  const cancellingFixtureCaller = callerWithValidationFixture(cancellingCaller, validationFixtureEnvironment);
+  const liveCaller = withLiveSecrets(cancellingCaller);
   const liveFixtureCaller = callerWithValidationFixture(liveCaller, validationFixtureEnvironment);
   const hostedCaller = onHosted(liveCaller);
   const hostedFixtureCaller = callerWithValidationFixture(hostedCaller, validationFixtureEnvironment);
   const uncheckedCaller = callerWithoutChecks(hostedCaller);
   const uncheckedFixtureCaller = callerWithValidationFixture(uncheckedCaller, validationFixtureEnvironment);
-  const fixtureCallers = [fixtureCaller, previousFixtureCaller, liveFixtureCaller, hostedFixtureCaller, uncheckedFixtureCaller];
+  const fixtureCallers = [fixtureCaller, previousFixtureCaller, cancellingFixtureCaller, liveFixtureCaller,
+    hostedFixtureCaller, uncheckedFixtureCaller];
   const ciSupportTemplate = read(source, 'ai-engineering/distribution/product-release-candidate.yml');
   if (!ciSupportTemplate) fail('central CI support template is missing');
   const deliveryGuardTemplate = read(source, deliveryGuardSourcePath);
@@ -235,7 +244,9 @@ export function planMigration(repoPath, sourcePath, release = null) {
   const migrationsTemplate = read(source, 'ai-engineering/distribution/product-migrations.yml');
   if (!migrationsTemplate) fail('central migrations template is missing');
   const migrationsCaller = read(repo, migrationsCallerPath);
-  if (migrationsCaller && (unpinChannel(migrationsCaller.bytes.toString()) !== migrationsTemplate.bytes.toString() ||
+  const migrationsText = migrationsTemplate.bytes.toString();
+  if (migrationsCaller && (![migrationsText, withoutZizmorIgnore(migrationsText)]
+    .includes(unpinChannel(migrationsCaller.bytes.toString())) ||
       migrationsCaller.mode !== 0o644)) {
     fail('managed migrations ownership or drift conflict: ' + migrationsCallerPath);
   }
@@ -243,7 +254,7 @@ export function planMigration(repoPath, sourcePath, release = null) {
   let agents = read(repo, 'AGENTS.md')?.bytes.toString('latin1') || '';
   if (central) {
     const expected = ciCanonical;
-    if (!ci || ![caller, previousCaller, liveCaller, hostedCaller, uncheckedCaller, ...fixtureCallers].includes(expected) ||
+    if (!ci || ![caller, previousCaller, cancellingCaller, liveCaller, hostedCaller, uncheckedCaller, ...fixtureCallers].includes(expected) ||
         ci.mode !== 0o644 || !agents.includes(pointer)) {
       fail('central context or CI drift; preserve and review');
     }

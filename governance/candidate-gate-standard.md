@@ -197,8 +197,11 @@ already authorized that edit against the contract that wrote it. So a narrow fol
 the same branch certifies, even when it protects a path an earlier job changed. Certify checks
 every other path against both lists: a path covered only by `failed` or `timed_out` receipts, by
 receipts with no `outcome` field, or by ungoverned receipts, and a host-authored path with no
-receipt. The version surfaces get no exemption: sibling branches write identical version bumps and
-share receipts, so certify always checks those paths against the governing contract.
+receipt. Sibling branches write identical version bumps and share receipts. So a version surface
+gets the exemption only when its succeeded governed receipt also covers a delta path that is not a
+version surface. That ties the receipt to this branch. Certify checks a version surface against
+both lists when its receipts cover no other delta path, or when they are unsuccessful or
+ungoverned.
 
 Design decision: the certify exemption trusts a succeeded governed receipt as already scope-checked.
 It does not distinguish receipts that pins before 0.136.193 wrote, before dispatch checked scope.
@@ -254,8 +257,8 @@ Contract scope is enforced against the exact trusted-base-to-candidate-tree delt
 modified, and deleted paths. Protected scope is evaluated first and wins over allowed scope.
 Planner Markdown under `docs/specs/`, `docs/plans/`, or `reports/` skips only the allowed check;
 the protected check still applies. A path that a succeeded governed receipt covers skips both
-checks, planner Markdown included, unless it is a version surface. Version surfaces always get both
-checks, as set out in Task contract binding.
+checks, planner Markdown included. A version surface skips them only under the narrower rule in
+Task contract binding.
 
 Matching is literal exact-or-subtree. Entry `src` matches `src` and `src/a.ts`. It does not match
 `srcx/a.ts`, `xsrc/a.ts`, or `asrc`. Entry `src/a.ts` does not match `src/ab.ts`. Scope failure runs
