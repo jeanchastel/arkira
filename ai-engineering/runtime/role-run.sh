@@ -609,6 +609,13 @@ role_run_main() {
       printf 'Arkira error 14: provider timed out; increase the bounded timeout or reduce the task\n' > "$stderr_path"
     fi
   fi
+  # Codex --json reports a failed run's error in stdout events, not stderr. Copy those messages to
+  # stderr so the operator sees them. Warnings arrive as item.completed of type error: not failures.
+  if [[ "$rc" -ne 0 && "$rc" -ne 14 && "$provider" == codex-cli && -s "$stdout_path" ]]; then
+    jq -rRn '[inputs | fromjson? | objects |
+      if .type == "error" then .message elif .type == "turn.failed" then .error.message? else empty end |
+      strings] | unique | .[]' "$stdout_path" >> "$stderr_path" 2>/dev/null || true
+  fi
   # Read usage from the raw provider envelope before schema extraction below overwrites it.
   usage="$(arkira_extract_usage "$stdout_path")"
   # Keep provider-resolved aliases before structured-output extraction discards the envelope.

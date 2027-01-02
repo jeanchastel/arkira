@@ -20,8 +20,8 @@ Do not force a code-only task through publication or deployment.
 3. Create one schema-version-2 Task contract. Include the verification tier,
    one exact focused check, structured UI policy, immutable harness content
    digest, and explicit model and effort. Unless the operator chose otherwise,
-   the default is `claude-opus-5-5` at medium effort for the quick tier
-   and at high effort for the elevated tier. On a machine that adopted a newer
+   the default is `claude-opus-5-5` at medium effort for every tier.
+   On a machine that adopted a newer
    model, the default is that model; `/arkira-role status` names it. The gate
    reviews at high effort for quick and xhigh for elevated. The gate does not
    support the high-assurance tier yet. An explicit operator

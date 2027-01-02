@@ -706,7 +706,7 @@ arkira_candidate_gate_store_dir() {
 }
 
 arkira_candidate_gate_write_review_record() {
-  local repo=$1 base=$2 tree=$3 lineage=$4 provider=$5 model=$6 schema_digest=$7 prompt_digest=$8 duration_seconds=$9 outcome=${10} verdict=${11} findings=${12} response=${13} extra=${14:-null}
+  local repo=$1 base=$2 tree=$3 lineage=$4 provider=$5 model=$6 schema_digest=$7 prompt_digest=$8 duration_seconds=$9 outcome=${10} verdict=${11} findings=${12} response=${13} extra=${14:-null} usage=${15:-null}
   local identity directory response_digest record_id target document
   identity="$(arkira_receipt_repo_identity "$repo")" || return 1
   directory="$(arkira_candidate_gate_store_dir reviews "$identity")" || return 1
@@ -714,7 +714,7 @@ arkira_candidate_gate_write_review_record() {
   # extra (chunk position or chunk list) joins the id only when set, so single-review ids are unchanged.
   record_id="$({ printf '%s\0%s\0%s\0%s\0%s\0%s\0%s\0%s\0' "$identity" "$base" "$tree" "$lineage" "$provider" "$outcome" "$verdict" "$response_digest"; [[ "$extra" == null ]] || printf '%s\0' "$extra"; } | arkira_receipt_sha256)" || return 1
   target="$directory/$record_id.json"; [[ ! -L "$target" ]] || return 1
-  document="$(jq -cn --arg record_id "$record_id" --arg identity "$identity" --arg base "$base" --arg tree "$tree" --arg lineage "$lineage" --arg provider "$provider" --arg model "$model" --arg schema_digest "$schema_digest" --arg prompt_digest "$prompt_digest" --arg outcome "$outcome" --arg verdict "$verdict" --arg response_digest "$response_digest" --argjson duration_seconds "$duration_seconds" --argjson findings "$findings" --argjson extra "$extra" '{schema_version:1,record_id:$record_id,repo_identity:$identity,trusted_base:$base,candidate_tree:$tree,lineage_id:$lineage,provider:$provider,model:$model,schema_digest:$schema_digest,prompt_contract_digest:$prompt_digest,outcome:$outcome,verdict:(if $verdict == "" then null else $verdict end),findings:$findings,response_digest:$response_digest,duration_seconds:$duration_seconds} + ($extra // {})')" || return 1
+  document="$(jq -cn --arg record_id "$record_id" --arg identity "$identity" --arg base "$base" --arg tree "$tree" --arg lineage "$lineage" --arg provider "$provider" --arg model "$model" --arg schema_digest "$schema_digest" --arg prompt_digest "$prompt_digest" --arg outcome "$outcome" --arg verdict "$verdict" --arg response_digest "$response_digest" --argjson duration_seconds "$duration_seconds" --argjson findings "$findings" --argjson extra "$extra" --argjson usage "$usage" '{schema_version:1,record_id:$record_id,repo_identity:$identity,trusted_base:$base,candidate_tree:$tree,lineage_id:$lineage,provider:$provider,model:$model,schema_digest:$schema_digest,prompt_contract_digest:$prompt_digest,outcome:$outcome,verdict:(if $verdict == "" then null else $verdict end),findings:$findings,response_digest:$response_digest,duration_seconds:$duration_seconds,usage:$usage} + ($extra // {})')" || return 1
   arkira_write_json_atomic "$target" "$document" || return 1
   printf '%s' "$target"
 }
@@ -1347,6 +1347,9 @@ arkira_candidate_gate_review_prompt_contract() {
     printf '%s\n\n' "Product repository: its users are untrusted. Any anonymous or signed-in user can send a hand-built request to any route handler, server action, RPC, PostgREST table or view, or storage bucket, with any IDs and fields. The single-operator, hostile-insider, and hand-built-input limits above cover the build, CI, and operator tools only, never user requests. A change that lets one user read or change another user's or tenant's data, act without a valid identity, write a privileged field, read a private column, or reach a secret keeps its full severity. Missing authorization on a protected read or write is P0 (security/security-baseline.md, AUTHZ-02 and AUTHZ-09). Before you raise it, read the candidate's RLS policies, grants, and server checks for that path."
   fi
   printf 'The Task contract objective and acceptance criteria are the core problem. A P0 or P1 must show the candidate fails that objective or breaks an ordinary workflow in normal use. A failure that needs an unusual sequence is at most a one-line P3 that the operator files as a new bug report: a rollout window with older-pin state, jobs failing in a chosen order, a hand-built input, another worktree or repo state. Raise each finding once. Once the objective is met, later rounds do not widen to new rare sequences. Real defects in added or changed lines keep their severity: wrong normal-path logic, missing error handling, dead or duplicated code, unclear names, a test that does not test its claim.\n\n'
+  if [[ "${ARKIRA_CANDIDATE_GATE_REPOSITORY_CLASS:-}" != standards ]]; then
+    printf '%s\n\n' "Exception for authorization in a product repository: a hand-built request is normal use. The two limits in the paragraph above (the objective or ordinary workflow test, and the unusual sequence cap) never lower or omit a finding where a user can read, change, send, or undo more than they should."
+  fi
   printf 'When a prior round is listed, report a finding only if it is new in what changed since then. Do not repeat a prior finding the candidate has addressed. If you disagree with a prior finding, say so in one line and do not block on it.\n\n'
   printf 'Over-build counts as a defect: unneeded added code is P2, summary starting "Ponytail:", naming what to delete: a guard with no realistic trigger, a speculative option or abstraction, a wrapper, logic duplicating a helper, dead code.\n\n'
   printf 'Suggest the smallest fix for the real risk. If a guard costs more than the risk, suggest "accept and document" instead.\n\n'
@@ -1443,7 +1446,7 @@ arkira_candidate_gate_author_collides() {
 
 arkira_candidate_gate_review_placeholder() {
   local repo=$1 base=$2 tree=$3 tier=$4 patch=$5 covering_records_file=${6:-/dev/null} excluded_count=${7:-0} harness_sha=${8:-} governing_digest=${9:-} earlier_digests=${10:-}
-  local provider model previous_model adapter label alternate='' effort='' schema schema_digest prompt_contract_digest prompt verdict_file output result detail verdict findings lineage target document dispatches grants maximum identity attestation_target started duration_seconds review_record status=0
+  local provider model previous_model adapter label alternate='' effort='' schema schema_digest prompt_contract_digest prompt verdict_file output result detail verdict findings lineage target document dispatches grants maximum identity attestation_target started duration_seconds review_record usage status=0
   local budget end_marker overhead sections chunk_dir='' chunk_count=1 chunk chunk_patch chunk_tag chunk_records='[]' all_findings='[]' total_seconds=0 advisory_no_go=false
   local -a dispatch_options=()
   # Dynamic scope: the prompt contract reads it. Empty until the lineage is open, so the
@@ -1580,8 +1583,11 @@ arkira_candidate_gate_review_placeholder() {
     result="$(cd -- "$repo" && ARKIRA_REPO_ROOT="$repo" "$ARKIRA_CANDIDATE_GATE_DIR/role-run.sh" verifier structured_reviewing ${dispatch_options[@]+"${dispatch_options[@]}"} --timeout "${ARKIRA_VERIFIER_TIMEOUT_SECONDS:-900}" --prompt-file "$prompt" --schema-file "$schema")" || status=$?
     duration_seconds=$((SECONDS - started))
     rm -f -- "$prompt"
+    # Provider token usage from the role-run result; anything unreadable is recorded as null.
+    usage="$(jq -cs 'if length == 1 and (.[0] | type) == "object" and (.[0].usage | type) == "object" then .[0].usage else null end' <<< "$result" 2>/dev/null)" || usage=null
+    [[ -n "$usage" ]] || usage=null
     if (( status != 0 )); then
-      review_record="$(arkira_candidate_gate_write_review_record "$repo" "$base" "$tree" "$lineage" "$provider" "$model" "$schema_digest" "$prompt_contract_digest" "$duration_seconds" dispatch-failed '' 'null' "$result" "$chunk_tag")" || return 1
+      review_record="$(arkira_candidate_gate_write_review_record "$repo" "$base" "$tree" "$lineage" "$provider" "$model" "$schema_digest" "$prompt_contract_digest" "$duration_seconds" dispatch-failed '' 'null' "$result" "$chunk_tag" "$usage")" || return 1
       detail="$(jq -r '.error // empty' <<< "$result" 2>/dev/null | tail -c 500)"
       if [[ -n "$detail" ]]; then
         arkira_candidate_gate_error "Verifier dispatch failed closed: $detail; review record: $review_record"
@@ -1591,7 +1597,7 @@ arkira_candidate_gate_review_placeholder() {
       return 1
     fi
     if ! output="$(jq -r '.output // empty' <<< "$result")" || [[ -z "$output" ]]; then
-      review_record="$(arkira_candidate_gate_write_review_record "$repo" "$base" "$tree" "$lineage" "$provider" "$model" "$schema_digest" "$prompt_contract_digest" "$duration_seconds" malformed '' 'null' "$result" "$chunk_tag")" || return 1
+      review_record="$(arkira_candidate_gate_write_review_record "$repo" "$base" "$tree" "$lineage" "$provider" "$model" "$schema_digest" "$prompt_contract_digest" "$duration_seconds" malformed '' 'null' "$result" "$chunk_tag" "$usage")" || return 1
       arkira_candidate_gate_error "Verifier response is malformed; review record: $review_record"
       return 1
     fi
@@ -1599,13 +1605,13 @@ arkira_candidate_gate_review_placeholder() {
     printf '%s' "$output" > "$verdict_file"
     if ! jq -e . "$verdict_file" >/dev/null 2>&1 || ! arkira_validate_json_schema "$schema" "$verdict_file"; then
       rm -f -- "$verdict_file"
-      review_record="$(arkira_candidate_gate_write_review_record "$repo" "$base" "$tree" "$lineage" "$provider" "$model" "$schema_digest" "$prompt_contract_digest" "$duration_seconds" malformed '' 'null' "$output" "$chunk_tag")" || return 1
+      review_record="$(arkira_candidate_gate_write_review_record "$repo" "$base" "$tree" "$lineage" "$provider" "$model" "$schema_digest" "$prompt_contract_digest" "$duration_seconds" malformed '' 'null' "$output" "$chunk_tag" "$usage")" || return 1
       arkira_candidate_gate_error "Verifier response is malformed or schema-invalid; review record: $review_record"
       return 1
     fi
     rm -f -- "$verdict_file"
     verdict="$(jq -r '.verdict' <<< "$output")"; findings="$(jq -c '.findings' <<< "$output")"
-    review_record="$(arkira_candidate_gate_write_review_record "$repo" "$base" "$tree" "$lineage" "$provider" "$model" "$schema_digest" "$prompt_contract_digest" "$duration_seconds" verdict "$verdict" "$findings" "$output" "$chunk_tag")" || return 1
+    review_record="$(arkira_candidate_gate_write_review_record "$repo" "$base" "$tree" "$lineage" "$provider" "$model" "$schema_digest" "$prompt_contract_digest" "$duration_seconds" verdict "$verdict" "$findings" "$output" "$chunk_tag" "$usage")" || return 1
     if (( chunk == 1 )); then
       document="$(jq -c '.dispatches += 1' <<< "$document")" || return 1
       arkira_write_json_atomic "$target" "$document" || return 1

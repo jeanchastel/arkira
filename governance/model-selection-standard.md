@@ -23,12 +23,12 @@ defaults use medium effort for planning and implementation, low for bounded read
 and high for independent structured review.
 The review gate sets the Verifier effort by tier: high for quick, xhigh for elevated. Elevated also
 covers high-assurance, which the gate does not support yet. The same effort applies to the review
-alternate. The xhigh choice is a judgment, not a measured result. `quick_model` defaults to the
+alternate. The xhigh choice for elevated was measured in `reports/2027-01-01-exec-verify-tuning.md`, and the quick effort is still undecided. `quick_model` defaults to the
 configured Verifier, not an automatic weaker-model substitution.
-The Executor runs `claude-opus-5-5` at medium effort for quick and normal tiers and at high effort
-for elevated and high-assurance tiers. An explicit operator choice overrides this default. There is
-no automatic difficulty routing, and Fable is not a default or escalation model. Evidence is in
-`reports/2026-11-19-model-availability.md`.
+The Executor runs `claude-opus-5-5` at medium effort for every tier: quick, normal, elevated, and
+high-assurance. An explicit operator choice overrides this default. There is no automatic difficulty
+routing, and Fable is not a default or escalation model. Evidence is in
+`reports/2026-11-19-model-availability.md` and `reports/2027-01-01-exec-verify-tuning.md`.
 
 For a complex plan, coupled implementation, unresolved failure, or adversarial review, use the
 catalog's frontier escalation if the invoking runtime exposes it. No code reads the catalog

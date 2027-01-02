@@ -618,8 +618,24 @@ arkira_extract_usage() {
   local unreported='{"status":"not_reported_by_provider","input_tokens":null,"output_tokens":null,"cache_read_input_tokens":null,"cache_creation_input_tokens":null}'
   local normalized=""
   [[ -f "$raw" && -s "$raw" ]] || { printf '%s' "$unreported"; return 0; }
+  # Codex --json emits one turn.completed per turn. Its input_tokens includes cached input, so
+  # input_tokens is stored net of cached_input_tokens to keep the Anthropic meaning.
   normalized="$(jq -c -s '
     def number_or_null($value): if ($value | type) == "number" then $value else null end;
+    def sum_or_null($values): ($values | map(numbers)) as $n | if ($n | length) == 0 then null else ($n | add) end;
+    [.[] | select(type == "object" and .type == "turn.completed" and (.usage | type) == "object") | .usage]
+      as $turns |
+    if ($turns | length) > 0 then
+      sum_or_null($turns | map(.input_tokens)) as $turn_input |
+      sum_or_null($turns | map(.cached_input_tokens)) as $turn_cached |
+      sum_or_null($turns | map(.output_tokens)) as $turn_output |
+      (if $turn_input == null then null else $turn_input - ($turn_cached // 0) end) as $input |
+      if $input == null and $turn_output == null and $turn_cached == null
+      then {status:"not_reported_by_provider",input_tokens:null,output_tokens:null,
+        cache_read_input_tokens:null,cache_creation_input_tokens:null}
+      else {status:"reported",input_tokens:$input,output_tokens:$turn_output,
+        cache_read_input_tokens:$turn_cached,cache_creation_input_tokens:null} end
+    else
     (.[0] // {}) as $envelope |
     (if ($envelope | type) == "object" then $envelope else {} end) as $root |
     ($root.usage // $root.response.usage // $root.message.usage // {}) as $raw_usage |
@@ -637,6 +653,7 @@ arkira_extract_usage() {
       cache_read_input_tokens:null,cache_creation_input_tokens:null}
     else {status:"reported",input_tokens:$input,output_tokens:$output,
       cache_read_input_tokens:$cache_read,cache_creation_input_tokens:$cache_creation} end
+    end
   ' "$raw" 2>/dev/null)" || normalized=""
   if printf '%s' "$normalized" | jq -e -s \
     'length == 1 and (.[0] | type) == "object"' >/dev/null 2>&1; then
